@@ -2,17 +2,17 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-A short opening film leads into a terminal you explore by scrolling: check in, pass through security, walk the concourse, and scan a boarding pass. An [About me page](https://ammaradam.com/short) offers a direct way to read my experience and projects.
+The homepage opens on my [short profile](https://ammaradam.com/short), with selected work, projects and writing. Enter the airport to explore the same work in 3D, starting at check-in.
 
 ## The experience
 
-- **Introduction:** a six-second film recorded from the airport scene. The first caption, Skip intro, and About me are visible from the start. The interactive world starts after the film finishes or is skipped.
+- **Opening film:** choose *Play intro* to watch the original six-second arrival. The film ends at check-in, and you can skip it at any time.
 - **Check-in:** five experiences, with animated luggage and a counter that changes with the story. Each entry has a brief introduction and a Details dialog.
 - **Security:** four projects, including community work, presented through inspection trays and a changing display.
 - **Concourse:** photographs, food, music, film, and sports references placed among shops and cafés. Toronto, Dubai, and Karachi run through the artwork. Drag horizontally to look around.
 - **Gate:** scanning the boarding-pass barcode triggers a scan, ticket tear, and takeoff, then opens the résumé PDF in the same tab after two seconds.
 
-On phones, native swipes drive the camera and captions; Back/Next controls travel along the same path. Reduced motion skips the film, uses stationary room views, and opens the résumé immediately. About me uses two columns on desktop and a naturally scrolling single column on phones.
+Scroll or use Back and Next to move between stops. The chapter buttons on desktop and the chapter selector on phones jump directly to a room. Reduced motion uses stationary room views and opens the résumé immediately.
 
 ## Stack
 
@@ -40,12 +40,13 @@ Tailwind is compiled separately into `src/app/tw.generated.css`, which is gitign
 
 | URL | Purpose |
 | --- | --- |
-| `/` | Opening film and scroll-driven airport |
-| `/#experience` | Check-in / experience |
-| `/#projects` | Security / projects |
-| `/#people` | Concourse |
-| `/#contact` | Gate and boarding pass |
-| `/short` | About me: experience, projects, résumé, and social links |
+| `/` | Redirect to the short profile |
+| `/short` | Profile, writing, experience, projects, résumé and social links |
+| `/airport` or `/airport#experience` | Check-in / experience |
+| `/airport#top` | Opening film (check-in with reduced motion) |
+| `/airport#projects` | Security / projects |
+| `/airport#people` | Concourse |
+| `/airport#contact` | Gate and boarding pass |
 | `/credits` | Artwork and photographic source credits |
 | `/Ammar_Adam.pdf` | Résumé PDF |
 
@@ -59,6 +60,7 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 | [src/data/departures.ts](src/data/departures.ts) | Projects and community work, screenshots, descriptions, and links |
 | [src/data/filmCopy.ts](src/data/filmCopy.ts) | First-person intro captions and experience/project readouts |
 | [src/data/site.ts](src/data/site.ts) | Shared social links and site configuration |
+| [src/data/writing.ts](src/data/writing.ts) | Titles, types and destinations for writing on the short profile |
 | [src/data/references.ts](src/data/references.ts) | Easter eggs, wall-art placement, labels, and exploration references |
 | [src/data/loungeRoom.ts](src/data/loungeRoom.ts) | Personal photograph sources and captions |
 | [src/components/sv/memorySequence.ts](src/components/sv/memorySequence.ts) | Concourse photograph selection and framing |
@@ -79,7 +81,7 @@ Most active airport code lives in [src/components/sv/](src/components/sv/):
 - `timeline.ts`, `mobile-scroll.ts`, and `MobileJourneyControls.tsx` define chapter timing and phone navigation.
 - `TerminalStory.tsx` renders the readouts and Details dialogs.
 
-The About me route and responsive layout live in [src/app/short/](src/app/short/). Its background uses `CityMuralBackground.tsx`. Older scene implementations remain in the repository; the active home-page entry point is `SpiderVerse.tsx`.
+The short profile and responsive layout live in [src/app/short/](src/app/short/). Its background uses `CityMuralBackground.tsx`. The airport route renders `SpiderVerse.tsx`.
 
 ## Build and verification
 

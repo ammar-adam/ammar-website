@@ -4,7 +4,6 @@
  * then little-endian Float32/Uint32 arrays. Offsets address the payload start;
  * positionCount and normalCount count scalar floats, not vertices.
  */
-/* eslint-disable @typescript-eslint/no-require-imports -- This standalone Node baker is intentionally CommonJS. */
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");

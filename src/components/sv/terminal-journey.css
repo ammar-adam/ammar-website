@@ -1,6 +1,6 @@
 .tj{--tj-cream:#fff0d5;--tj-red:#ff514e;--tj-ink:#080d21;--tj-cyan:#66ddd6;background:var(--tj-ink);color:var(--tj-cream);font-family:var(--font-inter),sans-serif;isolation:isolate}
 .tj button{cursor:pointer}.tj button:disabled{cursor:default}.tj a:focus-visible,.tj button:focus-visible,.tj select:focus-visible{outline:2px solid var(--tj-cyan);outline-offset:4px}.tj button,.tj a{-webkit-tap-highlight-color:transparent}.tj-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.tj-track{height:900svh;position:relative}.tj-stage{position:fixed;inset:0;height:100svh;overflow:hidden;isolation:isolate;background:#15263a}.tj .terminal-world{position:absolute;inset:0;width:100%;height:100%;z-index:0}.tj .terminal-world canvas{display:block;width:100%;height:100%}
+.tj-track{height:550svh;position:relative}.tj-stage{position:fixed;inset:0;height:100svh;overflow:hidden;isolation:isolate;background:#15263a}.tj .terminal-world{position:absolute;inset:0;width:100%;height:100%;z-index:0}.tj .terminal-world canvas{display:block;width:100%;height:100%}
 .tj-screen-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#060c2355,transparent 18%,transparent 72%,#040b20b5),linear-gradient(90deg,#080c2465,transparent 56%)}
 .tj[data-chapter="1"] .tj-screen-shade,.tj[data-chapter="2"] .tj-screen-shade{background:linear-gradient(90deg,#07102099,transparent 60%),linear-gradient(0deg,#070e23e8,transparent 18%)}
 .tj[data-chapter="3"] .tj-screen-shade{background:linear-gradient(0deg,#070e23ee,transparent 52%)}
@@ -42,3 +42,17 @@
 .tj-header nav>a{pointer-events:auto;color:var(--tj-cream);display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;text-decoration:none}.tj-header nav>a:hover{color:var(--tj-cyan)}@media(max-width:720px){.tj-header nav>a{font-size:12px}}
 
 .tj-header-links{display:flex;align-items:center;gap:26px;color:var(--tj-cream)}.tj-header-links .social-icons{border-left:1px solid #f5ecd642;padding-left:12px}@media(max-width:720px){.tj-header{align-items:flex-start}.tj-header-links{flex-direction:column-reverse;align-items:flex-end;gap:2px}.tj-header-links .social-icons{border:0;padding:0;margin-right:-9px}.tj-header-links nav{gap:20px}.tj-header-links nav>a,.tj-header-links nav>button{min-height:36px}}
+
+/* The illustrated rooms are also usable while the optional 3D layer loads. */
+.tj { --room-art: url("/art/checkin-v4.webp"); }
+.tj[data-chapter="2"] { --room-art: url("/art/security-v4.webp"); }
+.tj[data-chapter="3"] { --room-art: url("/art/concourse-v4.webp"); }
+.tj[data-chapter="4"] { --room-art: url("/art/gate-v4.webp"); }
+.tj-stage:not(:has(.terminal-world)), .tj-stage .terminal-world[data-fallback="1"] {
+  background-image: var(--room-art);
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width:721px) and (min-height:501px) {
+  .tj .mf-panel { bottom:96px; }
+}

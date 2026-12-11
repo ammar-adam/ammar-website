@@ -12,15 +12,12 @@
 .of-play:hover{background:#1d2941}.of-play:focus-visible{outline:2px solid #ffd9a0;outline-offset:4px}
 .of-playback-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .of-poster,.of-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* Match the decoded film's last frame while the terminal is preparing. */
-.terminal-world{background-image:url("/film/arrival-desktop-end.webp?v=mobile-v9");background-position:center;background-size:cover}
 @media (orientation:portrait) and (max-width:720px),
        (orientation:portrait) and (pointer:coarse) and (max-width:1100px){
  .opening-film .of-caption.of-caption{top:auto;bottom:104px;left:7%;right:6%}.opening-film .of-caption.of-named{bottom:104px}
  .of-caption h2{font-size:22vw;margin-bottom:20px}.of-caption p{font-size:16px}.opening-film .of-named h2{font-size:clamp(58px,18vw,82px)}
  .of-poster img,.of-video{object-position:center}.of-skip{right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));font-size:13px}
  .of-play{left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));font-size:13px}
- .terminal-world{background-image:url("/film/arrival-portrait-end.webp?v=mobile-v9");background-position:67% center}
 }
 @media (orientation:landscape) and (max-width:720px),
        (orientation:landscape) and (pointer:coarse) and (max-width:1100px),
@@ -33,5 +30,4 @@
  .opening-film .of-caption>p:last-child{font-size:13px;line-height:1.3;padding:6px 9px 4px;max-width:32ch}
  .of-skip{right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
  .of-play{left:max(20px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))}
- .terminal-world{background-image:url("/film/arrival-mobile-landscape-end.webp?v=mobile-v9");background-position:center}
 }

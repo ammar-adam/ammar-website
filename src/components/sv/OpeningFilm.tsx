@@ -6,7 +6,6 @@ import { FilmTitle } from "./FilmTitle";
 import { INTRO_COPY, introBeatAt, UI_COPY } from "@/data/copy";
 import { JourneyHeader } from "./JourneyHeader";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import "./opening-film.css";
 
 const FILM_VERSION = "mobile-v9";
@@ -35,9 +34,9 @@ function chooseProfile(): FilmProfile {
   return "desktop";
 }
 
-export function OpeningFilm({ onFinish, onPrepareWorld, onNavigate }: { onFinish: () => void; onPrepareWorld?: () => void; onNavigate: (index: number) => void }) {
+export function OpeningFilm({ onFinish, onNavigate }: { onFinish: () => void; onNavigate: (index: number) => void }) {
   const finish = useRef(onFinish);
-  const prepareWorld = useRef(onPrepareWorld);
+  const skipButton = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [beat, setBeat] = useState(0);
   const caption = INTRO_COPY[beat];
@@ -45,7 +44,7 @@ export function OpeningFilm({ onFinish, onPrepareWorld, onNavigate }: { onFinish
   const source = selection?.source;
   const [playback, setPlayback] = useState<PlaybackState>("loading");
   const [hasFrame, setHasFrame] = useState(false);
-  useEffect(() => { finish.current = onFinish; prepareWorld.current = onPrepareWorld; }, [onFinish, onPrepareWorld]);
+  useEffect(() => { finish.current = onFinish; }, [onFinish]);
 
   useEffect(() => {
     const profile = chooseProfile();
@@ -104,47 +103,15 @@ export function OpeningFilm({ onFinish, onPrepareWorld, onNavigate }: { onFinish
   };
 
   useEffect(() => {
-    const media = video.current;
-    if (!media) return;
-    if (constrainedConnection()) return;
-    let timer = 0, queued = false;
-    const warm = () => {
-      // Wait until the remaining film is buffered. Fetch only the two
-      // first-room textures and module; never construct the world or its GPU here.
-      if (media.ended) return;
-      if (media.paused || media.readyState < 3) { timer = window.setTimeout(warm, 500); return; }
-      let buffered = 0;
-      for (let i = 0; i < media.buffered.length; i++) {
-        if (media.buffered.start(i) <= media.currentTime && media.buffered.end(i) > media.currentTime) {
-          buffered = media.buffered.end(i) - media.currentTime;
-        }
-      }
-      if (buffered < Math.max(0, media.duration - media.currentTime - .08)) { timer = window.setTimeout(warm, 500); return; }
-      for (const href of ["/art/terminal-city-v3.webp", "/art/traveler-v2.webp"]) {
-        const hint = document.createElement("link");
-        hint.rel = "prefetch"; hint.as = "image"; hint.fetchPriority = "low"; hint.href = href;
-        // Finish in-flight prefetches across the film-to-world handoff.
-        // Removing an unfinished link aborts it and makes the world fetch again.
-        hint.addEventListener("load", () => hint.remove(), { once: true });
-        hint.addEventListener("error", () => hint.remove(), { once: true });
-        document.head.append(hint);
-      }
-      prepareWorld.current?.();
-    };
-    const playing = () => { if (!queued) { queued = true; timer = window.setTimeout(warm, 2000); } };
-    media.addEventListener("playing", playing);
-    return () => { clearTimeout(timer); media.removeEventListener("playing", playing); };
-  }, []);
-
-  useEffect(() => {
     // The visible Skip control remains available even if autoplay is blocked.
     // Let the actual six-second film finish instead of cutting it by wall time.
+    skipButton.current?.focus({ preventScroll: true });
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) finish.current(); };
     window.addEventListener("keydown", escape);
     return () => { window.removeEventListener("keydown", escape); };
   }, []);
 
-  return <motion.section className="opening-film" aria-label="Introduction" data-film-profile={selection?.profile} initial={false} exit={{ opacity: 0 }} transition={{ duration: .2 }}>
+  return <section className="opening-film" aria-label="Introduction" data-film-profile={selection?.profile}>
     <picture className="of-poster"><source media={PORTRAIT_MEDIA} srcSet={`/film/arrival-portrait.webp?v=${FILM_VERSION}`} /><source media={MOBILE_LANDSCAPE_MEDIA} srcSet={`/film/arrival-mobile-landscape.webp?v=${FILM_VERSION}`} /><img src={`/film/arrival-${selection?.profile ?? "desktop"}.webp?v=${FILM_VERSION}`} alt="" /></picture>
     <video ref={video} className="of-video" data-has-frame={hasFrame} src={source} autoPlay muted playsInline preload="auto" onPlaying={() => { setHasFrame(true); setPlayback("playing"); }} onTimeUpdate={event => { setBeat(introBeatAt(event.currentTarget.currentTime)); }} onEnded={onFinish} onError={mediaError} aria-hidden="true" tabIndex={-1} />
     <div className="of-shade" />
@@ -156,6 +123,6 @@ export function OpeningFilm({ onFinish, onPrepareWorld, onNavigate }: { onFinish
     </div>
     {(playback === "blocked" || playback === "error") && <button className="of-play" type="button" onClick={playIntro}><span aria-hidden="true">{PAINTED_COPY.arrowLabelLabelLabel}</span> {PAINTED_COPY.playIntro}</button>}
     <span className="of-playback-status" role="status">{playback === "blocked" ? "Autoplay paused. Play the intro or skip to the terminal." : playback === "error" ? "The intro could not load. Play to retry, or skip to the terminal." : ""}</span>
-    <button className="of-skip" type="button" onClick={onFinish}>{UI_COPY.skip} <span aria-hidden="true">{PAINTED_COPY.arrow}</span></button>
-  </motion.section>;
+    <button ref={skipButton} className="of-skip" type="button" onClick={onFinish}>{UI_COPY.skip} <span aria-hidden="true">{PAINTED_COPY.arrow}</span></button>
+  </section>;
 }

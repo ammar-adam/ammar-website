@@ -9,7 +9,7 @@ export default function CreditsPage() {
     <main className="halftone-page" style={{ minHeight: "100svh", padding: "48px 20px 80px", background: "#0b1421", fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", color: "#f1eee4", lineHeight: 1.6 }}>
       <div style={{ maxWidth: 760, margin: "0 auto" }}>
         <p style={{ fontFamily: "var(--font-jb), monospace", fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "#efb550", margin: 0 }}>
-          <Link href="/" style={{ color: "inherit", display: "inline-block", padding: "10px 0" }}>← Back to the terminal</Link>
+          <Link href="/airport" prefetch={false} style={{ color: "inherit", display: "inline-block", padding: "10px 0" }}>← Back to the terminal</Link>
         </p>
         <h1 style={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: "clamp(40px, 8vw, 64px)", fontWeight: 400, textTransform: "uppercase", margin: "16px 0 18px", lineHeight: 1.1 }}>Artwork & credits</h1>
         <p style={{ margin: "0 0 30px", color: "#cdd2d4" }}>

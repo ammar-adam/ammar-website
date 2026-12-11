@@ -32,25 +32,22 @@ function IntroBeat({ t, beat, reduced }: { t: MotionValue<number>; beat: number;
   </motion.section>;
 }
 
-type StorySelection = { selected: number; p: MotionValue<number>; reduced: boolean; onOpenChange?: (open: boolean) => void };
+type StorySelection = { selected: number; onOpenChange?: (open: boolean) => void };
 type DetailLink = { label: string; url: string };
 type DetailContent = { name: string; role: string; location?: string; dates?: string; result: string; body: string; links: DetailLink[]; image?: string };
 
-function SceneReadout({ kind, role, tag, result, detail, slug, reduced, onOpenChange }: {
+function SceneReadout({ kind, role, tag, result, detail, slug, onOpenChange }: {
   onOpenChange?: (open: boolean) => void; kind: "experience" | "project";
   role: string; tag: string; result: string; detail: DetailContent; slug: string;
-  selected: number; count: number; p: MotionValue<number>; reduced: boolean;
 }) {
   const [openDetail, setOpenDetail] = useState<DetailContent | null>(null);
-  // Dwell is always opaque; only a new stop animates for 180ms.
-  
   const open = openDetail !== null;
   useEffect(() => { onOpenChange?.(open); return () => onOpenChange?.(false); }, [open, onOpenChange]);
   const section = kind === "experience" ? "experience" : "projects";
   const dialogId = useId();
   const headingId = useId();
   return <section className={`mf-scene mf-${section}`} aria-labelledby={headingId}>
-    <motion.div className="mf-panel" key={slug} initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .18 }} data-experience-detail={kind === "experience" ? slug : undefined} data-project-detail={kind === "project" ? slug : undefined}>
+    <div className="mf-panel" key={slug} data-experience-detail={kind === "experience" ? slug : undefined} data-project-detail={kind === "project" ? slug : undefined}>
       {tag && <p className="mf-readout-label">{tag}</p>}
       <div className="mf-caption">
         <h2 id={headingId} className="mf-name">{detail.name}</h2>
@@ -58,7 +55,7 @@ function SceneReadout({ kind, role, tag, result, detail, slug, reduced, onOpenCh
         <p className="mf-result">{result}</p>
         <button type="button" className="mf-details-button" aria-haspopup="dialog" aria-controls={dialogId} onClick={() => setOpenDetail(detail)}>{UI_COPY.details}</button>
       </div>
-    </motion.div>
+    </div>
     <StoryDetails id={dialogId} open={open} onClose={() => setOpenDetail(null)} item={openDetail ?? detail} section={section} />
   </section>;
 }
@@ -109,15 +106,15 @@ function StoryDetails({ id, open, onClose, item, section }: { id: string; open: 
   </dialog>;
 }
 
-export function ExperienceStory({ selected, p, reduced, onOpenChange }: StorySelection) {
+export function ExperienceStory({ selected, onOpenChange }: StorySelection) {
   const current = careerArrivals[selected];
   const copy = EXPERIENCE_COPY.find(item => item.slug === current.slug)!;
-  return <SceneReadout selected={selected} count={careerArrivals.length} p={p} reduced={reduced} onOpenChange={onOpenChange} kind="experience" role={copy.role} tag={copy.tag} result={copy.filmDesc ?? copy.desc} slug={current.slug} detail={{ name: copy.name, role: current.detailTitle ?? current.title, location: current.origin, result: current.impact, body: current.details, links: [...(current.fromUrl ? [{ label: UI_COPY.company, url: current.fromUrl }] : []), ...(current.links ?? [])] }} />;
+  return <SceneReadout onOpenChange={onOpenChange} kind="experience" role={copy.role} tag={copy.tag} result={copy.filmDesc ?? copy.desc} slug={current.slug} detail={{ name: copy.name, role: current.detailTitle ?? current.title, location: current.origin, result: current.impact, body: current.details, links: [...(current.fromUrl ? [{ label: UI_COPY.company, url: current.fromUrl }] : []), ...(current.links ?? [])] }} />;
 }
 
-export function ProjectStory({ selected, p, reduced, onOpenChange }: StorySelection) {
+export function ProjectStory({ selected, onOpenChange }: StorySelection) {
   const current = projects[selected];
   const copy = PROJECT_COPY.find(item => item.slug === current.slug)!;
   const community = getArrivalBySlug(current.slug === "waterloo-tech-week" ? "hack-the-north" : current.slug);
-  return <SceneReadout selected={selected} count={projects.length} p={p} reduced={reduced} onOpenChange={onOpenChange} kind="project" role={copy.role} tag={copy.tag} result={copy.filmDesc ?? copy.desc} slug={current.slug} detail={{ name: copy.name, image: current.slug === "backseat" ? current.screenshot : undefined, role: community?.detailTitle ?? UI_COPY.creator, location: community?.origin, result: community?.impact ?? current.routeName, body: community?.details ?? current.shortDesc, dates: current.year || undefined, links: current.seats.flatMap(seat => seat.links ?? []) }} />;
+  return <SceneReadout onOpenChange={onOpenChange} kind="project" role={copy.role} tag={copy.tag} result={copy.filmDesc ?? copy.desc} slug={current.slug} detail={{ name: copy.name, image: current.slug === "backseat" ? current.screenshot : undefined, role: community?.detailTitle ?? UI_COPY.creator, location: community?.origin, result: community?.impact ?? current.routeName, body: community?.details ?? current.shortDesc, dates: current.year || undefined, links: current.seats.flatMap(seat => seat.links ?? []) }} />;
 }

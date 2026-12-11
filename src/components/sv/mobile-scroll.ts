@@ -23,3 +23,6 @@ function interpolate(value: number, input: 0 | 1, output: 0 | 1) {
 
 export const phoneStoryAt = (scroll: number) => interpolate(scroll, 0, 1);
 export const phoneScrollAt = (story: number) => interpolate(story, 1, 0);
+const start = phoneStoryAt(0);
+export const desktopStoryAt = (scroll: number) => start + clamp(scroll) * (1 - start);
+export const desktopScrollAt = (story: number) => clamp((story - start) / (1 - start));

@@ -337,9 +337,9 @@ export const PROJECT_COPY: readonly FilmCardCopy[] = [
  {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"Organized Tech Week; helped run Hack the North."},
 ];
 export const SHORT_COPY = {
- bio: "CS and Finance at Waterloo.",
- personal: "I build AI tools, bring builders together, and back founders early. Outside of that: cooking, eating, soccer, and trying anything once.",
- name: "Ammar Adam", experience:"Experience", built:"Built", resume:"Résumé", back:"Back to the terminal",
+ bio: "I study CS and Finance at Waterloo, build AI tools, and back student founders.",
+ personal: "Usually cooking, eating, or watching soccer.",
+ name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
 export const UI_COPY = {
  details:"Details", close:"Close", experience:"Experience", projects:"Projects", company:"Company website", creator:"Creator",

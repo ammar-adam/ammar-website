@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import ShortPortfolio from "./ShortPortfolio";
+import { LegacyAirportLink } from "./LegacyAirportLink";
 import "./short.css";
 
 export const metadata: Metadata = {
-  title: "Ammar Adam — About me",
-  description: "I study CS + Finance at Waterloo. Here's what I've built and where I've worked.",
+  title: "Ammar Adam",
+  description: "CS and Finance at Waterloo. Selected work, projects, and writing by Ammar Adam.",
 };
 
 export default function ShortPage() {
-  return <ShortPortfolio />;
+  return (
+    <>
+      <LegacyAirportLink />
+      <ShortPortfolio />
+    </>
+  );
 }
