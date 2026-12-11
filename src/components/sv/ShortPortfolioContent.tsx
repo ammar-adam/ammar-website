@@ -4,7 +4,6 @@ import { Fragment, type ReactNode } from "react";
 import { getArrivalBySlug } from "@/data/arrivals";
 import { EXPERIENCE_COPY, PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY, type FilmCardCopy } from "@/data/copy";
 import { getProjectBySlug } from "@/data/departures";
-import { writing } from "@/data/writing";
 import { SocialLinks } from "./SocialLinks";
 
 const experience = ["openai", "sagard", "datastealth", "alpen-capital", "pear-vc"]
@@ -45,7 +44,7 @@ function ExternalLink({ href, children }: { href: string | undefined; children: 
 
 function AirportLink() {
   return (
-    <Link className="short-airport" href="/airport" prefetch={false}>
+    <Link className="short-airport" href="/airport#top" prefetch={false}>
       <Image src="/art/gate-v4.webp" alt="" fill sizes="(max-width: 700px) 90vw, 300px" preload />
       <span className="short-airport-caption">
         <span className="short-airport-name">AFA International</span>
@@ -133,19 +132,10 @@ export function ShortPortfolioContent() {
         <AirportLink />
       </header>
 
-      <section className="short-writing" id="writing" aria-labelledby="writing-title">
-        <h2 id="writing-title">Writing</h2>
-        <ul role="list">
-          {writing.map(article => (
-            <li key={article.href}>
-              <a href={article.href} target="_blank" rel="noopener noreferrer">
-                <span className="short-article-kind">{article.kind}</span>
-                <span className="short-article-title">{article.title}<ExternalArrow /></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Link className="short-writing" id="writing" href="/writing">
+        <h2>Writing</h2>
+        <span>Coming soon <span aria-hidden="true">→</span></span>
+      </Link>
 
       <div className="short-columns">
         <WorkSection title={SHORT_COPY.experience} id="short-work" kind="experience" rows={experience} limit={3} />

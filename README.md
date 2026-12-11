@@ -2,7 +2,7 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-The homepage opens on my [short profile](https://ammaradam.com/short), with selected work, projects and writing. Enter the airport to explore the same work in 3D, starting at check-in.
+The homepage opens on my [short profile](https://ammaradam.com/short), with selected work, projects and a link to my writing page. Enter the airport to watch the opening film or skip ahead to check-in. Visitors using reduced motion go directly to check-in.
 
 ## The experience
 
@@ -41,7 +41,8 @@ Tailwind is compiled separately into `src/app/tw.generated.css`, which is gitign
 | URL | Purpose |
 | --- | --- |
 | `/` | Redirect to the short profile |
-| `/short` | Profile, writing, experience, projects, résumé and social links |
+| `/short` | Profile, experience, projects, résumé and links to the airport and writing |
+| `/writing` | Writing page, currently marked “Coming soon” |
 | `/airport` or `/airport#experience` | Check-in / experience |
 | `/airport#top` | Opening film (check-in with reduced motion) |
 | `/airport#projects` | Security / projects |
@@ -60,7 +61,6 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 | [src/data/departures.ts](src/data/departures.ts) | Projects and community work, screenshots, descriptions, and links |
 | [src/data/filmCopy.ts](src/data/filmCopy.ts) | First-person intro captions and experience/project readouts |
 | [src/data/site.ts](src/data/site.ts) | Shared social links and site configuration |
-| [src/data/writing.ts](src/data/writing.ts) | Titles, types and destinations for writing on the short profile |
 | [src/data/references.ts](src/data/references.ts) | Easter eggs, wall-art placement, labels, and exploration references |
 | [src/data/loungeRoom.ts](src/data/loungeRoom.ts) | Personal photograph sources and captions |
 | [src/components/sv/memorySequence.ts](src/components/sv/memorySequence.ts) | Concourse photograph selection and framing |

@@ -58,7 +58,7 @@
   border-bottom: 1px solid var(--rule);
 }
 .short-header:focus { outline: none; }
-.short-header h1 {
+.short-page h1 {
   font-size: clamp(48px, 5.5vw, 74px);
   letter-spacing: -.075em;
   font-weight: 600;
@@ -114,7 +114,7 @@
   background: linear-gradient(180deg, transparent 16%, #100f1130 42%, #0d1014ec 96%);
 }
 .short-airport-caption { width: 100%; padding: 16px 18px; color: #fff8e8; }
-.short-airport-name, .short-article-kind {
+.short-airport-name {
   font: 500 10px/1.4 var(--font-jb), monospace;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -132,18 +132,19 @@
   letter-spacing: -.05em;
 }
 .short-writing {
-  display: grid;
-  grid-template-columns: minmax(90px, .58fr) 3fr;
-  align-items: start;
-  gap: 28px;
-  padding-block: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 16px;
   border-bottom: 1px solid var(--rule);
 }
-.short-writing ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
-.short-writing li + li { padding-left: 26px; border-left: 1px solid var(--rule); }
-.short-writing a { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
-.short-article-kind { color: var(--gold); }
-.short-article-title { font-size: 17px; line-height: 1.4; font-weight: 500; letter-spacing: -.024em; }
+.short-writing > span { font-size: 14px; color: var(--muted); }
+.short-writing [aria-hidden] { margin-left: 7px; color: var(--gold); }
+.writing-content { max-width: 600px; }
+.writing-content > a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 18px; color: var(--muted); font-size: 14px; }
+.writing-content h1 { border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
+.writing-content p { padding-top: 18px; color: var(--muted); }
 .short-external-arrow { display: inline-block; margin-left: .22em; color: var(--muted); font-size: .83em; font-weight: 400; }
 .short-page a:hover .short-external-arrow { color: currentColor; }
 
@@ -171,7 +172,7 @@
     padding: max(34px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
   }
   .short-header { grid-template-columns: 1fr; gap: 20px; padding-bottom: 22px; }
-  .short-header h1 { font-size: clamp(48px, 12vw, 62px); }
+  .short-page h1 { font-size: clamp(48px, 12vw, 62px); }
   .short-introduction { margin-top: 12px; }
   .short-introduction p { font-size: 16px; }
   .short-socials { margin-top: 7px; }
@@ -181,17 +182,12 @@
   .short-airport::after { background: linear-gradient(90deg, #111217ed, #1012197d 54%, #1012190f); }
   .short-airport-caption { padding: 16px; }
   .short-airport strong { justify-content: flex-start; }
-  .short-writing { display: block; padding-block: 20px 12px; }
-  .short-writing ul { display: block; margin-top: 7px; }
-  .short-writing li + li { border: none; padding: 0; }
-  .short-writing a { min-height: 44px; gap: 2px; padding-block: 7px; }
   .short-columns { grid-template-columns: 1fr; gap: 18px; margin-top: 20px; }
   .short-section h2 { margin-bottom: 4px; }
   .short-role { padding-block: 0; min-height: 44px; align-items: center; }
   .short-role h3 a { display: inline-flex; align-items: center; min-height: 44px; }
   .short-project { row-gap: 0; }
   .short-project-links a { display: inline-flex; align-items: center; min-height: 30px; }
-  .short-article-title { font-size: 16px; }
 }
 
 @media (max-width: 360px) {
