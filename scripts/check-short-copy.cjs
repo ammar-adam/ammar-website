@@ -40,7 +40,10 @@ async function checkExperiences(page, mobile) {
   assert.match(await sagard.innerText(), /\bKYC\b/);
   assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
   assert.equal(await page.locator('dialog[open]').count(), 0);
-  await sagard.locator('.experience-photo img').evaluate(image => image.decode());
+  const portrait = sagard.locator('.experience-photo img');
+  await portrait.evaluate(image => image.decode());
+  assert.ok(await portrait.evaluate(image =>
+    Math.abs(image.clientWidth / image.clientHeight - image.naturalWidth / image.naturalHeight) < .01));
   assert.equal(page.context().pages().length, 1, 'Opening an experience should stay in the same tab');
   if (mobile) await trigger.tap();
   else await page.keyboard.press('Escape');
@@ -50,6 +53,7 @@ async function checkExperiences(page, mobile) {
 }
 
 async function checkProfile(page, mobile) {
+  assert.match(await page.locator('.short-introduction').innerText(), /I’m a 19-year-old studying CS and Finance at Waterloo/);
   const airport = page.getByRole('link', { name: /Take the scenic route/ });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
   const writing = page.getByRole('tab', { name: 'Writing' });
@@ -57,14 +61,44 @@ async function checkProfile(page, mobile) {
 
   await page.getByRole('tab', {name: 'Experience'}).press('ArrowRight');
   await page.getByRole('tab', {name: 'Projects', selected: true}).waitFor();
-  const covers = await page.locator('[data-short-project] .portfolio-photo').evaluateAll(photos =>
-    photos.map(el => ({ top: el.offsetTop, ratio: el.clientWidth / el.clientHeight })));
+  const images = page.locator('[data-short-project] .portfolio-photo img');
+  await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
+  const covers = await images.evaluateAll(nodes => nodes.map(img => {
+    const { top, bottom, width, height } = img.getBoundingClientRect();
+    return { top, bottom, width, height, ratio: img.naturalWidth / img.naturalHeight };
+  }));
   assert.equal(covers.length, 4);
-  assert.equal(covers[0].top, covers[1].top);
-  assert.ok(covers.every(cover => Math.abs(cover.ratio - 1.6) < .02), 'Expected 16:10 project covers');
+  for (const cover of covers) {
+    assert.ok(Math.abs(cover.height - cover.width / cover.ratio) < 1, 'Project image lost its natural proportions');
+  }
+  for (const i of [0, 2]) {
+    if (mobile) assert.ok(covers[i + 1].top > covers[i].bottom);
+    else {
+      assert.equal(covers[i].top, covers[i + 1].top);
+      assert.ok(Math.abs(covers[i].bottom - covers[i + 1].bottom) < 1);
+    }
+  }
   const project = page.locator('[data-short-project="backseat"]');
   const projectButton = project.getByRole('button', { name: /Backseat/ });
-  await projectButton.click();
+  if (mobile) {
+    await projectButton.tap();
+  } else {
+    await projectButton.hover();
+    const link = project.getByRole('link', { name: /Try Backseat/ });
+    await link.hover();
+    assert.equal(await projectButton.getAttribute('data-pinned'), 'false');
+    assert.match(await project.locator('.project-more p').innerText(), /Waze/);
+    await page.mouse.move(1, 1);
+    await project.locator('button[aria-expanded=false]').waitFor();
+    await page.getByRole('tab', { name: 'Projects' }).press('Tab');
+    await projectButton.press('Tab');
+    assert.equal(await link.evaluate(el => document.activeElement === el), true);
+    await link.press('Escape');
+    assert.equal(await projectButton.getAttribute('aria-expanded'), 'false');
+    await projectButton.click();
+    await page.mouse.move(1, 1);
+  }
+  assert.equal(await projectButton.getAttribute('data-pinned'), 'true');
   assert.equal(await projectButton.getAttribute('aria-expanded'), 'true');
   assert.equal(await project.getByRole('link', { name: /Try Backseat/ }).getAttribute('href'), 'https://backseatnav.com/');
   await project.getByRole('link', { name: /GitHub/ }).waitFor();

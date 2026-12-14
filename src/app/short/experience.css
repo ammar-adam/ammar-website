@@ -50,27 +50,24 @@
 
 .job-body {
   display: grid;
-  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  grid-template-columns: min(29%, 178px) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 32px);
   align-items: center;
-  gap: 25px;
-  padding: 4px 0 22px calc(var(--mark-size) + 15px);
-}
-.experience-photo {
-  position: relative;
-  aspect-ratio: 1.58;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #16192b;
+  padding: 6px 0 24px calc(var(--mark-size) + 15px);
 }
 .experience-photo img {
-  object-fit: cover;
-  object-position: center var(--crop, 50%);
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
 }
-[data-company="brokerplus"] { --crop: 63%; }
-[data-company="openai"] { --crop: 73%; }
-[data-company="alpen-capital"] { --crop: 58%; }
-[data-company="pear-vc"] { --crop: 79%; }
-.experience-copy { margin: 0; color: #dddde6; font-size: 15px; line-height: 1.58; text-wrap: pretty; }
+.experience-copy {
+  max-width: 43ch;
+  color: #dddde6;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
 @media (min-width: 761px) {
   .short-page .experience-list { margin-top: -15px; }
 }
@@ -94,13 +91,16 @@
   .job-incoming { grid-column: 3; font-size: 17px; }
 }
 @media (max-width: 860px) {
-  .job-body { padding-left: 0; gap: 16px; }
+  .job-body { padding-left: 0; gap: 20px; grid-template-columns: min(33%, 174px) minmax(0, 1fr); }
   .experience-copy { font-size: 14px; }
 }
-@media (max-width: 600px) {
-  .job-body { grid-template-columns: 1fr; gap: 14px; }
-  .experience-photo { aspect-ratio: 1.8; }
-  .experience-copy { font-size: 15px; }
+@media (max-width: 570px) {
+  .job-body { grid-template-columns: 40% minmax(0, 1fr); gap: 16px; padding-block: 4px 20px; }
+  .experience-copy { line-height: 1.48; }
+}
+@media (max-width: 370px) {
+  .job-body { grid-template-columns: 38% minmax(0, 1fr); gap: 12px; }
+  .experience-copy { font-size: 13.5px; }
 }
 @media (max-width: 365px) {
   .job-incoming { display: none; }

@@ -339,12 +339,12 @@ export const careerArrivals = EXPERIENCE_COPY.map(row => getArrivalBySlug(row.sl
 
 export const PROJECT_COPY: readonly FilmCardCopy[] = [
   { slug: "backseat", name: "Backseat", role: "Creator", desc: "Custom voices for Waze, in one tap." },
-  { slug: "rocketship", name: "RocketShip", role: "Creator", desc: "Five AI agents debate which stocks to buy." },
-  { slug: "waterloo-venture", name: "Waterloo Venture Group", role: "Managing Director", desc: "A community of 1,300+ students interested in startups." },
+  { slug: "rocketship", name: "RocketShip", role: "Creator", desc: "Five AI agents debate stock picks." },
+  { slug: "waterloo-venture", name: "Waterloo Venture Group", role: "Managing Director", desc: "A startup community for 1,300+ students." },
   { slug: "waterloo-tech-week", name: "Waterloo Tech Week", role: "Organizer", desc: "70 events across Waterloo in one week." },
 ];
 export const SHORT_COPY = {
- bio: "I’m 19 and studying CS and Finance at Waterloo. This winter, I’m joining BrokerPlus as an Engineering Intern.",
+ bio: "I’m a 19-year-old studying CS and Finance at Waterloo. This\u00a0winter, I’m joining BrokerPlus as an Engineering Intern.",
  personal: "I love trying new food and playing soccer. I’ve supported Liverpool since I was 12.",
  name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
