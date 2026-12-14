@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { ShortColorField } from "../short/ShortColorField";
-import "../short/short.css";
+import { Stationery } from "../short/Stationery";
 
+export const viewport: Viewport = { themeColor: "#faf8f2" };
 export const metadata: Metadata = {
   title: "Writing · Ammar Adam",
   description: "Writing by Ammar Adam. Coming soon.",
@@ -10,13 +10,12 @@ export const metadata: Metadata = {
 
 export default function WritingPage() {
   return (
-    <div className="short-page">
-      <ShortColorField />
-      <main className="short-content writing-content">
+    <Stationery>
+      <div className="writing-content">
         <Link href="/short"><span aria-hidden="true">←</span> Ammar Adam</Link>
         <h1>Writing</h1>
         <p>Coming soon</p>
-      </main>
-    </div>
+      </div>
+    </Stationery>
   );
 }

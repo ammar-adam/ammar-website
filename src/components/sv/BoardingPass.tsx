@@ -79,7 +79,7 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
     <div className="bp-layout">
       <div className="bp-introduction">
         <p className="bp-eyebrow">{UI_COPY.ending}</p>
-        <h2 className="bp-title">{UI_COPY.endingTitle[0]}<br />{UI_COPY.endingTitle[1]}</h2>
+        <h2 className="bp-title">{UI_COPY.endingTitle[0]}<br /> {UI_COPY.endingTitle[1]}</h2>
       </div>
 
       <motion.article className="bp-ticket" aria-label="Ammar Adam’s resume boarding pass" data-scan-status={status} data-stub-detached={detached} style={{ y, rotate }}>

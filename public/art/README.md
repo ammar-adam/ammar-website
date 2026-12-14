@@ -1,4 +1,10 @@
-# Traveler artwork
+# Portfolio artwork
+
+## Profile ticket
+
+`toronto-flight.webp` is an original AI-generated travel poster of a passenger jet over Toronto and Lake Ontario. The profile uses a panoramic 2172 × 724 WebP crop.
+
+## Traveler artwork
 
 `traveler.webp` is an original AI-generated character cutout made for this portfolio with the built-in image-generation tool. The final web asset is 683 × 1024 pixels with alpha, encoded as WebP. It is separate from the credited photographic environment plates in `/plates/PLATES.md`.
 

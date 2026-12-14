@@ -1,20 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { JourneyNavigation } from "./JourneyNavigation";
 import "./journey-navigation.css";
 
-export function JourneyHeader({ chapter, onNavigate }: { chapter: number; onNavigate: (index: number) => void }) {
+export function JourneyHeader({ onBoard, onPlay }: { onBoard?: () => void; onPlay?: () => void }) {
   return <header className="journey-header">
     <div className="journey-header-inner">
-      <Link href="/short" className="journey-brand">
+      <Link href="/short" className="journey-brand" aria-label="Short profile">
         <span className="journey-monogram" aria-hidden="true">a<span>/</span>a</span>
         <span>Short profile</span>
       </Link>
-      <JourneyNavigation chapter={chapter} onNavigate={onNavigate} />
-      {chapter !== 0 && <button className="journey-film-button" type="button" onClick={() => onNavigate(0)}>
-        <span aria-hidden="true">▷</span> Play intro
-      </button>}
+      <div className="journey-actions">
+        {onBoard && <button className="journey-board-button" type="button" onClick={onBoard}>Departures board</button>}
+        {onPlay && <button className="journey-film-button" type="button" onClick={onPlay}>
+          <span aria-hidden="true">▷</span> Play intro
+        </button>}
+      </div>
     </div>
   </header>;
 }

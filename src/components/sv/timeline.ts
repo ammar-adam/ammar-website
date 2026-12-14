@@ -10,11 +10,11 @@ export const SEG = {
 export { JOURNEY_CUTS as CUTS } from "@/data/journeyState";
 import { JOURNEY_CUTS as CUTS } from "@/data/journeyState";
 export const CHAPTERS = [
-  { id: "top", label: "The introduction", short: "Intro", at: 0 },
-  { id: "experience", label: "Check-in", short: "Experience", at: 0.255 },
-  { id: "projects", label: "Security", short: "Projects", at: 0.465 },
-  { id: "people", label: "Concourse", short: "Concourse", at: 0.665 },
-  { id: "contact", label: "Gate", short: "Contact", at: 0.925 },
+  { id: "top", gate: "", label: "The introduction", short: "Intro", at: 0 },
+  { id: "experience", gate: "02", label: "Check-in", short: "Experience", at: 0.255 },
+  { id: "projects", gate: "03", label: "Security", short: "Projects", at: 0.465 },
+  { id: "people", gate: "04", label: "Concourse", short: "About me", at: 0.665 },
+  { id: "contact", gate: "05", label: "Boarding", short: "Contact", at: 0.925 },
 ];
 
 export function useSceneProgress(t: MotionValue<number>, chapter: number) {

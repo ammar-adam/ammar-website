@@ -7,6 +7,8 @@ import "./terminal-journey.css";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "./film-type.css";
+import { DepartureDirectory } from "./DepartureDirectory";
+import { ConcourseJournal } from "./ConcourseJournal";
 import { JourneyHeader } from "./JourneyHeader";
 import { OpeningFilm } from "./OpeningFilm";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -84,7 +86,6 @@ export function SpiderVerse() {
   const chapter = selection?.chapter ?? 1;
   const experience = chapter === 1 ? selection?.item ?? 0 : 0;
   const project = chapter === 2 ? selection.item : 0;
-  const stopIndex = Math.max(0, sharedStop);
   const boardingProgress = useSceneProgress(t, 4);
   const departure = useMotionValue(0);
   const departureAnimation = useRef<AnimationPlaybackControls | null>(null);
@@ -104,29 +105,31 @@ export function SpiderVerse() {
   }, [chapter, departure]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [ready, setReady] = useState(false);
-  const [intro, setIntro] = useState(false);
+  // Only the browser knows the hash. Avoid flashing the board before a film or room deep link.
+  const [view, setView] = useState<"board" | "room" | "film">();
+  const [visitedRoom, setVisitedRoom] = useState(false);
   const [lookHint, setLookHint] = useState(false);
   const lookHintSeen = useRef(false);
   const lookHintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissLookHint = useCallback(() => setLookHint(false), []);
   useEffect(() => {
-    if (chapter !== 3 || lookHintSeen.current || intro) return;
+    if (chapter !== 3 || lookHintSeen.current || view !== "room") return;
     const frame = requestAnimationFrame(() => {
       lookHintSeen.current = true;
       setLookHint(true);
       lookHintTimer.current = setTimeout(dismissLookHint, 4000);
     });
     return () => cancelAnimationFrame(frame);
-  }, [chapter, intro, dismissLookHint]);
+  }, [chapter, view, dismissLookHint]);
   useEffect(() => () => {
     if (lookHintTimer.current) clearTimeout(lookHintTimer.current);
   }, []);
   useEffect(() => {
-    if (!intro) return;
+    if (view === "room") return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
-  }, [intro]);
+  }, [view]);
   const onReady = useCallback(() => setReady(true), []);
 
   // Reserve a stable distance per orientation. Safari's toolbar can change the
@@ -156,30 +159,44 @@ export function SpiderVerse() {
     return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); };
   }, [phone, phoneSpan, seek, storyProgress]);
 
-  const navigate = useCallback((index: number) => {
+  // The board and film share the route with the rooms. Only a room visit needs WebGL.
+  const visit = useCallback((index: number | "board") => {
     scrollAnimation.current?.stop();
-    window.history.replaceState(window.history.state, "", "#" + CHAPTERS[index].id);
-    if (index === 0) {
-      setIntro(true);
-    } else {
-      setIntro(false);
-      seek(index === 1 ? firstStop : CHAPTERS[index].at, true);
+    if (index === "board") {
+      setView("board");
+      return;
     }
+    if (index === 0) {
+      setView("film");
+      return;
+    }
+    setVisitedRoom(true);
+    setView("room");
+    seek(index === 1 ? firstStop : CHAPTERS[index].at, true);
   }, [seek]);
 
-  const moveStop = useCallback((index: number) => {
-    const stop = JOURNEY_STOPS[index];
-    if (stop) seek(stop.at);
-  }, [seek]);
+  const navigate = (index: number | "board", replace = false) => {
+    const hash = "#" + (index === "board" ? "terminal" : CHAPTERS[index].id);
+    if (window.location.hash !== hash) {
+      if (replace) window.history.replaceState(window.history.state, "", hash);
+      else window.history.pushState(window.history.state, "", hash);
+    }
+    visit(index);
+    if (index === "board") {
+      requestAnimationFrame(() => document.getElementById("departure-board-title")?.focus({ preventScroll: true }));
+    } else if (index !== 0 && view === "board") {
+      requestAnimationFrame(() => track.current?.querySelector<HTMLButtonElement>(".journey-board-button")?.focus({ preventScroll: true }));
+    }
+  };
 
-  const leaveFilm = (index: number) => {
-    navigate(index);
-    requestAnimationFrame(() => track.current?.querySelector<HTMLButtonElement>(".journey-film-button")?.focus({ preventScroll: true }));
+  const selectItem = (item: number) => {
+    const stop = JOURNEY_STOPS.find(stop => stop.chapter === chapter && stop.item === item);
+    if (stop) seek(stop.at, true);
   };
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      if (intro || detailsOpen || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (view !== "room" || detailsOpen || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       if (document.querySelector("dialog[open]")) return;
       const target = event.target;
       if (target instanceof HTMLElement && target.closest("input,textarea,select,[contenteditable='true']")) return;
@@ -187,44 +204,56 @@ export function SpiderVerse() {
       const backwards = event.key === "ArrowUp" || (event.key === " " && event.shiftKey);
       if (!backwards && event.key !== "ArrowDown" && event.key !== " ") return;
       event.preventDefault();
-      moveStop(journeyStopAt(t.get()) + (backwards ? -1 : 1));
+      const next = JOURNEY_STOPS[journeyStopAt(t.get()) + (backwards ? -1 : 1)];
+      if (next) seek(next.at);
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [detailsOpen, intro, moveStop, t]);
+  }, [detailsOpen, view, seek, t]);
 
   useEffect(() => {
     let frame = 0;
     const followHash = () => {
       const id = airportChapter(window.location.hash);
       const index = CHAPTERS.findIndex(chapter => chapter.id === id);
-      if (index < 0) return;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => navigate(index === 0 && readMotionPreference() ? 1 : index));
+      frame = requestAnimationFrame(() => {
+        if (index < 0 || (index === 0 && readMotionPreference())) {
+          visit("board");
+          if (index === 0) window.history.replaceState(window.history.state, "", "#terminal");
+        } else {
+          visit(index);
+          if (window.location.hash !== "#" + id) window.history.replaceState(window.history.state, "", "#" + id);
+        }
+      });
     };
     followHash();
     window.addEventListener("hashchange", followHash);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", followHash); };
-  }, [navigate]);
+  }, [visit]);
 
-  return <main className={`tj${reduced ? " tj-reduced" : ""}`} data-shared-stop={sharedStop} data-phone-journey={phone} data-chapter={chapter} data-world-ready={ready} data-intro-playing={intro}>
-    <h1 className="tj-sr-only">{PAINTED_COPY.ammarAdamIStudyCsFinanceAtWaterloo}</h1>
+  return <main className={`tj${reduced ? " tj-reduced" : ""}`} data-shared-stop={sharedStop} data-phone-journey={phone} data-chapter={chapter} data-world-ready={ready} data-intro-playing={view === "film"} data-airport-view={view}>
+    {view === "room" && <h1 className="tj-sr-only">{CHAPTERS[chapter].short} at AFA International</h1>}
     <Link className="tj-skip" href="/short">Return to the short profile</Link>
-    <div className="tj-track" ref={track} inert={intro}>
+    {view === "board" && <DepartureDirectory onNavigate={navigate} />}
+    <div className="tj-track" ref={track} inert={view !== "room"}>
       <div className="tj-stage">
-        <TerminalWorld t={t} reduced={reduced} active={!intro && !detailsOpen} experienceIndex={experience} projectIndex={project} departure={departure} onReady={onReady} allowLook={chapter === 3} onLook={dismissLookHint} />
+        {visitedRoom && <TerminalWorld t={t} reduced={reduced} active={view === "room" && !detailsOpen} experienceIndex={experience} projectIndex={project} departure={departure} onReady={onReady} allowLook={chapter === 3} onLook={dismissLookHint} />}
         <div className="tj-screen-shade" aria-hidden="true" />
-        <div className="tj-story-layer">
+        {view === "room" && <div className="tj-story-layer">
           {chapter === 1 && <ExperienceStory selected={experience} onOpenChange={setDetailsOpen} />}
           {chapter === 2 && <ProjectStory selected={project} onOpenChange={setDetailsOpen} />}
+          {chapter === 3 && <ConcourseJournal selected={selection.item} onOpenChange={setDetailsOpen} />}
           {chapter === 4 && <BoardingPass p={boardingProgress} reduced={reduced} onDeparture={launchDeparture} onReset={resetDeparture} />}
-        </div>
-        {!intro && <JourneyHeader chapter={chapter} onNavigate={navigate} />}
-        {!intro && chapter < 4 && <StopControls index={stopIndex} onMove={moveStop} />}
-        <AnimatePresence>{chapter === 3 && lookHint && <motion.p key="look-hint" className="tj-look-hint" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .2 }}>{PAINTED_COPY.dragToLookAround}</motion.p>}</AnimatePresence>
+        </div>}
+        {view === "room" && <>
+          <JourneyHeader onBoard={() => navigate("board")} onPlay={() => navigate(0)} />
+          <StopControls chapter={chapter} selected={selection?.item ?? 0} onSelect={selectItem} onNavigate={navigate} onBoard={() => navigate("board")} />
+        </>}
+        <AnimatePresence>{view === "room" && chapter === 3 && lookHint && <motion.p key="look-hint" className="tj-look-hint" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .2 }}>{PAINTED_COPY.dragToLookAround}</motion.p>}</AnimatePresence>
         <div className="tj-progress" aria-hidden="true"><motion.div style={{ scaleX: progressBar }} />{CUTS.slice(1).map(cut => <i key={cut} style={{ left: `${scrollFraction(cut) * 100}%` }} />)}</div>
       </div>
     </div>
-    {intro && <OpeningFilm onFinish={() => leaveFilm(1)} onNavigate={leaveFilm} />}
+    {view === "film" && <OpeningFilm onFinish={() => navigate("board", true)} />}
   </main>;
 }

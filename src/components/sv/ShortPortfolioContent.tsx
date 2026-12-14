@@ -1,146 +1,139 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import { CityClocks } from "@/app/short/CityClocks";
+import { PhotoStack } from "@/app/short/PhotoStack";
 import { getArrivalBySlug } from "@/data/arrivals";
-import { EXPERIENCE_COPY, PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY, type FilmCardCopy } from "@/data/copy";
+import { EXPERIENCE_COPY, PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
 import { getProjectBySlug } from "@/data/departures";
 import { SocialLinks } from "./SocialLinks";
 
-const experience = ["openai", "sagard", "datastealth", "alpen-capital", "pear-vc"]
-  .flatMap(slug => EXPERIENCE_COPY.filter(row => row.slug === slug));
+const experience = ["openai", "sagard", "datastealth", "alpen-capital", "pear-vc"].map(slug => {
+  const entry = getArrivalBySlug(slug)!;
+  return {
+    slug,
+    title: entry.from,
+    summary: EXPERIENCE_COPY.find(row => row.slug === slug)!.role,
+    text: entry.impact,
+    image: entry.image,
+    links: entry.fromUrl ? [{ label: entry.from, url: entry.fromUrl }] : [],
+  };
+});
 
-function BioLine({ text }: { text: string }) {
-  const parts: ReactNode[] = [];
-  let cursor = 0;
-  const links = SHORT_BIO_LINKS
-    .map(link => ({ ...link, index: text.indexOf(link.word) }))
-    .filter(link => link.index >= 0)
-    .sort((a, b) => a.index - b.index);
+const projects = PROJECT_COPY.map(row => {
+  const entry = getProjectBySlug(row.slug)!;
+  return {
+    slug: row.slug,
+    title: row.name,
+    summary: row.desc,
+    text: entry.shortDesc,
+    image: entry.screenshot,
+    links: entry.seats.flatMap(seat => seat.links ?? []),
+  };
+});
 
-  for (const link of links) {
-    parts.push(text.slice(cursor, link.index));
-    parts.push(
-      <span className="short-brand-phrase" key={link.kind}>
-        {link.word}{" "}
-        <a className="short-bio-link" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}>
-          <Image src={link.image} alt="" width={link.width} height={link.height} loading="eager" unoptimized />
-        </a>
-      </span>
-    );
-    cursor = link.index + link.word.length;
-  }
-  parts.push(text.slice(cursor));
-  return <>{parts}</>;
-}
-
-function ExternalArrow() {
-  return <span className="short-external-arrow" aria-hidden="true">↗</span>;
-}
-
-function ExternalLink({ href, children }: { href: string | undefined; children: ReactNode }) {
-  if (!href) return <>{children}</>;
-  return <a href={href} target="_blank" rel="noopener noreferrer">{children}<ExternalArrow /></a>;
-}
-
-function AirportLink() {
+function AirportTicket() {
+  // Use a native navigation so repeated trips always start with a single #top fragment.
   return (
-    <Link className="short-airport" href="/airport#top" prefetch={false}>
-      <Image src="/art/gate-v4.webp" alt="" fill sizes="(max-width: 700px) 90vw, 300px" preload />
-      <span className="short-airport-caption">
-        <span className="short-airport-name">AFA International</span>
-        <strong>Enter the airport <span aria-hidden="true">→</span></strong>
+    <a className="short-airport" href="/airport#top" aria-label="Enter the airport for an interactive 3D tour">
+      <span className="ticket-art">
+        <Image src="/art/toronto-flight.webp" width={2172} height={724} sizes="(max-width: 680px) 100vw, 570px" preload alt="" />
       </span>
-    </Link>
+      <span className="ticket-stub">
+        <span className="ticket-airline">AFA International</span>
+        <span className="ticket-title">Enter the airport</span>
+        <span className="ticket-tour">Interactive 3D tour</span>
+        <span className="ticket-arrow" aria-hidden="true">→</span>
+      </span>
+    </a>
   );
 }
 
-type SectionKind = "experience" | "projects";
-
-function EntryList({ rows, kind }: { rows: readonly FilmCardCopy[]; kind: SectionKind }) {
+function WorkList({ entries, kind }: { entries: typeof experience; kind: "work" | "projects" }) {
   return (
-    <ul className="short-entries" role="list">
-      {rows.map(row => {
-        if (kind === "experience") {
-          return (
-            <li key={row.slug} className="short-entry short-role" data-short-role={row.slug}>
-              <h3><ExternalLink href={getArrivalBySlug(row.slug)?.fromUrl}>{row.name}</ExternalLink></h3>
-              <span>{row.role}</span>
-            </li>
-          );
-        }
-        const links = getProjectBySlug(row.slug)?.seats.flatMap(seat => seat.links ?? []) ?? [];
-        const names = row.name.split(" / ");
-        const secondary = links.slice(names.length);
-        return (
-          <li key={row.slug} className="short-entry short-project" data-short-project={row.slug}>
-            <h3>{names.map((name, index) => (
-              <Fragment key={name}>
-                {index > 0 && " / "}
-                <ExternalLink href={links[index]?.url}>{name}</ExternalLink>
-              </Fragment>
-            ))}</h3>
-            <p>{row.desc}</p>
-            {secondary.length > 0 && (
-              <div className="short-project-links">{secondary.map(link => (
-                <ExternalLink href={link.url} key={link.url}>{link.label}</ExternalLink>
-              ))}</div>
-            )}
-          </li>
-        );
-      })}
+    <ul className="short-entries">
+      {entries.map(entry => (
+        <li key={entry.slug} className="short-entry"
+          data-short-role={kind === "work" ? entry.slug : undefined}
+          data-short-project={kind === "projects" ? entry.slug : undefined}>
+          <details className="entry-details" name={kind}>
+            <summary>
+              <span className="entry-title">{entry.title}</span>
+              <span className="entry-summary">{entry.summary}</span>
+              <span className="entry-toggle" aria-hidden="true" />
+            </summary>
+            <div className="entry-story">
+              {entry.image && <Image src={entry.image} width={116} height={116} alt="" />}
+              <p>{entry.text}</p>
+              <div className="entry-links">
+                {entry.links.map(link => (
+                  <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+                    {link.label}<span aria-hidden="true"> ↗</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </details>
+        </li>
+      ))}
     </ul>
   );
 }
 
-function WorkSection({ title, id, kind, rows, limit }: {
-  title: string; id: string; kind: SectionKind; rows: readonly FilmCardCopy[]; limit: number;
-}) {
-  const remaining = rows.slice(limit);
-  const noun = kind === "experience" ? "roles" : "projects";
+function WorkSection({ kind }: { kind: "work" | "projects" }) {
+  const entries = kind === "work" ? experience : projects;
+  const title = kind === "work" ? SHORT_COPY.experience : "Projects";
+  const count = kind === "work" ? 3 : 2;
+  const noun = kind === "work" ? "roles" : "projects";
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="short-section">
-      <h2 id={`${id}-title`}>{title}</h2>
-      <EntryList rows={rows.slice(0, limit)} kind={kind} />
-      {remaining.length > 0 && (
-        <details className="short-more">
-          <summary>
-            <span className="short-more-closed">{remaining.length} more {noun}</span>
-            <span className="short-more-open">Fewer {noun}</span>
-          </summary>
-          <EntryList rows={remaining} kind={kind} />
-        </details>
-      )}
+    <section id={`short-${kind}`} className={`short-section short-${kind}`} aria-label={title}>
+      <h2>{title}</h2>
+      <WorkList entries={entries.slice(0, count)} kind={kind} />
+      <details className="short-more">
+        <summary>
+          <span className="short-more-closed">{entries.length - count} more {noun}</span>
+          <span className="short-more-open">Fewer {noun}</span>
+        </summary>
+        <WorkList entries={entries.slice(count)} kind={kind} />
+      </details>
     </section>
   );
 }
 
 export function ShortPortfolioContent() {
+  const [firstName, ...familyName] = SHORT_COPY.name.split(" ");
+  const waterloo = SHORT_BIO_LINKS.find(link => link.kind === "waterloo")!;
+  const [beforeSchool, afterSchool] = SHORT_COPY.bio.split(waterloo.word);
   return (
     <>
-      <header className="short-header" id="short-about" tabIndex={-1}>
-        <div className="short-profile">
-          <h1>{SHORT_COPY.name}</h1>
-          <div className="short-introduction">
-            <p><BioLine text={SHORT_COPY.bio} /></p>
-            <p><BioLine text={SHORT_COPY.personal} /></p>
-          </div>
-          <nav className="short-socials" aria-label="Profile links">
-            <SocialLinks />
-            <ExternalLink href="/Ammar_Adam.pdf">{SHORT_COPY.resume}</ExternalLink>
-          </nav>
+      <header className="short-header" id="short-about">
+        <h1>{firstName} <em>{familyName.join(" ")}</em></h1>
+        <PhotoStack />
+        <div className="short-introduction">
+          <p>
+            {beforeSchool}<a className="short-school" href={waterloo.href} title={waterloo.label} target="_blank" rel="noreferrer">
+              {waterloo.word}<Image src={waterloo.image} alt="" width={17} height={20} unoptimized loading="eager" />
+            </a>{afterSchool}
+          </p>
+          <p>{SHORT_COPY.personal}</p>
         </div>
-        <AirportLink />
+        <nav className="short-socials" aria-label="Profile links">
+          <SocialLinks />
+          <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></a>
+        </nav>
       </header>
-
-      <Link className="short-writing" id="writing" href="/writing">
-        <h2>Writing</h2>
-        <span>Coming soon <span aria-hidden="true">→</span></span>
-      </Link>
-
+      <AirportTicket />
       <div className="short-columns">
-        <WorkSection title={SHORT_COPY.experience} id="short-work" kind="experience" rows={experience} limit={3} />
-        <WorkSection title="Projects" id="short-projects" kind="projects" rows={PROJECT_COPY} limit={2} />
+        <WorkSection kind="work" />
+        <WorkSection kind="projects" />
       </div>
+      <footer className="short-footer">
+        <Link className="short-writing" href="/writing" id="writing">
+          <h2>Writing</h2>
+          <span>Coming soon</span>
+          <span aria-hidden="true">→</span>
+        </Link>
+        <CityClocks />
+      </footer>
     </>
   );
 }

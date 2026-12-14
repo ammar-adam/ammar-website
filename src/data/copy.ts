@@ -65,7 +65,7 @@ export const arrivals: Arrival[] = [
     image: "/SAGARD.jpg",
     origin: "Toronto",
     title: "AI Engineer",
-    detailTitle: "AI Engineer (Contract) Â· prev. AI Engineering Intern",
+    detailTitle: "AI Engineer (Contract) · prev. AI Engineering Intern",
     impact: "I build AI tools for the legal and compliance team at Sagard, a $46B AUM asset manager.",
     details: "I'm leading the rollout of a 6-tool Legal AI Hub and extending Doppel, a computer-use agent powered by a local LLM. As an intern, I cut KYC package prep from weeks to hours.",
     status: "Bags loading",
@@ -89,7 +89,7 @@ export const arrivals: Arrival[] = [
     image: "/HTN_ORGANIZER.jpg",
     origin: "Waterloo",
     title: "Organizer",
-    detailTitle: "Organizer Â· Waterloo Tech Week & Hack the North",
+    detailTitle: "Organizer · Waterloo Tech Week & Hack the North",
     impact: "I organized Waterloo Tech Week across 70 events.",
     details: "I raised $6K+ from sponsors including Citadel, HRT and Shopify, reached out to 60+ companies, and moderated a founder panel and fireside chat.",
     status: "Bags ready",
@@ -332,13 +332,13 @@ export const EXPERIENCE_COPY: readonly FilmCardCopy[] = [
 ];
 export const PROJECT_COPY: readonly FilmCardCopy[] = [
  {slug:"backseat",name:"Backseat",role:"Creator",tag:"Some things I built because I wanted them to exist.",desc:"Character voices for Waze in one tap."},
- {slug:"rocketship",name:"RocketShip",role:"Creator",tag:"Some I built to see if I could.",desc:"AI equity research, tested with honest evals."},
+ {slug:"rocketship",name:"RocketShip",role:"Creator",tag:"Some I built to see if I could.",desc:"Five AI agents debate a stock pick."},
  {slug:"waterloo-venture",name:"Waterloo Venture Group",role:"Managing Director",tag:"But the best things I've built are made of people.",desc:"Running Waterloo's student venture community."},
  {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"Organized Tech Week; helped run Hack the North."},
 ];
 export const SHORT_COPY = {
- bio: "I study CS and Finance at Waterloo, build AI tools, and back student founders.",
- personal: "Usually cooking, eating, or watching soccer.",
+ bio: "I study CS and Finance at Waterloo. I build AI tools at Sagard and back student founders.",
+ personal: "I grew up between Toronto, Dubai, and Karachi. I spent so much time in airports that I built one.",
  name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
 export const UI_COPY = {
@@ -352,7 +352,7 @@ export const UI_COPY = {
 export const TERMINAL_COPY = {
  cities:["London","Paris","Istanbul","New York","Seoul","Doha"],
  wayfinding:["Baggage claim", "Arrivals", "Prayer room", "Gates A1–A12", "Café", "Washrooms"],
- clocks:[{label:"Toronto",zone:"America/Toronto"},{label:"Dubai",zone:"Asia/Dubai"},{label:"Karachi",zone:"Asia/Karachi"}],
+ clocks:[{code:"YYZ",label:"Toronto",zone:"America/Toronto"},{code:"DXB",label:"Dubai",zone:"Asia/Dubai"},{code:"KHI",label:"Karachi",zone:"Asia/Karachi"}],
  departures:["DXB → YYZ", "DXB → KHI", "YYZ → LHR", "DOH → ICN"], banner:"Waterloo Tech Week", exit:"Exit", service:"Staff only",
 };
 

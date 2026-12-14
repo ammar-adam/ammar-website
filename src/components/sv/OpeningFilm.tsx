@@ -34,7 +34,7 @@ function chooseProfile(): FilmProfile {
   return "desktop";
 }
 
-export function OpeningFilm({ onFinish, onNavigate }: { onFinish: () => void; onNavigate: (index: number) => void }) {
+export function OpeningFilm({ onFinish }: { onFinish: () => void }) {
   const finish = useRef(onFinish);
   const skipButton = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -115,7 +115,7 @@ export function OpeningFilm({ onFinish, onNavigate }: { onFinish: () => void; on
     <picture className="of-poster"><source media={PORTRAIT_MEDIA} srcSet={`/film/arrival-portrait.webp?v=${FILM_VERSION}`} /><source media={MOBILE_LANDSCAPE_MEDIA} srcSet={`/film/arrival-mobile-landscape.webp?v=${FILM_VERSION}`} /><img src={`/film/arrival-${selection?.profile ?? "desktop"}.webp?v=${FILM_VERSION}`} alt="" /></picture>
     <video ref={video} className="of-video" data-has-frame={hasFrame} src={source} autoPlay muted playsInline preload="auto" onPlaying={() => { setHasFrame(true); setPlayback("playing"); }} onTimeUpdate={event => { setBeat(introBeatAt(event.currentTarget.currentTime)); }} onEnded={onFinish} onError={mediaError} aria-hidden="true" tabIndex={-1} />
     <div className="of-shade" />
-    <JourneyHeader chapter={0} onNavigate={onNavigate} />
+    <JourneyHeader onBoard={onFinish} />
     <div key={beat} data-intro-beat={beat} className={`of-caption${caption.lines.length && beat > 0 ? " of-named" : ""}${!caption.lines.length ? " of-aside-only" : ""}`} aria-live="off">
       {caption.pre && <p>{caption.pre}</p>}
       {caption.lines.length > 0 && <h2><FilmTitle words={caption.lines} /></h2>}

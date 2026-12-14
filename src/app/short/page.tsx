@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
-import ShortPortfolio from "./ShortPortfolio";
+import type { Metadata, Viewport } from "next";
+import { ShortPortfolioContent } from "@/components/sv/ShortPortfolioContent";
+import { Stationery } from "./Stationery";
 import { LegacyAirportLink } from "./LegacyAirportLink";
-import "./short.css";
 
+export const viewport: Viewport = { themeColor: "#faf8f2" };
 export const metadata: Metadata = {
   title: "Ammar Adam",
   description: "Ammar Adam studies CS and Finance at Waterloo. Explore his work, projects, and interactive airport.",
@@ -10,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function ShortPage() {
   return (
-    <>
+    <Stationery>
       <LegacyAirportLink />
-      <ShortPortfolio />
-    </>
+      <ShortPortfolioContent />
+    </Stationery>
   );
 }

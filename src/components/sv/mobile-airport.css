@@ -1,5 +1,5 @@
-.mobile-tour { position:absolute; z-index:12; display:flex; align-items:center; justify-content:space-between; gap:8px; left:48px; bottom:24px; width:340px; min-height:52px; padding:4px 8px; border:1px solid #f4ecd83d; border-radius:8px; background:#0c1428ed; color:#f4ecd8; box-shadow:0 5px 24px #05091433; }
-.mobile-tour button { display:flex; align-items:center; justify-content:center; gap:8px; flex:0 0 80px; min-height:44px; padding:0 4px; border:0; border-radius:4px; background:none; color:inherit; font:500 14px/1.3 var(--font-inter),sans-serif; touch-action:manipulation; }
+.mobile-tour { position:absolute; z-index:12; display:flex; align-items:center; justify-content:space-between; gap:8px; left:48px; bottom:24px; width:370px; min-height:52px; padding:4px 8px; border:1px solid #f4ecd83d; border-radius:8px; background:#0c1428ed; color:#f4ecd8; box-shadow:0 5px 24px #05091433; }
+.mobile-tour button { display:flex; align-items:center; justify-content:center; gap:8px; flex:0 0 auto; min-width:76px; min-height:44px; padding:0 10px; border:0; border-radius:4px; background:none; color:inherit; font:500 14px/1.3 var(--font-inter),sans-serif; touch-action:manipulation; }
 .mobile-tour button:last-child { background:#f4ecd8; color:#0c1428; }
 .mobile-tour button:disabled { opacity:.35; }
 .mobile-tour button:focus-visible { outline:2px solid #ffd9a0; outline-offset:2px; }
@@ -17,7 +17,7 @@
   .tj .mf-role { font-size:13px; }
   .tj .mf-result { font-size:16px; line-height:1.45; margin:9px 0 2px; }
   .tj .mf-details-button { min-height:44px; font-size:14px; }
-  .tj .tj-look-hint { left:16px; bottom:calc(84px + env(safe-area-inset-bottom)); padding:5px 9px; background:#0c1428d9; border-radius:3px; font-size:12px; }
+
   .mf-dialog { width:100%; max-width:none; border-left:0; }
   .mf-dialog-header { min-height:calc(64px + env(safe-area-inset-top)); padding:calc(8px + env(safe-area-inset-top)) 20px 8px; }
   .mf-dialog-scroll { padding:24px max(20px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); touch-action:pan-y pinch-zoom; }
@@ -78,7 +78,54 @@
 /* Safari's address bar changes the UI viewport, never the scene's render buffer. */
 @media (pointer:coarse) and (max-width:1050px) {
   .tj .terminal-world { height:100lvh; }
-  .tj[data-chapter] .mf-panel { max-height:none; }
-  .tj .mf-caption { overflow:visible; }
+
   .tj .mf-dialog-links a { min-width:44px; }
+}
+
+/* The room switcher and the list of items handle different scales of navigation. */
+.tj-track[inert] .tj-stage { display:none; }
+.airport-item-picker {
+  position:absolute; z-index:6; top:96px; right:clamp(20px,3.5vw,56px);
+  width:230px; padding:14px 16px 10px; border:1px solid #c3c7bd66;
+  border-radius:4px; background:#112030f5; color:#f8edd4;
+}
+.airport-picker-title {
+  display:block; margin-bottom:7px; color:#ffd17b; text-transform:uppercase;
+  font:500 10px/1.35 var(--font-jb),monospace; letter-spacing:.12em;
+}
+.airport-picker-list { display:grid; }
+.airport-picker-list button {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:6px 2px;
+  border:0; border-top:1px solid #c1cbd032; background:transparent; color:inherit;
+  text-align:left; font:450 14px/1.25 var(--font-inter),Arial,sans-serif;
+}
+.airport-picker-list button::before { content:""; flex:0 0 6px; height:6px; border:1px solid #adc1c1; border-radius:50%; }
+.airport-picker-list button[aria-pressed=true] { color:#ffd17b; }
+.airport-picker-list button[aria-pressed=true]::before { background:#ffd17b; border-color:#ffd17b; }
+.airport-picker-list button:hover { color:#ffd17b; }
+.tj[data-chapter="4"] .bp-contact { bottom: max(100px, 11%); }
+@media(max-width:720px), (pointer:coarse) and (max-width:1050px) {
+  .airport-item-picker { left:12px; right:12px; top:calc(70px + env(safe-area-inset-top)); width:auto; padding:6px 9px; }
+  .airport-picker-title { display:none; }
+  .airport-picker-list { display:flex; flex-wrap:wrap; gap:0 4px; }
+  .airport-picker-list button {
+    width:auto; padding:7px 7px; min-height:36px; gap:6px;
+    border:0; font-size:12px;
+  }
+  .airport-picker-list button::before { width:5px; height:5px; flex-basis:5px; }
+  .tj[data-chapter="4"] .bp-layout { bottom:calc(76px + env(safe-area-inset-bottom)); overflow-y:auto; justify-content:safe center; pointer-events:auto; }
+  .tj[data-chapter="4"] .bp-contact { bottom:auto; }
+}
+@media(max-height:580px) and (orientation:landscape) {
+  .airport-item-picker { top:76px; left:auto; right:12px; width:200px; max-height:calc(100dvh - 92px); overflow:auto; }
+  .airport-picker-list { display:flex; flex-direction:column; align-items:stretch; }
+  .airport-picker-list button { padding:4px; min-height:32px; }
+  .tj[data-airport-view="room"] .mf-panel { bottom:76px; max-height:calc(100dvh - 156px); }
+  .tj[data-airport-view="room"] .mf-caption { overflow:auto; min-height:0; }
+}
+@media(max-width:380px) and (orientation:portrait) {
+  .airport-item-picker { left:10px; right:10px; }
+  .airport-picker-list { gap:0 2px; }
+  .airport-picker-list button { gap:4px; padding:5px 4px; }
+  .mobile-tour button { min-width:64px; padding-inline:6px; }
 }
