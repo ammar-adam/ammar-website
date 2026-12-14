@@ -324,15 +324,15 @@ export const INTRO_COPY: readonly IntroCopy[] = [
 export const INTRO_BEATS = [0, 1.85, 4.15] as const;
 export function introBeatAt(seconds: number) { return Math.max(0, INTRO_BEATS.filter(at => seconds >= at).length - 1); }
 export const EXPERIENCE_COPY: readonly FilmCardCopy[] = [
- {slug:"alpen-capital",name:"Alpen Capital",role:"M&A Summer Analyst, Dubai",tag:"At sixteen I was in Dubai, building models for real M&A deals.",desc:"Modelled M&A deals in Dubai at sixteen.",filmDesc:"Modelled M&A deals in Dubai as the firm's youngest intern."},
+ {slug:"alpen-capital",name:"Alpen Capital",role:"M&A Summer Analyst, Dubai",tag:"I was sixteen and the youngest intern there.",desc:"Modelled M&A deals in Dubai at sixteen.",filmDesc:"I built financial models for more than $50M in deals."},
  {slug:"datastealth",name:"DataStealth",role:"Product Engineering Intern",tag:"Spreadsheets were cool. Building the thing was cooler.",desc:"Built sales demos and automated competitor research."},
- {slug:"sagard",name:"Sagard",role:"AI Engineer",tag:"Then I wanted to build things people use every day.",desc:"Built software as first technical hire on the legal team.",filmDesc:"Built AI tools for the legal and compliance team."},
- {slug:"openai",name:"OpenAI",role:"Founding Builder Lead",tag:"Then I found the best part: other people who build.",desc:"Backing the most ambitious student projects in Waterloo."},
- {slug:"pear-vc",name:"Pear VC",role:"Fellow",tag:"And sometimes I get to back them early.",desc:"Scouting and supporting early-stage founders."},
+ {slug:"sagard",name:"Sagard",role:"AI Engineer",tag:"The legal team’s first technical hire.",desc:"Built software as first technical hire on the legal team.",filmDesc:"I built tools that cut KYC prep from weeks to hours."},
+ {slug:"openai",name:"OpenAI",role:"Founding Builder Lead",tag:"One of five Builder Leads in North America.",desc:"I help Waterloo students build with OpenAI’s tools."},
+ {slug:"pear-vc",name:"Pear VC",role:"Fellow",tag:"Who’s building something new?",desc:"I scout early-stage startups and evaluate their teams."},
 ];
 export const PROJECT_COPY: readonly FilmCardCopy[] = [
- {slug:"backseat",name:"Backseat",role:"Creator",tag:"Some things I built because I wanted them to exist.",desc:"Character voices for Waze in one tap."},
- {slug:"rocketship",name:"RocketShip",role:"Creator",tag:"Some I built to see if I could.",desc:"Five AI agents debate a stock pick."},
+ {slug:"backseat",name:"Backseat",role:"Creator",tag:"Who do you want giving you directions?",desc:"Character voices for Waze in one tap."},
+ {slug:"rocketship",name:"RocketShip",role:"Creator",tag:"Could AI beat a simple trading rule?",desc:"Five AI agents debate a stock pick."},
  {slug:"waterloo-venture",name:"Waterloo Venture Group",role:"Managing Director",tag:"But the best things I've built are made of people.",desc:"Running Waterloo's student venture community."},
  {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"Organized Tech Week; helped run Hack the North."},
 ];

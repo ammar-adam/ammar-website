@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Stationery } from "../short/Stationery";
+import { ProfileCanvas } from "../short/ProfileCanvas";
+import { TorontoFlight } from "../short/TorontoFlight";
 
-export const viewport: Viewport = { themeColor: "#faf8f2" };
+export const viewport: Viewport = { themeColor: "#090916" };
 export const metadata: Metadata = {
   title: "Writing · Ammar Adam",
   description: "Writing by Ammar Adam. Coming soon.",
@@ -10,12 +11,13 @@ export const metadata: Metadata = {
 
 export default function WritingPage() {
   return (
-    <Stationery>
+    <ProfileCanvas>
       <div className="writing-content">
+        <TorontoFlight />
         <Link href="/short"><span aria-hidden="true">←</span> Ammar Adam</Link>
         <h1>Writing</h1>
         <p>Coming soon</p>
       </div>
-    </Stationery>
+    </ProfileCanvas>
   );
 }

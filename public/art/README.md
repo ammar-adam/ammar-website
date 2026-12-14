@@ -1,8 +1,8 @@
 # Portfolio artwork
 
-## Profile ticket
+## Profile illustration
 
-`toronto-flight.webp` is an original AI-generated travel poster of a passenger jet over Toronto and Lake Ontario. The profile uses a panoramic 2172 × 724 WebP crop.
+The short page uses original SVG linework in `src/app/short/TorontoFlight.tsx` over the existing drawn skyline in `CityMuralBackground.tsx`.
 
 ## Traveler artwork
 

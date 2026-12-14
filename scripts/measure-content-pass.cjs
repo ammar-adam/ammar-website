@@ -1,6 +1,38 @@
-const fs=require('fs'),{spawn}=require('child_process');const{chromium}=require(process.env.CONTENT_PASS_PLAYWRIGHT||'playwright');
-const { scrollFraction } = require('./content-pass-timeline.cjs');
-async function saveShot(page,options){const filename=options.path;const bytes=await page.screenshot({...options,path:undefined});await require('sharp')(bytes).webp({quality:94}).toFile(filename.replace(/\.png$/,'.webp'));}
-(async()=>{const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3106'],{stdio:['ignore','pipe','pipe']});let browser;try{await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('server timeout')),45000);server.stdout.on('data',b=>{if(b.toString().includes('Ready')){clearTimeout(t);resolve();}});server.stderr.on('data',b=>process.stderr.write(b));});browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=default','--enable-gpu']});const results={};for(const [label,width,height,mobile]of[['desktop',1440,900,false],['mobile',390,844,true]]){const context=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile});const page=await context.newPage();await page.goto('http://127.0.0.1:3106/airport#experience',{waitUntil:'domcontentloaded'});await page.waitForSelector('[data-airport-view="room"][data-world-ready="true"]',{timeout:120000});results[label]=[];for(const[name,index]of[['alpen',0],['backseat',5],['wvg',7],['concourse',10]]){const fraction=scrollFraction(index,mobile);await page.evaluate(v=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*v),fraction);await page.waitForTimeout(2000);const result=await page.evaluate(async()=>{const w=document.querySelector('.terminal-world'),start=performance.now(),frames=Number(w.dataset.frames);await new Promise(r=>setTimeout(r,3500));const gl=document.querySelector('canvas').getContext('webgl2'),ext=gl?.getExtension('WEBGL_debug_renderer_info');return{fps:(Number(w.dataset.frames)-frames)/((performance.now()-start)/1000),drawCalls:Number(w.dataset.drawCalls),stage:w.dataset.stage,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unavailable'};});results[label].push({name,...result});console.log(label,name,JSON.stringify(result));if(name!=='concourse'){await page.waitForFunction(()=>{const p=document.querySelector('.mf-panel');return !p||Number(getComputedStyle(p).opacity)===1});await saveShot(page,{path:`shots/content-pass/${label}/stop-${name}.png`});}}
-await context.close();}
-fs.writeFileSync('shots/content-pass/performance.json',JSON.stringify(results,null,2));}finally{await browser?.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1});
+const fs = require('node:fs');
+const path = require('node:path');
+const { rooms, devices, output, runBrowserCheck, waitForRoom, screenshot } = require('./verify-content-pass.cjs');
+
+async function measure(browser, origin) {
+  const results = {};
+  for (const [label, width, height, mobile] of devices) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
+    const page = await context.newPage();
+    await page.goto(origin + '/airport');
+    fs.mkdirSync(path.join(output, label), { recursive: true });
+    results[label] = [];
+    for (const room of rooms) {
+      if (room.chapter > 1) await page.locator('.tour-stop').filter({ hasText: room.label }).click();
+      await waitForRoom(page, room);
+      const sample = await page.locator('.terminal-world').evaluate(async world => {
+        const start = performance.now();
+        const firstFrame = Number(world.dataset.frames);
+        await new Promise(resolve => setTimeout(resolve, 3500));
+        const gl = world.querySelector('canvas').getContext('webgl2');
+        const info = gl?.getExtension('WEBGL_debug_renderer_info');
+        return {
+          stage: world.dataset.stage,
+          fps: (Number(world.dataset.frames) - firstFrame) / ((performance.now() - start) / 1000),
+          drawCalls: Number(world.dataset.drawCalls),
+          renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unavailable',
+        };
+      });
+      results[label].push({ name: room.label, ...sample });
+      console.log(label, room.label, sample);
+      await screenshot(page, `${label}/room-${room.hash}.webp`);
+    }
+    await context.close();
+  }
+  fs.writeFileSync(path.join(output, 'performance.json'), JSON.stringify(results, null, 2));
+}
+
+runBrowserCheck(3106, measure).catch(error => { console.error(error); process.exitCode = 1; });

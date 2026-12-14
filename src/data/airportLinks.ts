@@ -1,5 +1,5 @@
 const chapters = new Map<string, string>([
-  ["terminal", "terminal"], ["board", "terminal"],
+  ["terminal", "experience"], ["board", "experience"],
   ["top", "top"], ["passport", "top"], ["origins", "top"],
   ["experience", "experience"], ["checkin", "experience"],
   ["projects", "projects"], ["security", "projects"],

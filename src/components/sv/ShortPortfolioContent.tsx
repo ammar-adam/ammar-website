@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TorontoFlight } from "@/app/short/TorontoFlight";
 import { CityClocks } from "@/app/short/CityClocks";
-import { PhotoStack } from "@/app/short/PhotoStack";
 import { getArrivalBySlug } from "@/data/arrivals";
 import { EXPERIENCE_COPY, PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
 import { getProjectBySlug } from "@/data/departures";
@@ -31,19 +31,12 @@ const projects = PROJECT_COPY.map(row => {
   };
 });
 
-function AirportTicket() {
+function AirportButton() {
   // Use a native navigation so repeated trips always start with a single #top fragment.
   return (
-    <a className="short-airport" href="/airport#top" aria-label="Enter the airport for an interactive 3D tour">
-      <span className="ticket-art">
-        <Image src="/art/toronto-flight.webp" width={2172} height={724} sizes="(max-width: 680px) 100vw, 570px" preload alt="" />
-      </span>
-      <span className="ticket-stub">
-        <span className="ticket-airline">AFA International</span>
-        <span className="ticket-title">Enter the airport</span>
-        <span className="ticket-tour">Interactive 3D tour</span>
-        <span className="ticket-arrow" aria-hidden="true">→</span>
-      </span>
+    <a className="short-airport" href="/airport?from=short#top" aria-label="Enter the 3D airport">
+      <TorontoFlight />
+      <span className="airport-invite">Enter the 3D airport <span aria-hidden="true">→</span></span>
     </a>
   );
 }
@@ -100,14 +93,12 @@ function WorkSection({ kind }: { kind: "work" | "projects" }) {
 }
 
 export function ShortPortfolioContent() {
-  const [firstName, ...familyName] = SHORT_COPY.name.split(" ");
   const waterloo = SHORT_BIO_LINKS.find(link => link.kind === "waterloo")!;
   const [beforeSchool, afterSchool] = SHORT_COPY.bio.split(waterloo.word);
   return (
     <>
       <header className="short-header" id="short-about">
-        <h1>{firstName} <em>{familyName.join(" ")}</em></h1>
-        <PhotoStack />
+        <h1>{SHORT_COPY.name}</h1>
         <div className="short-introduction">
           <p>
             {beforeSchool}<a className="short-school" href={waterloo.href} title={waterloo.label} target="_blank" rel="noreferrer">
@@ -120,8 +111,8 @@ export function ShortPortfolioContent() {
           <SocialLinks />
           <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></a>
         </nav>
+        <AirportButton />
       </header>
-      <AirportTicket />
       <div className="short-columns">
         <WorkSection kind="work" />
         <WorkSection kind="projects" />

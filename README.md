@@ -2,18 +2,18 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-The homepage opens on my [short profile](https://ammaradam.com/short). Flip through the photos, expand a role or project, or tap the illustrated ticket to watch the intro and enter the airport. The Writing page is reserved for my own articles.
+The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Expand a role or project for details, or enter the airport to take the tour. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
 
 ## The experience
 
-- The original six-second film ends at the departures board. Skip it at any time or replay it with *Play intro*. With reduced motion, the ticket takes you straight to the board.
-- The departures board has four gates. Choosing one opens that room and loads the 3D terminal.
-- **Check-in:** five experiences, with animated luggage and a counter that changes with the story. Each entry has a brief introduction and a Details dialog.
-- **Security:** four projects, including community work, presented through inspection trays and a changing display.
-- In the concourse, drag horizontally to look around or open the photo album. Swipe, use the arrow keys or select a thumbnail to browse.
-- **Gate:** scanning the boarding-pass barcode triggers a scan, ticket tear, and takeoff, then opens the résumé PDF in the same tab after two seconds.
+The first trip from the profile plays the original six-second film. Finishing or skipping the film brings you to check-in. Subsequent visits in the same tab and visitors using reduced motion go straight to check-in. Use *Play intro* inside the airport to watch it again.
 
-Use Back and Next room to move between rooms. Select any experience or project by name, or scroll through the stories. The Departures board button returns to the four gates. Reduced motion uses stationary room views and opens the résumé immediately.
+From check-in, three presses of **Next** take you to **Projects**, **About me**, then **Contact** with the boarding pass. Tap a name on the bottom route to go straight there. A wheel gesture, vertical swipe or up/down arrow moves one room. Browsing the companies and projects inside a room is optional.
+
+- At **Experience**, choose any of the five roles at the check-in counter. Each role has a short summary and a Details dialog.
+- At **Projects**, the security trays hold four projects and community activities. Pick one for its details or continue to the concourse.
+- At **About me**, drag horizontally to look around the concourse or open the photo album. Swipe, use the arrow keys or select a thumbnail to browse the photos.
+- At **Boarding pass**, scan the barcode to trigger the ticket tear and takeoff. The résumé PDF opens in the same tab. With reduced motion, it opens immediately.
 
 ## Stack
 
@@ -44,12 +44,11 @@ Tailwind is compiled separately into `src/app/tw.generated.css`, which is gitign
 | `/` | Redirect to the short profile |
 | `/short` | Profile, experience, projects, résumé and links to the airport and writing |
 | `/writing` | Writing page, currently marked “Coming soon” |
-| `/airport` or `/airport#terminal` | Departures board |
-| `/airport#top` | Opening film (departures board with reduced motion) |
-| `/airport#experience` | Check-in / experience |
-| `/airport#projects` | Security / projects |
-| `/airport#people` | Concourse |
-| `/airport#contact` | Gate and boarding pass |
+| `/airport` or `/airport#experience` | Enter the 3D terminal at check-in |
+| `/airport#top` | Opening film, then check-in |
+| `/airport#projects` | Projects at security |
+| `/airport#people` | About me in the concourse |
+| `/airport#contact` | Boarding pass at the gate |
 | `/credits` | Artwork and photographic source credits |
 | `/Ammar_Adam.pdf` | Résumé PDF |
 
@@ -67,8 +66,8 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 | [src/data/loungeRoom.ts](src/data/loungeRoom.ts) | Personal photograph sources and captions |
 | [src/components/sv/memorySequence.ts](src/components/sv/memorySequence.ts) | Concourse photograph selection and framing |
 | [src/data/copy.ts](src/data/copy.ts) | Profile bio, airport clocks, roles, projects and film captions |
-| [src/components/sv/ShortPortfolioContent.tsx](src/components/sv/ShortPortfolioContent.tsx) | Profile sections, ticket, ordering and number of featured entries |
-| [src/app/short/PhotoStack.tsx](src/app/short/PhotoStack.tsx) | Profile snapshots and handwritten captions |
+| [src/components/sv/ShortPortfolioContent.tsx](src/components/sv/ShortPortfolioContent.tsx) | Profile sections, airport entry link and featured work and projects |
+| [src/app/short/CityClocks.tsx](src/app/short/CityClocks.tsx) | Local clock display for Toronto, Dubai and Karachi |
 | [src/app/writing/page.tsx](src/app/writing/page.tsx) | Writing index, currently marked “Coming soon” |
 | [src/components/sv/BoardingPass.tsx](src/components/sv/BoardingPass.tsx) | Boarding-pass content, scan timing, and résumé destination |
 
@@ -78,15 +77,15 @@ Images and other static assets live in `public/`. Replace [public/Ammar_Adam.pdf
 
 Most active airport code lives in [src/components/sv/](src/components/sv/):
 
-- `SpiderVerse.tsx` coordinates the film, scroll timeline, chapter navigation, and overlays.
+- `SpiderVerse.tsx` coordinates the film, camera moves, gestures and overlays.
 - `OpeningFilm.tsx` handles video selection, autoplay fallback, captions, and skipping.
 - `TerminalWorld.tsx` manages rendering, touch gestures, loading, and the GPU budget.
 - `film-terminal.ts` composes the world and camera path; `film-architecture.ts`, `film-checkin.ts`, and the other `film-*` modules build its rooms, props, and character.
 - `film-materials.ts` and `terminal-post.ts` control the painted surfaces and final image treatment.
-- `timeline.ts`, `mobile-scroll.ts`, and `MobileJourneyControls.tsx` define chapter timing and phone navigation.
+- `timeline.ts` and `MobileJourneyControls.tsx` hold the room definitions and navigation.
 - `TerminalStory.tsx` renders the readouts and Details dialogs.
 
-The short profile and writing page share the layout in [src/app/short/](src/app/short/). The airport route renders `SpiderVerse.tsx`. Its gate menu lives in `DepartureDirectory.tsx` and the album in `ConcourseJournal.tsx`.
+The short profile and writing page share their skyline artwork and graffiti mural through [ProfileCanvas.tsx](src/app/short/ProfileCanvas.tsx). The airport route renders `SpiderVerse.tsx`, and the concourse album lives in `ConcourseJournal.tsx`.
 
 ## Build and verification
 

@@ -509,8 +509,9 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  return {scene,camera,photos,
   takePendingProgramRoots(){return pendingProgramRoots.splice(0);},
   update(state){
-   const shared=journeyAt(state.t);state.experienceIndex=shared.chapter===1?shared.item:0;state.projectIndex=shared.chapter===2?shared.item:0;
-   scene.userData.stop=shared.stop;
+   const shared=journeyAt(state.t);state.projectIndex=shared.chapter===2?shared.item:0;
+   // The desk is selected explicitly, independently of the walk to security.
+   scene.userData.stop=shared.chapter===1?state.experienceIndex:shared.stop;
    for(const [src,entry]of deferredTextures)if(!entry.started&&state.t>=entry.at)startTexture(src,entry);
    terminalDressing.update(state.time??0,state.reduced);
    architecture.update(state.t,Math.abs(state.lookYaw??0)>.12);
