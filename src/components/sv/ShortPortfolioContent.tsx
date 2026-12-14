@@ -1,19 +1,10 @@
 import Image from "next/image";
 import { PortfolioTabs } from "@/app/short/PortfolioTabs";
 import { TorontoFlight } from "@/app/short/TorontoFlight";
-import { careerArrivals } from "@/data/arrivals";
+import { ExperienceList } from "@/app/short/ExperienceList";
 import { PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
 import { getProjectBySlug } from "@/data/departures";
 import { SocialLinks } from "./SocialLinks";
-
-const jobs: Record<string, { icon: string; role: string }> = {
-  brokerplus: { icon: "brokerplus.svg", role: "First engineering hire" },
-  openai: { icon: "openai.png", role: "Founding Builder Lead" },
-  sagard: { icon: "sagard.svg", role: "AI Engineer" },
-  datastealth: { icon: "datastealth.svg", role: "Product Engineering" },
-  "alpen-capital": { icon: "alpen-capital.png", role: "M&A Summer Analyst" },
-  "pear-vc": { icon: "pear-vc.svg", role: "Fellow" },
-};
 
 function AirportInvitation() {
   return (
@@ -33,30 +24,6 @@ function AirportInvitation() {
   );
 }
 
-function WorkGrid() {
-  return (
-    <ul className="short-entries">
-      {careerArrivals.map(({ slug, from, fromUrl, image }) => (
-        <li key={slug} data-short-role={slug}>
-          <a className="profile-job" href={fromUrl} target="_blank" rel="noreferrer">
-            <div className="portfolio-photo">
-              <Image src={image ?? "/ABOUT6.jpg"} fill sizes="(max-width: 760px) 45vw, 235px" alt="" />
-              {slug === "brokerplus" && <span className="incoming-note">This winter!</span>}
-            </div>
-            <div className="job-caption">
-              <Image className="job-icon" src={`/art/employers/${jobs[slug].icon}`} alt="" width={30} height={30} unoptimized />
-              <div>
-                <h2>{from}</h2>
-                <p>{jobs[slug].role}</p>
-              </div>
-            </div>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function ProjectGrid() {
   return (
     <ul className="short-entries">
@@ -67,9 +34,9 @@ function ProjectGrid() {
           <li key={slug} data-short-project={slug}>
             <a className="project-site" href={primary.url} target="_blank" rel="noreferrer">
               <div className="portfolio-photo">
-                <Image src={screenshot} alt="" fill sizes="(max-width: 540px) 92vw, 360px" />
+                <Image src={screenshot} alt="" fill sizes="(max-width: 760px) 45vw, 360px" />
               </div>
-              <h2>{name}<span aria-hidden="true"> ↗</span></h2>
+              <h2>{slug === "waterloo-tech-week" ? "Waterloo Tech Week" : name}<span aria-hidden="true">&nbsp;↗</span></h2>
             </a>
             <p>{desc}</p>
             {links.length > 0 && <div className="project-links">
@@ -113,7 +80,7 @@ export function ShortPortfolioContent() {
         </div>
         <AirportInvitation />
       </header>
-      <PortfolioTabs work={<WorkGrid />} projects={<ProjectGrid />} />
+      <PortfolioTabs work={<ExperienceList />} projects={<ProjectGrid />} />
     </>
   );
 }

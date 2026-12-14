@@ -77,6 +77,15 @@ body:has(.short-page) { background: #090916; }
 .bio-link, .short-introduction strong { font-weight: 600; color: var(--cream); }
 .bio-link { white-space: nowrap; }
 .bio-link img { display: inline-block; height: 1.2em; width: auto; vertical-align: -.22em; margin-left: 5px; }
+.bio-beli img {
+  /* Show the wordmark on dark ink without the white app tile. */
+  height: 2.6em;
+  margin: -.7em -.3em -.7em -.1em;
+  clip-path: inset(29% 10%);
+  filter: invert(1) hue-rotate(160deg) brightness(1.08);
+  mix-blend-mode: screen;
+  vertical-align: -.22em;
+}
 .bio-liverpool img { height: 1.45em; vertical-align: -.32em; }
 .short-socials, .short-socials > a { display:flex; align-items:center; }
 .short-socials { gap:13px; margin:13px 0 -9px -11px; }
@@ -87,7 +96,7 @@ body:has(.short-page) { background: #090916; }
 .short-socials > a span { font-size:16px; }
 
 
-.bio-brokerplus img { height: 1.32em; border-radius: 5px; vertical-align: -.3em; }
+.bio-brokerplus img { height: 1.44em; vertical-align: -.38em; }
 .short-airport {
   position: relative;
   display: flex;
@@ -164,46 +173,18 @@ body:has(.short-page) { background: #090916; }
 .short-portfolio [role="tabpanel"] { grid-area: 1 / 2 / 3; }
 .short-entries {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 26px 20px;
 }
 .short-entries a { display: block; }
 .portfolio-photo {
-  aspect-ratio: 1.85;
+  aspect-ratio: 1.6;
   border-radius: 8px;
   overflow: hidden;
   position: relative;
   background: #151525;
 }
 .portfolio-photo img { object-fit: cover; }
-[data-short-role="brokerplus"] .portfolio-photo img { object-position: 50% 63%; }
-[data-short-role="openai"] .portfolio-photo img { object-position: 50% 74%; }
-[data-short-role="alpen-capital"] .portfolio-photo img { object-position: 50% 58%; }
-[data-short-role="pear-vc"] .portfolio-photo img { object-position: 50% 80%; }
-.incoming-note {
-  position: absolute;
-  right: 8%;
-  bottom: 8%;
-  color: #ffefbd;
-  transform: rotate(-5deg);
-  font: 700 21px/1.2 FilmHand, cursive;
-  text-shadow: 1px 1px 3px #020312;
-}
-.job-caption {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-top: 11px;
-}
-.job-icon {
-  flex: none;
-  width: 31px;
-  height: 31px;
-  object-fit: contain;
-  background: white;
-  border-radius: 7px;
-}
-[data-short-role="pear-vc"] .job-icon, [data-short-role="datastealth"] .job-icon { padding: 4px; }
 .short-entries h2 {
   color: inherit;
   font-size: 15px;
@@ -213,22 +194,20 @@ body:has(.short-page) { background: #090916; }
 }
 .short-entries p {
   color: #c1c2cd;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   letter-spacing: -.012em;
   margin-top: 1px;
 }
-.short-projects .short-entries { grid-template-columns: repeat(2, minmax(0,1fr)); }
-.short-projects .portfolio-photo { aspect-ratio: 2.55; }
-[data-short-project="waterloo-venture"] img { object-position: 50% 22%; }
-[data-short-project="waterloo-tech-week"] img { object-position: 50% 21%; }
-.short-projects h2 { margin-top: 10px; }
+[data-short-project="waterloo-venture"] img { object-position: 50% 23%; }
+[data-short-project="waterloo-tech-week"] img { object-position: 50% 26%; }
+.short-projects h2 { margin-top: 11px; font-size: 16px; }
 .short-projects h2 span { font-weight: 400; color: var(--accent); }
 .project-links { display: flex; gap: 16px; font-size: 13px; color: #edce84; }
 .project-links a { padding-block: 6px; }
 @media(prefers-reduced-motion:no-preference) {
   .portfolio-photo img { transition: transform .4s cubic-bezier(.21,.67,.18,1); }
-  .short-entries a:is(:hover,:focus-visible) img:not(.job-icon) { transform: scale(1.045); }
+  .short-entries a:is(:hover,:focus-visible) img { transform: scale(1.045); }
 }
 .short-portfolio .city-clocks {
   display: flex;
@@ -249,14 +228,12 @@ body:has(.short-page) { background: #090916; }
 @media(min-width: 761px) and (max-height: 765px) {
   .short-content { padding-block: 28px; }
   .short-portfolio { margin-top: 31px; padding-top: 26px; }
-  .short-work .portfolio-photo { aspect-ratio: 2.08; }
 }
 @media(max-width: 870px) {
   .short-content { width: calc(100% - 56px); }
   .short-introduction { font-size: 15.5px; }
   .short-entries { gap: 22px 15px; }
-  .job-caption { gap: 7px; }
-  .short-entries p { font-size: 12.5px; }
+  .short-entries p { font-size: 13px; }
   .airport-invite { font-size: 22px; }
 }
 @media(max-width: 760px) {
@@ -273,26 +250,22 @@ body:has(.short-page) { background: #090916; }
   .profile-sections { margin-top: 0; margin-bottom: 19px; }
   .profile-sections :is(a, button) { font-size: 15.5px; }
   .short-portfolio [role="tabpanel"] { grid-area: 2 / 1; }
-  .short-work .short-entries { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .short-work .portfolio-photo { aspect-ratio: 1.53; }
-  .job-caption { align-items: flex-start; margin-top: 9px; }
-  .job-icon { width: 25px; height: 25px; margin-top: 2px; border-radius: 5px; }
-  .short-entries h2 { font-size: 14.5px; }
-  .short-entries p { font-size: 12.5px; }
+  .short-entries h2 { font-size: 15px; }
   .short-portfolio .city-clocks { flex-direction: row; justify-content: space-between; font-size: 11px; gap: 7px; }
   .city-clocks li { gap: 6px; }
 }
 @media(max-width: 540px) {
-  .short-projects .short-entries { grid-template-columns: 1fr; gap: 26px; }
-  .short-projects .portfolio-photo { aspect-ratio: 2.1; }
-  .short-projects h2 { font-size: 16px; }
-  .short-projects p { font-size: 14px; }
+  .short-projects .short-entries { gap: 24px 14px; }
+  .short-projects h2 { margin-top: 9px; font-size: 14.5px; line-height: 1.35; text-wrap: balance; }
+  .short-projects p { margin-top: 4px; font-size: 13px; text-wrap: pretty; }
+  .project-links { font-size: 12px; gap: 0 14px; flex-wrap: wrap; }
+  .project-links a { min-height: 35px; padding-top: 8px; }
+}
+@media(max-width: 429px) {
+  .short-projects [data-short-project^="waterloo-"] h2 { max-width: 15ch; }
 }
 @media(max-width: 380px) {
   .short-socials .social-icons a { width: 40px; }
   .profile-sections :is(a, button) { font-size: 14px; }
-  .short-entries { column-gap: 11px; }
-  .short-work .job-caption { display: block; position: relative; }
-  .incoming-note { top: 4%; bottom: auto; font-size: 18px; }
-  .job-icon { position: absolute; bottom: calc(100% + 16px); left: 6px; }
+  .short-projects .short-entries { column-gap: 12px; }
 }

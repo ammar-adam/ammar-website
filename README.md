@@ -2,7 +2,7 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Use the side navigation to browse the experience and project photo grids, or follow the handwritten invitation on the skyline to walk through the airport. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
+The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Hover over an experience or focus it with the keyboard for a photo preview. Select a role to see the photo and what I did there. Projects have their own two-column grid. Follow the handwritten invitation on the skyline to walk through the airport. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
 
 ## The experience
 
@@ -67,6 +67,7 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 | [src/components/sv/memorySequence.ts](src/components/sv/memorySequence.ts) | Concourse photograph selection and framing |
 | [src/data/copy.ts](src/data/copy.ts) | Profile bio, airport clocks, roles, projects and film captions |
 | [src/components/sv/ShortPortfolioContent.tsx](src/components/sv/ShortPortfolioContent.tsx) | Profile sections, airport entry link and featured work and projects |
+| [src/app/short/ExperienceList.tsx](src/app/short/ExperienceList.tsx) | Experience previews, photos and personal accounts of each role |
 | [src/app/short/CityClocks.tsx](src/app/short/CityClocks.tsx) | Local clock display for Toronto, Dubai and Karachi |
 | [src/app/writing/page.tsx](src/app/writing/page.tsx) | Writing index, currently marked “Coming soon” |
 | [src/components/sv/BoardingPass.tsx](src/components/sv/BoardingPass.tsx) | Boarding-pass content, scan timing, and résumé destination |
