@@ -121,7 +121,7 @@ body:has(.short-page) { background: #090916; }
 .flight-trail { width: 29%; right: -3%; top: 1%; }
 .paper-flight {
   position: absolute;
-  width: 13.5%;
+  width: 15%;
   right: -1.5%;
   top: 8%;
   pointer-events: none;
@@ -137,8 +137,17 @@ body:has(.short-page) { background: #090916; }
     6%, 13% { opacity: .9; }
   }
   .paper-flight { animation: fly-home 21s 1s cubic-bezier(.36,0,.28,1) infinite; }
-  .paper-flight .paper-cyan { animation: ink-skip 21s 1s steps(1) infinite; }
-  .paper-flight .paper-red { animation: ink-skip 21s 1.08s steps(1) infinite; }
+  /* The folds and jet break into offset ink plates for just a few frames. */
+  .short-airport :is(.paper-red, .paper-cyan, .ink-break) {
+    animation: ink-skip 7s .7s steps(1) infinite;
+  }
+  .short-airport .paper-red { --split: -1; }
+  .short-airport .ink-break { animation-name: ink-slice; }
+  .short-airport:is(:hover,:focus-visible) :is(.paper-red, .paper-cyan, .ink-break) {
+    animation-duration: 3.5s;
+    animation-delay: -.18s;
+  }
+  .short-airport:is(:hover,:focus-visible) .ink-break { animation-name: ink-hover; }
   .short-airport:is(:hover,:focus-visible) .paper-plane { animation: bank .75s ease-out both; }
   @keyframes fly-home {
     0% { transform: none; opacity: 1; }
@@ -152,9 +161,20 @@ body:has(.short-page) { background: #090916; }
     22%, 100% { transform: rotate(360deg); }
   }
   @keyframes ink-skip {
-    0%, 1%, 10%, 21%, 100% { transform: none; }
-    .5%, 9.2%, 20.1% { transform: translate(-5px,8px); }
-    .8%, 9.55%, 20.55% { transform: translate(3px,-5px); }
+    0%, 3%, 6.8%, 11%, 32%, 35.5%, 100% { translate: none; }
+    1.2%, 7.6%, 33% { translate: calc(var(--split, 1) * 12px) -4px; }
+    2.1%, 5.3%, 8.5%, 34.5% { translate: calc(var(--split, 1) * -7px) 5px; }
+    4.3%, 9.7% { translate: calc(var(--split, 1) * 5px) -2px; }
+  }
+  @keyframes ink-slice {
+    0%, 3%, 6.8%, 11%, 32%, 35.5%, 100% { opacity: 0; }
+    1%, 7.4%, 33% { opacity: 1; transform: translateX(-9px); }
+    2.2%, 5%, 9.2%, 34.5% { opacity: .95; transform: translate(9px, 2px) skewX(-18deg); }
+  }
+  @keyframes ink-hover {
+    0%, 9%, 16%, 22%, 100% { opacity: 0; }
+    5%, 12%, 18% { opacity: 1; transform: translateX(-10px); }
+    7%, 14%, 20% { opacity: 1; transform: translateX(8px); }
   }
   @keyframes bank {
     0%, 100% { transform: rotate(-68deg); }

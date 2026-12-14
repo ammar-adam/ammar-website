@@ -15,7 +15,8 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
   const selected: { root: THREE.Group; employer: string }[] = [];
   const add = (id: string, employer: string, build: (assembly: ReturnType<typeof createReferenceAssembly>) => void) => {
     const row = references.find(reference => reference.id === id); if (!row) return;
-    const assembly = createReferenceAssembly(palette, row); build(assembly); assembly.finish(); if(id==="alpen-difc")assembly.root.scale.multiplyScalar(.55); assemblies.push(assembly); selected.push({ root: assembly.root, employer });
+    const assembly = createReferenceAssembly(palette, row); build(assembly); assembly.finish();
+    assemblies.push(assembly); selected.push({ root: assembly.root, employer });
   };
 
   add("alpen-difc", "alpen-capital", ({ set, print }) => {
@@ -74,15 +75,24 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
 
   add("sagard-kyc", "sagard", ({ set, print }) => {
     set.box([1.19, .06, .37], [0, .03, -.07], "steel", [0, 0, 0], .025);
-    set.box([1.12, .94, .055], [0, .49, .025], "gold", [-.08, 0, 0], .02);
-    set.box([.43, .10, .055], [-.29, 1.0, -.015], "gold", [-.08, 0, 0], .015);
+    // Stagger the jackets and papers in the rack so it reads in profile
+    // when the camera passes the desk on its way to security.
+    for (let i = 0; i < 3; i++) {
+      const z = -.14 + i * .08;
+      set.box([1.12, .94, .05], [0, .57 - i * .04, z], "gold", [-.08, 0, 0], .02);
+      set.box([.38, .12, .05], [i * .32 - .32, 1.08 - i * .04, z - .04], "gold", [-.08, 0, 0], .015);
+      if (i < 2) set.box([1.08, .96, .02], [0, .56 - i * .04, z + .04], "ivory", [-.08, 0, 0], .008);
+    }
     print(1.05, .86, (ctx, w, h) => {
-      printBase(ctx, w, h); printText(ctx, "KYC", h * .27, w * .08, h * .24);
-      // Only the named document, a red rubber stamp, and its attached note.
-      ctx.save(); ctx.translate(w * .27, h * .67); ctx.rotate(-.16); ctx.strokeStyle = REFERENCE_RED; ctx.lineWidth = 8; ctx.strokeRect(-w * .19, -h * .115, w * .38, h * .23); printText(ctx, "KYC", h * .16, -w * .14, 0, REFERENCE_RED); ctx.restore();
-      ctx.fillStyle = REFERENCE_GOLD; ctx.fillRect(w * .51, h * .47, w * .45, h * .40);
-      printText(ctx, PAINTED_COPY.doppel, h * .165, w * .54, h * .64);
-    }, [{ text: "KYC", height: .232, center: [-.28, .224, 0] }, { text: "KYC", height: .138, center: [-.24, -.146, 0] }, { text: "Doppel", height: .142, center: [.24, -.12, 0] }], [0, .49, .058], [-.08, 0, 0]);
+      printBase(ctx, w, h); printText(ctx, "KYC", h * .34, w * .075, h * .27);
+      ctx.strokeStyle = REFERENCE_RED; ctx.lineWidth = w * .036;
+      ctx.beginPath(); ctx.arc(w * .81, h * .245, h * .13, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = REFERENCE_INK;
+      for (let i = 0; i < 3; i++) ctx.fillRect(w * .08, h * (.57 + .12 * i), w * (i === 2 ? .18 : .32), h * .04);
+      ctx.translate(w * .70, h * .72); ctx.rotate(-.13);
+      ctx.fillStyle = REFERENCE_GOLD; ctx.fillRect(-w * .25, -h * .19, w * .50, h * .38);
+      printText(ctx, PAINTED_COPY.doppel, h * .165, -w * .225, 0);
+    }, [{ text: "KYC", height: .292, center: [-.20, .20, 0] }, { text: "Doppel", height: .142, center: [.21, -.19, 0] }], [0, .49, .058], [-.08, 0, 0]);
     set.add(new THREE.CylinderGeometry(.065, .08, .19, 12), "walnut", [.67, .14, .08]);
     set.box([.25, .055, .15], [.67, .045, .08], "coral", [0, -.12, 0], .016);
   });

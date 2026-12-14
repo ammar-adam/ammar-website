@@ -18,6 +18,9 @@ export function TorontoFlight() {
           <path d="M131 85h40m-38 5h36m-31 4h26M148 52h6" fill="none" strokeWidth="1.5" />
           <path d="M136 81h30" stroke="#ffbf68" strokeWidth="3" strokeDasharray="2 2" />
         </g>
+        <clipPath id="jet-bands">
+          <path d="M-15-29h245v8H-15zM-15-5h245v6H-15zM-15 9h245v3H-15zM-15 22h245v8H-15z"/>
+        </clipPath>
         <g id="jet" strokeLinejoin="round" strokeWidth="2">
           <path d="M113-4 54-35l-13-1 34 34m-53 3L4-33l12 1L53 0" />
           <path d="M5 0 28-6l141-3q15 0 21 6 7 2 8 7c-3 6-22 7-40 7H57Q31 8 5 0Z" />
@@ -46,14 +49,23 @@ export function TorontoFlight() {
       </g>
       <g transform="translate(243 89) rotate(-23) scale(.83)">
         <g className="flight-jet">
-          <use href="#jet" fill="#ff315c" stroke="#ff315c" transform="translate(1 5)" />
-          <use href="#jet" fill="#58d8e1" stroke="#58d8e1" transform="translate(-3 -2)" />
+          <use href="#jet" className="paper-red" fill="#ff315c" stroke="#ff315c" transform="translate(1 5)" />
+          <use href="#jet" className="paper-cyan" fill="#58d8e1" stroke="#58d8e1" transform="translate(-3 -2)" />
           <use href="#jet" fill="#fff1d2" stroke="#0a0d1e" />
           <path d="M8-31h7L43-7H23Z" fill="#ed3559" />
           <path d="M27 0h141" stroke="#142036" strokeWidth="3" strokeDasharray="2.5 3" />
           <path d="m174-5 12 1 5 4h-15zM49-2h4v6h-4zm113-3h4v9h-4z" fill="#142036" />
           <path d="m95 14 13-6 15 1q6 6 0 15l-20-2-7-4Z" fill="#ffedcd" stroke="#101427" strokeWidth="2" />
           <ellipse cx="123" cy="16" rx="4" ry="7" fill="#142036" />
+          <g className="ink-break" opacity="0">
+            <g clipPath="url(#jet-bands)">
+              <use href="#jet" fill="#36f1ed" stroke="#36f1ed" transform="translate(16 -3)" />
+              <use href="#jet" fill="#ff245e" stroke="#ff245e" transform="translate(-19 0)" />
+              <use href="#jet" fill="#fff1d2" stroke="#0a0d1e" />
+            </g>
+            <path d="M-51-9H27M-28-14H7M91 13h78" stroke="#ff2761" strokeWidth="3" />
+            <path d="M-14 6H50M-70 9H-6M147-17h40" stroke="#5ae4ef" strokeWidth="2" />
+          </g>
         </g>
       </g>
     </svg>

@@ -89,6 +89,33 @@ async function checkRooms(page, origin, label, mobile) {
   }
   const socials = page.locator('.bp-socials a');
   assert.equal(await socials.count(), 4);
+  const scanner = page.locator('.bp-scanner');
+  const sweep = () => scanner.locator('.bp-code-bars').evaluate(el => getComputedStyle(el, '::after').animationName);
+  assert.equal(await scanner.getAttribute('href'), '/Ammar_Adam.pdf');
+  assert.equal(await sweep(), 'bp-scan-preview');
+  await scanner.focus();
+  assert.equal(await sweep(), 'bp-scan');
+  const hello = page.getByRole('button', { name: 'Say hello' });
+  const email = 'ammar.adam@uwaterloo.ca';
+  await hello.click();
+  await page.getByText(email, { exact: true }).waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Email Ammar' }).getAttribute('href'), 'mailto:' + email);
+  // Exercise the clipboard UI without changing the developer's clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { window.copiedAddress = value; },
+    } });
+  });
+  const copy = page.getByRole('button', { name: 'Copy email address' });
+  await copy.click();
+  await page.getByText('Copied!', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => window.copiedAddress), email);
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('Denied'); }; });
+  await copy.click();
+  await page.getByText('Select the address to copy it').waitFor();
+  assert.ok(await page.getByText(email, { exact: true }).isVisible());
+  await page.evaluate(() => { delete navigator.clipboard; });
+  await hello.click();
   assert.ok(await socials.evaluateAll(links => links.every(a => a.querySelector('svg') && a.ariaLabel && !a.innerText.trim())));
   assert.equal(await page.locator('a.tour-next').getAttribute('href'), '/short');
 
@@ -97,15 +124,16 @@ async function checkRooms(page, origin, label, mobile) {
   await waitForRoom(page, rooms[0]);
   await page.getByRole('button', { name: 'Sagard', exact: true }).click();
   await page.locator('[data-experience-detail="sagard"]').waitFor();
+  assert.equal(await page.locator('.mf-role').innerText(), 'AI Engineer · Toronto');
+  assert.match(await page.locator('.mf-result').innerText(), /KYC/);
+  assert.equal(await page.getByRole('link', { name: /Company website/ }).count(), 0);
   await checkGesture(page, mobile);
-  await page.getByRole('button', { name: 'Details', exact: true }).click();
-  const details = page.locator('[data-project-detail="backseat"] .mf-more');
+  const details = page.locator('[data-project-detail="backseat"] .mf-caption');
   await details.waitFor();
   assert.equal(await page.locator('dialog[open]').count(), 0);
   assert.match(await details.innerText(), /Waze/);
   if (!mobile) await screenshot(page, 'backseat-details.webp');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await details.waitFor({ state: 'hidden' });
+  assert.equal(await details.getByRole('link', { name: /Try Backseat/ }).getAttribute('href'), 'https://backseatnav.com/');
   await page.getByRole('button', { name: 'RocketShip', exact: true }).click();
   await page.locator('[data-project-detail="rocketship"]').waitFor();
   await stops.filter({ hasText: 'About me' }).click();
@@ -117,6 +145,7 @@ async function checkRooms(page, origin, label, mobile) {
     await screenshot(page, `${label}/sports-wall.webp`);
     await page.getByRole('button', { name: 'Back to café' }).click();
   }
+  await page.getByText(/since I was 12/).waitFor();
   await page.getByRole('button', { name: 'Photo album' }).click();
   const album = page.getByRole('dialog', { name: 'Photo album' });
   await album.locator('.cj-photo').evaluate(img => img.decode());

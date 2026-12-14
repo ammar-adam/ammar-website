@@ -3,7 +3,7 @@
 }
 .experience-list > li { position: relative; }
 /* Make the preview part of the same click target as its row. */
-.profile-job[aria-expanded=false]:has(+ .job-reveal[data-show=true])::after {
+.profile-job[aria-expanded=true][data-pinned=false]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -46,18 +46,18 @@
   transform: rotate(-3deg);
 }
 .profile-job:is(:hover,:focus-visible,[aria-expanded=true]) :is(.job-company,.job-arrow) { color: var(--accent); }
-.profile-job[aria-expanded=true] .job-arrow { transform: rotate(180deg); }
+.profile-job[data-pinned=true] .job-arrow { transform: rotate(180deg); }
 
 .job-body {
   display: grid;
-  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
   align-items: center;
   gap: 25px;
   padding: 4px 0 22px calc(var(--mark-size) + 15px);
 }
 .experience-photo {
   position: relative;
-  aspect-ratio: 1.5;
+  aspect-ratio: 1.58;
   overflow: hidden;
   border-radius: 8px;
   background: #16192b;
@@ -70,14 +70,13 @@
 [data-company="openai"] { --crop: 73%; }
 [data-company="alpen-capital"] { --crop: 58%; }
 [data-company="pear-vc"] { --crop: 79%; }
-.experience-copy { color: #dddde6; font-size: 15px; line-height: 1.58; text-wrap: pretty; }
-.experience-copy p + p { margin-top: 10px; }
+.experience-copy { margin: 0; color: #dddde6; font-size: 15px; line-height: 1.58; text-wrap: pretty; }
 @media (min-width: 761px) {
   .short-page .experience-list { margin-top: -15px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .job-company, .job-arrow { transition: color .16s, transform .25s; }
-  .experience-copy { animation: unfold-story .26s ease-out; }
+  .job-reveal[data-show=true] .experience-copy { animation: unfold-story .26s ease-out; }
   @keyframes unfold-story { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (max-width: 860px) {

@@ -22,8 +22,10 @@ async function checkExperiences(page, mobile) {
   } else {
     await trigger.hover();
     await page.waitForFunction(top => document.querySelector('[data-short-role="datastealth"]').offsetTop > top + 100, originalTop);
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
-    assert.equal(await sagard.locator('.experience-copy').count(), 0);
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+    assert.equal(await trigger.getAttribute('data-pinned'), 'false');
+    assert.match(await sagard.locator('.experience-copy').innerText(), /KYC/);
+    assert.equal(await sagard.locator('.job-role').innerText(), 'AI Engineer');
     // Moving directly down to the next role must keep it under the pointer.
     const next = following.locator('.profile-job');
     await next.hover();
@@ -34,6 +36,7 @@ async function checkExperiences(page, mobile) {
   }
 
   await sagard.locator('.experience-copy').waitFor();
+  assert.equal(await trigger.getAttribute('data-pinned'), 'true');
   assert.match(await sagard.innerText(), /\bKYC\b/);
   assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
   assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -41,13 +44,13 @@ async function checkExperiences(page, mobile) {
   assert.equal(page.context().pages().length, 1, 'Opening an experience should stay in the same tab');
   if (mobile) await trigger.tap();
   else await page.keyboard.press('Escape');
-  await sagard.locator('.experience-copy').waitFor({ state: 'detached' });
+  await sagard.locator('.job-reveal[aria-hidden="true"]').waitFor({ state: 'attached' });
   assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
   if (!mobile) await sagard.locator('button.profile-job:focus').waitFor();
 }
 
 async function checkProfile(page, mobile) {
-  const airport = page.getByRole('link', { name: /Follow me to the airport/ });
+  const airport = page.getByRole('link', { name: /Take the scenic route/ });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
   const writing = page.getByRole('tab', { name: 'Writing' });
   assert.ok(await page.locator('footer .city-clocks').evaluate(el => el.getBoundingClientRect().top > document.querySelector('.short-portfolio').getBoundingClientRect().bottom));
@@ -63,7 +66,7 @@ async function checkProfile(page, mobile) {
   const projectButton = project.getByRole('button', { name: /Backseat/ });
   await projectButton.click();
   assert.equal(await projectButton.getAttribute('aria-expanded'), 'true');
-  assert.equal(await project.getByRole('link', { name: /View Project/ }).getAttribute('href'), 'https://backseatnav.com/');
+  assert.equal(await project.getByRole('link', { name: /Try Backseat/ }).getAttribute('href'), 'https://backseatnav.com/');
   await project.getByRole('link', { name: /GitHub/ }).waitFor();
   await page.getByRole('tab', {name: 'Projects'}).press('ArrowUp');
   await page.getByRole('tab', {name: 'Experience', selected: true}).waitFor();

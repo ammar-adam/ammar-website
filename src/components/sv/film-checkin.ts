@@ -166,26 +166,20 @@ export function createFilmCheckin(materials: FilmMaterialPalette): FilmCheckin {
   box(.072, .004, .012, materials.steel, -.88, 1.253, .757, .002);
   box(.030, .004, .012, materials.steel, -.63, 1.253, .757, .002);
 
-  // A stepped sign housing grows from two curved structural masts.
-  for (const x of [-1.58, 1.58]) {
-    tube([new THREE.Vector3(x, .92, -.68), new THREE.Vector3(x, 1.85, -.83), new THREE.Vector3(x, 2.70, -1.10), new THREE.Vector3(x, 3.31, -1.15)], .046, materials.steel, 28);
+  // Mounts for the overhead suspension rods, above the traveler's silhouette.
+  for (const x of [-1.32, 1.32]) {
+    box(.11, .10, .12, materials.ink, x, 3.88, -1.14, .015);
   }
-  box(3.94, 1.28, .25, materials.ivory, 0, 3.30, -1.20, .07);
-  box(3.84, 1.18, .23, materials.dark, 0, 3.30, -1.15, .07);
-  // Enamel face, worn brass shoulders and a painted reverse, all real thickness.
-  for (const x of [-1.99, 1.99]) box(.075, 1.05, .30, materials.gold, x, 3.30, -1.17, .022);
-  box(3.68, .055, .30, materials.cyan, 0, 2.64, -1.18, .018);
-  box(3.89, .07, .25, materials.ivory, 0, 3.94, -1.17, .025);
-  box(3.63, .025, .04, materials.gold, 0, 3.87, -1.015, .008);
-  box(1.42, .16, .16, materials.steel, 1.08, 4.04, -1.17, .045);
+  box(3.68, 1.11, .23, materials.ink, 0, 3.30, -1.14, .05);
+  box(3.46, .025, .045, materials.warmLight, 0, 2.74, -1.13, .008);
   const boardAnchor = new THREE.Group(); boardAnchor.name = "checkin-board-content";
   boardAnchor.position.set(0, 3.30, -1.018); root.add(boardAnchor);
   const indicators: THREE.Mesh[] = [];
   for (let i = 0; i < careerArrivals.length; i++) {
     const x = (i - (careerArrivals.length - 1) / 2) * .17;
-    box(.11, .035, .025, materials.ink, x, 2.66, -1.012, .008);
+    box(.11, .035, .025, materials.steel, x, 2.79, -1.02, .008);
     const light = dynamicMesh(roundBox(.11, .035, .025, .008), materials.warmLight);
-    light.position.set(x, 2.66, -.996); indicators.push(light);
+    light.position.set(x, 2.79, -1.005); indicators.push(light);
   }
 
   // Customer-facing monitor, on a sculpted tilted support instead of a floating card.

@@ -5,7 +5,7 @@
   position: absolute;
   left: max(var(--tour-inset), env(safe-area-inset-left));
   bottom: var(--route-clearance);
-  width: min(485px, 56vw);
+  width: min(520px, 53vw);
   max-height: calc(100dvh - var(--route-clearance) - var(--header-clearance));
   color: var(--tour-paper);
   font: 400 16px/1.5 var(--font-inter), sans-serif;
@@ -21,9 +21,8 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: -75px -140px calc(-1 * var(--route-clearance)) calc(-1 * max(var(--tour-inset), env(safe-area-inset-left)));
-  background: linear-gradient(0deg, #060b1b 4%, #080e20e6 calc(100% - 78px), transparent);
-  mask-image: linear-gradient(90deg, black calc(100% - 155px), transparent);
+  inset: -210px -305px calc(-1 * var(--route-clearance)) calc(-1 * max(var(--tour-inset), env(safe-area-inset-left)));
+  background: radial-gradient(ellipse 100% 100% at 0 100%, #040a18 10%, #060c1bf7 44%, #060c1bc9 62%, #060c1b69 75%, transparent 98%);
 }
 .mf-caption {
   display: flex;
@@ -37,7 +36,6 @@
   padding: 4px;
   margin: -4px;
 }
-.mf-title-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .mf-name {
   margin: 0;
   font-size: clamp(29px, 2.8vw, 42px);
@@ -47,33 +45,16 @@
   text-wrap: balance;
 }
 .mf-role { margin: 5px 0 0; color: #a4e1e7; font-size: 15px; font-weight: 520; }
-.mf-result, .mf-more p { margin: 10px 0 0; color: #f2f2fa; text-wrap: pretty; }
-.mf-details-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tour-yellow);
-  font: 550 14px/1.4 var(--font-inter),sans-serif;
-  letter-spacing: -.015em;
-}
-.mf-details-button[aria-expanded=true] svg { transform: rotate(180deg); }
-.mf-details-button:hover, .mf-links a:hover { color: white; }
-.mf-links { display: flex; gap: 0 22px; flex-wrap: wrap; margin-top: 4px; }
-.mf-links a { display: inline-flex; align-items: center; min-height: 38px; color: var(--tour-yellow); font-size: 14px; }
-.mf-title-line { flex-shrink: 0; }
-.mf-more { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.tj .mf-more a:focus-visible { outline-offset: -2px; }
+.mf-result { max-width: 49ch; margin: 12px 0 0; color: #f6f5fc; text-wrap: pretty; }
+.mf-links { display: flex; gap: 0 24px; flex-wrap: wrap; margin-top: 6px; }
+.mf-links a { display: inline-flex; align-items: center; min-height: 42px; color: var(--tour-yellow); font-size: 15px; font-weight: 550; }
+.mf-links a:hover { color: white; }
 .airport-item-picker {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #fff5e047;
+  border-top: 1px solid #fff5e03b;
   margin-top: 16px;
   padding-top: 3px;
 }
@@ -100,20 +81,19 @@
   transform: rotate(-1deg);
   clip-path: polygon(0 44%, 22% 10%, 96% 0, 100% 55%, 81% 53%, 13% 99%, 2% 85%);
 }
-@media(max-width: 820px) {
+@media(max-width: 890px) {
   .mf-panel { width: min(440px, 62vw); }
   .airport-item-picker button { font-size: 13px; }
 }
 @media(max-width: 720px) and (min-height: 501px) {
   .mf-panel { right: max(var(--tour-inset), env(safe-area-inset-right)); width: auto; }
-  .mf-panel::before { right: calc(-1 * max(var(--tour-inset),env(safe-area-inset-right))); mask-image: none; }
+  .mf-panel::before { right: calc(-1 * max(var(--tour-inset),env(safe-area-inset-right))); background: linear-gradient(to top, #060b1b 18%, #060b1be6 54%, transparent); }
 }
 @media(max-width: 520px), (max-height: 500px) {
   .mf-panel { font-size: 15px; }
-  .mf-title-line { gap: 10px; }
   .mf-name { font-size: 26px; }
   .mf-role { font-size: 14px; margin-top: 1px; }
-  .mf-result, .mf-more p { margin-top: 6px; }
+  .mf-result { margin-top: 7px; }
   .airport-item-picker { margin-top: 11px; }
   .mf-experience .airport-item-picker { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: start; }
   .mf-experience .airport-item-picker button { min-height: 38px; font-size: 14px; }
@@ -136,5 +116,5 @@
   .mf-experience .airport-item-picker { display: grid; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .mf-more:not([hidden]) { animation: arrive-at-room .2s ease-out; }
+  .mf-caption { animation: arrive-at-room .24s ease-out; }
 }

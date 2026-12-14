@@ -8,7 +8,7 @@ import { getProjectBySlug } from "@/data/departures";
 const cards = PROJECT_COPY.map(({ slug, name, desc }) => {
   const { screenshot, shortDesc, seats } = getProjectBySlug(slug)!;
   return {
-    slug, name: slug === "waterloo-tech-week" ? "Waterloo Tech Week" : name, desc,
+    slug, name, desc,
     screenshot, shortDesc, links: seats.flatMap(seat => seat.links ?? []),
   };
 });

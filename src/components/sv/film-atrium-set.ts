@@ -78,12 +78,23 @@ export function createAtriumSet(palette: FilmMaterialPalette): FilmSet {
     const local = (x: number, y: number, z: number): SetVector => [kiosk.x + x * Math.cos(kiosk.yaw) + z * Math.sin(kiosk.yaw), y, kiosk.z - x * Math.sin(kiosk.yaw) + z * Math.cos(kiosk.yaw)];
     checkin.add(extrusion(kioskSide, .66, .045), "ivory", [kiosk.x, 0, kiosk.z], [0, Math.PI / 2 + kiosk.yaw, 0]);
     checkin.box([.82, .08, .74], local(0, .085, .01), "steel", [0, kiosk.yaw, 0], .08);
-    checkin.box([.61, .62, .075], local(0, 1.60, .29), "ink", [-.13, kiosk.yaw, 0], .045);
-    checkin.box([.51, .50, .016], local(0, 1.60, .338), "dark", [-.13, kiosk.yaw, 0], .025);
-    checkin.box([.35, .035, .012], local(0, 1.77, .379), "coolLight", [-.13, kiosk.yaw, 0], .008);
-    for (let line = 0; line < 3; line++) checkin.box([.22 - line * .035, .014, .012], local(-.045, 1.66 - line * .09, .36 - line * .012), "ivory", [-.13, kiosk.yaw, 0]);
+    // Clear the curved lip of the housing and face the arriving passenger.
+    const tilt: SetVector = [-.13, kiosk.yaw, 0];
+    checkin.box([.52, .40, .24], local(0, 1.60, .30), "steel", tilt, .04);
+    checkin.box([.61, .53, .075], local(0, 1.60, .44), "ink", tilt, .045);
+    checkin.box([.52, .44, .016], local(0, 1.60, .484), "dark", tilt, .025);
+    // The folded plane from the ticket, in three enamel facets.
+    const facet = (material: "coolLight" | "cyan" | "warmLight", points: number[][]) => {
+      const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+      checkin.add(new THREE.ShapeGeometry(shape), material, local(0, 1.62, .498), tilt);
+    };
+    facet("coolLight", [[-.17,.07],[.17,.13],[-.10,.015]]);
+    facet("cyan", [[-.10,.015],[.17,.13],[-.065,-.025],[-.10,-.08]]);
+    facet("warmLight", [[-.065,-.025],[.17,.13],[-.025,-.115]]);
     checkin.box([.36, .045, .06], local(0, 1.02, .27), "ink", [0, kiosk.yaw, 0], .012);
     checkin.box([.32, .025, .14], local(0, .985, .32), "gold", [0, kiosk.yaw, 0], .008);
+    checkin.box([.23, .14, .009], local(0, .947, .403), "ivory", [-.25, kiosk.yaw, 0]);
+    for (let i = 0; i < 10; i++) checkin.box([i%3?.008:.014, .05, .006], local(i*.019-.086, .925, .418), "ink", [-.25, kiosk.yaw, 0]);
     for (let rib = 0; rib < 5; rib++) checkin.box([.026, .29, .028], local(-.20 + rib * .10, .33, .28), "cyan", [0, kiosk.yaw, 0], .005);
   }
   // A short, curved queue rail creates foreground depth without blocking anyone.

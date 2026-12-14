@@ -61,8 +61,7 @@ export function ConcourseJournal({ selected, onOpenChange, sportsWall, onTurn }:
       {sportsWall ? <p>
         Four bounces, a bat flip, and a keeper scoring in stoppage time. I could watch these on repeat.
       </p> : <p>
-        I’ve supported <Interest kind="liverpool">Liverpool</Interest> since I was ten. I’m still
-        looking for the best <Interest kind="beli">shawarma</Interest> in the GTA.
+        I’ve supported <Interest kind="liverpool">Liverpool</Interest> since I was 12. Send me your favourite <Interest kind="beli">shawarma</Interest> spot in the GTA.
       </p>}
       <div className="cj-actions"><button
         ref={button}
