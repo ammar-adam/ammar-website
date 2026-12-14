@@ -93,9 +93,11 @@ async function checkRooms(page, origin, label, mobile) {
   const sweep = () => scanner.locator('.bp-code-bars').evaluate(el => getComputedStyle(el, '::after').animationName);
   assert.equal(await scanner.getAttribute('href'), '/Ammar_Adam.pdf');
   assert.equal(await sweep(), 'bp-scan-preview');
-  await scanner.focus();
-  assert.equal(await sweep(), 'bp-scan');
   const hello = page.getByRole('button', { name: 'Say hello' });
+  // Enter with the keyboard so :focus-visible is exercised after mouse navigation.
+  await hello.press('Shift+Tab');
+  assert.ok(await scanner.evaluate(el => el.matches(':focus-visible')));
+  assert.equal(await sweep(), 'bp-scan');
   const email = 'ammar.adam@uwaterloo.ca';
   await hello.click();
   await page.getByText(email, { exact: true }).waitFor();
