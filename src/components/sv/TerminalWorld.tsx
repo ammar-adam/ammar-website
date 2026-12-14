@@ -5,31 +5,30 @@ import "./terminal-look.css";
 import type {MotionValue} from "framer-motion";
 import * as THREE from "three";
 import {createFilmTerminal} from "./film-terminal";
-export {prepareTerminalSetGeometry} from "./film-set-assets";
 import {createRoomVisibility} from "./room-visibility";
 import {createTerminalProgramWarmup} from "./terminal-program-warmup";
 import {TERMINAL_POST_FRAGMENT,TERMINAL_POST_VERTEX} from "./terminal-post";
 
-type Props={active?:boolean;t:MotionValue<number>;reduced:boolean;experienceIndex:number;projectIndex:number;departure:MotionValue<number>;onReady?:()=>void;allowLook?:boolean;onLook?:()=>void};
+type Props={active?:boolean;preparing?:boolean;t:MotionValue<number>;sportsMix:MotionValue<number>;sportsWall:boolean;reduced:boolean;experienceIndex:number;projectIndex:number;departure:MotionValue<number>;onReady?:()=>void;allowLook?:boolean;onLook?:()=>void};
 
-export function TerminalWorld({active=true,t,reduced,experienceIndex,projectIndex,departure,onReady,allowLook=false,onLook}:Props){
+export function TerminalWorld({active=true,preparing=false,t,sportsMix,sportsWall,reduced,experienceIndex,projectIndex,departure,onReady,allowLook=false,onLook}:Props){
  const root=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
- const view=useRef({active,reduced,experienceIndex,projectIndex,onReady,allowLook,onLook}),scheduleRef=useRef<()=>void>(()=>{});
- const motionValues=useRef({t,departure});
+ const view=useRef({active,preparing,reduced,experienceIndex,projectIndex,onReady,allowLook,onLook}),scheduleRef=useRef<()=>void>(()=>{});
+ const motionValues=useRef({t,departure,sportsMix});
  const resetLook=useRef<()=>void>(()=>{});
- useEffect(()=>{view.current={active,reduced,experienceIndex,projectIndex,onReady,allowLook,onLook};scheduleRef.current();},[active,reduced,experienceIndex,projectIndex,onReady,allowLook,onLook]);
- useEffect(()=>{if(!allowLook)resetLook.current();},[allowLook]);
+ useEffect(()=>{view.current={active,preparing,reduced,experienceIndex,projectIndex,onReady,allowLook,onLook};scheduleRef.current();},[active,preparing,reduced,experienceIndex,projectIndex,onReady,allowLook,onLook]);
+ useEffect(()=>{resetLook.current();},[allowLook,sportsWall,experienceIndex,projectIndex]);
  // Motion preference can replace t; the renderer must keep its live canvas/context.
  useEffect(()=>{
-  motionValues.current={t,departure};
+  motionValues.current={t,departure,sportsMix};
   const schedule=()=>scheduleRef.current();
-  const offT=t.on("change",schedule),offDeparture=departure.on("change",schedule);
+  const offT=t.on("change",schedule),offDeparture=departure.on("change",schedule),offWall=sportsMix.on("change",schedule);
   schedule();
-  return()=>{offT();offDeparture();};
- },[t,departure]);
+  return()=>{offT();offDeparture();offWall();};
+ },[t,departure,sportsMix]);
  useEffect(()=>{
   const element=root.current,surface=canvas.current;if(!element||!surface)return;
-  let dead=false,lost=false,frame=0,ready=false,dirty=true,renderer:THREE.WebGLRenderer;
+  let dead=false,lost=false,frame=0,ready=false,dirty=true,paintedProgress=-1,renderer:THREE.WebGLRenderer;
   let compiled=false,compiling=false,compileFailed=false,compileGeneration=0;
   // Pointer capability survives rotation, unlike a portrait-only width check.
   const touchBudget=window.matchMedia("(pointer: coarse)").matches;
@@ -38,8 +37,12 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
   catch{element.dataset.fallback="1";view.current.onReady?.();return;}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,touchBudget?1.25:1.35));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
-  const schedule=()=>{dirty=true;if(view.current.active&&!dead&&!lost&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);};scheduleRef.current=schedule;
-  const world=createFilmTerminal(schedule,{shadowMapSize:touchBudget?1024:window.innerWidth<=720?1536:2048});
+  const needsFrame=()=>view.current.active||(view.current.preparing&&(!ready||motionValues.current.t.get()!==paintedProgress));
+  const schedule=()=>{dirty=true;if(needsFrame()&&!dead&&!lost&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);};
+  let world:ReturnType<typeof createFilmTerminal>;
+  try{world=createFilmTerminal(schedule,{shadowMapSize:touchBudget?1024:window.innerWidth<=720?1536:2048});}
+  catch(error){dead=true;cancelAnimationFrame(frame);renderer.dispose();view.current.onReady?.();console.warn("Terminal scene unavailable.",error);return;}
+  scheduleRef.current=schedule;
   const roomVisibility=createRoomVisibility(world.scene);
   const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});target.depthTexture=new THREE.DepthTexture(1,1,THREE.UnsignedIntType);
   target.samples=touchBudget?2:4;
@@ -66,7 +69,7 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
     if(event.pointerType==="touch"){
      if(Math.max(dx,dy)<8)return;
      // Keep ordinary vertical/diagonal swipes entirely native. Only an
-     // unmistakably horizontal gesture claims the concourse look control.
+     // unmistakably horizontal gesture claims the camera.
      if(dy>=dx){endLook();return;}
      if(dx<dy*1.25)return;
      surface.setPointerCapture(event.pointerId);surface.style.cursor="grabbing";
@@ -95,7 +98,7 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
    const failed=(error:unknown)=>{
     if(dead||lost||generation!==compileGeneration)return;
     compiling=false;compileFailed=true;element!.dataset.fallback="1";
-    console.warn("Terminal shader warmup failed; keeping the film frame.",error);
+    console.warn("Terminal shaders unavailable.",error);
     view.current.onReady?.();
    };
    try{
@@ -108,12 +111,13 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
      compiling=false;compiled=true;
      // One snapshot of the existing future rooms; no full-scene traversal in draw.
      if(!backgroundQueued){backgroundQueued=true;programWarmup.enqueue(world.scene,false);}
-     programWarmup.resume();schedule();
+     if(view.current.active)programWarmup.resume();
+     schedule();
     }).catch(failed);
    }catch(error){renderer.setRenderTarget(null);failed(error);}
   }
 
-  function draw(now=performance.now()){frame=0;if(dead||lost||document.hidden||compiling||compileFailed||!view.current.active)return;
+  function draw(now=performance.now()){frame=0;if(dead||lost||document.hidden||compiling||compileFailed||!needsFrame())return;
    // Scroll can invalidate on every 120Hz touch event. Coalesce those updates
    // into one bounded 3D frame while DOM captions and native scrolling stay live.
    if(now-lastDraw<frameInterval-.5){frame=requestAnimationFrame(draw);return;}
@@ -121,7 +125,7 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
    const w=Math.max(1,element!.clientWidth),h=Math.max(1,element!.clientHeight);
    if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);const size=renderer.getDrawingBufferSize(new THREE.Vector2());target.setSize(size.x,size.y);postMaterial.uniforms.uResolution.value.copy(size);}
    roomVisibility.restore();
-   const state=view.current;world.update({t:motionValues.current.t.get(),departure:motionValues.current.departure.get(),reduced:state.reduced,experienceIndex:state.experienceIndex,projectIndex:state.projectIndex,aspect:w/h,viewportHeight:h,time:(performance.now()-started)/1000,lookYaw:look.yaw,lookPitch:look.pitch});
+   const state=view.current;world.update({t:motionValues.current.t.get(),sportsMix:motionValues.current.sportsMix.get(),departure:motionValues.current.departure.get(),reduced:state.reduced,experienceIndex:state.experienceIndex,projectIndex:state.projectIndex,aspect:w/h,viewportHeight:h,time:(performance.now()-started)/1000,lookYaw:look.yaw,lookPitch:look.pitch});
 
    roomVisibility.apply(world.camera.position.z,Math.abs(look.yaw)>.12);
    const progress=motionValues.current.t.get(),moving=Math.abs(progress-lastProgress)>.000015;
@@ -130,20 +134,21 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
    postMaterial.uniforms.uProjectionInverse.value.copy(world.camera.projectionMatrixInverse);
    for(const root of world.takePendingProgramRoots())programWarmup.enqueue(root);
    if(!compiled){if(world.scene.userData.ready)warmPrograms();return;}
-   programWarmup.resume();element!.dataset.warming=String(programWarmup.pendingCount);
+   if(state.active)programWarmup.resume();element!.dataset.warming=String(programWarmup.pendingCount);
    renderer.setRenderTarget(target);renderer.render(world.scene,world.camera);const calls=renderer.info.render.calls;renderer.setRenderTarget(null);renderer.render(postScene,postCamera);
+   paintedProgress=progress;
    element!.dataset.fallback=world.scene.userData.ready?"0":"1";element!.dataset.stage=world.scene.userData.stage;element!.dataset.stop=String(world.scene.userData.stop);element!.dataset.progress=String(motionValues.current.t.get());element!.dataset.camera=world.camera.position.toArray().map(n=>n.toFixed(2)).join(",");element!.dataset.drawCalls=String(calls);element!.dataset.frames=String(Number(element!.dataset.frames??0)+1);surface!.style.opacity=world.scene.userData.ready?"1":"0";
    element!.dataset.looking=String(Math.abs(look.yaw)+Math.abs(look.pitch)>.03);element!.dataset.lookYaw=look.yaw.toFixed(3);element!.dataset.lookPitch=look.pitch.toFixed(3);
    if(!ready&&world.scene.userData.ready){ready=true;state.onReady?.();}
    if(state.active&&!state.reduced)frame=requestAnimationFrame(ambient);
   }
   function ambient(now:number){frame=0;if(dead||lost||document.hidden||!view.current.active)return;if(dirty){lastAmbient=now;draw(now);return;}if(view.current.reduced)return;if(now-lastAmbient>=1000/(touchBudget?30:60)-.5){lastAmbient=now;draw(now);}else frame=requestAnimationFrame(ambient);}
-  const lose=(event:Event)=>{event.preventDefault();lost=true;compileGeneration++;compiled=false;compiling=false;compileFailed=false;backgroundQueued=false;programWarmup.pause();cancelAnimationFrame(frame);frame=0;element.dataset.fallback="1";surface.style.opacity="0";};
+  const lose=(event:Event)=>{event.preventDefault();lost=true;ready=false;compileGeneration++;compiled=false;compiling=false;compileFailed=false;backgroundQueued=false;programWarmup.pause();cancelAnimationFrame(frame);frame=0;element.dataset.fallback="1";surface.style.opacity="0";view.current.onReady?.();};
   const restore=()=>{lost=false;schedule();};
   const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else schedule();};
   surface.addEventListener("webglcontextlost",lose);surface.addEventListener("webglcontextrestored",restore);document.addEventListener("visibilitychange",visibility);
   const resize=new ResizeObserver(schedule);resize.observe(element);schedule();
   return()=>{dead=true;compileGeneration++;programWarmup.dispose();resetLook.current=()=>{};surface.removeEventListener("pointerdown",down);surface.removeEventListener("pointermove",move);surface.removeEventListener("pointerup",up);surface.removeEventListener("pointercancel",up);surface.removeEventListener("lostpointercapture",up);surface.removeEventListener("dblclick",reset);window.removeEventListener("keydown",keys);scheduleRef.current=()=>{};cancelAnimationFrame(frame);resize.disconnect();surface.removeEventListener("webglcontextlost",lose);surface.removeEventListener("webglcontextrestored",restore);document.removeEventListener("visibilitychange",visibility);world.dispose();quadGeometry.dispose();postMaterial.dispose();target.depthTexture?.dispose();target.dispose();renderer.dispose();if(!lost&&!surface.isConnected)renderer.forceContextLoss();};
  },[]);
- return <div ref={root} className="terminal-world" data-fallback="1" style={{position:"absolute",inset:0,overflow:"hidden",backgroundColor:"#112c43"}}><canvas ref={canvas} tabIndex={allowLook?0:-1} aria-label="Airport view. In the concourse, drag horizontally or use left and right arrow keys to look around. Swipe vertically to continue. Escape resets the view." style={{display:"block",width:"100%",height:"100%",opacity:0,cursor:allowLook?"grab":"default",touchAction:"pan-y pinch-zoom"}} /></div>;
+ return <div ref={root} className="terminal-world" data-fallback="1" style={{position:"absolute",inset:0,overflow:"hidden"}}><canvas ref={canvas} tabIndex={allowLook?0:-1} aria-label="Airport view. Drag horizontally or use left and right arrow keys to look around. Swipe vertically to continue. Press Escape or double-click to face forward." style={{display:"block",width:"100%",height:"100%",opacity:0,cursor:allowLook?"grab":"default",touchAction:"pan-y pinch-zoom"}} /></div>;
 }

@@ -2,17 +2,17 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Switch between Experience and Projects, expand a row for details, or enter the airport to take the tour. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
+The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Use the side navigation to browse the experience and project photo grids, or follow the handwritten invitation on the skyline to walk through the airport. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
 
 ## The experience
 
 The first trip from the profile plays the original six-second film. Finishing or skipping the film brings you to check-in. Subsequent visits in the same tab and visitors using reduced motion go straight to check-in. Use *Play intro* inside the airport to watch it again.
 
-From check-in, three presses of **Next** take you to **Projects**, **About me**, then **Contact** with the boarding pass. Tap a name on the bottom route to go straight there. A wheel gesture, vertical swipe or up/down arrow moves one room. Browsing the companies and projects inside a room is optional.
+From check-in, three presses of **Next** take you to **Projects**, **About me**, then **Contact** with the boarding pass. Tap a name on the bottom route to go straight there. A wheel gesture, vertical swipe or up/down arrow moves one room. Browsing the companies and projects inside a room is optional. In the café, open the photo album, drag to look around or select **Sports wall** to turn toward the prints. **Next** still leads straight to the gate.
 
 - At **Experience**, choose any of the six roles at the check-in counter. The first shows my incoming role at BrokerPlus. The others open a Details dialog.
 - At **Projects**, the security trays hold four projects and community activities. Pick one for its details or continue to the concourse.
-- At **About me**, drag horizontally to look around the concourse or open the photo album. Swipe, use the arrow keys or select a thumbnail to browse the photos.
+- Drag horizontally in the first three rooms to look around. Double-click or press Escape to reset. At **About me**, open the photo album. Swipe, use the arrow keys or select a thumbnail to browse the photos.
 - At **Boarding pass**, scan the barcode to trigger the ticket tear and takeoff. The résumé PDF opens in the same tab. With reduced motion, it opens immediately.
 
 ## Stack

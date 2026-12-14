@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { addTerminalLettering } from "./terminal-lettering";
+import { addTerminalLettering, airmailPanels } from "./terminal-lettering";
 import { createWallPaint } from "./film-wall-paint";
 import type { FilmMaterialPalette } from "./film-materials";
 import { ensurePaintUV } from "./film-paint-uv";
@@ -176,6 +176,22 @@ export async function createFilmRoomArt(palette: FilmMaterialPalette, room: Film
   const front = (position: SetVector) => localSurface(set, position);
   const left = (position: SetVector) => localSurface(set, position, [0, Math.PI / 2, 0]);
 
+  if (room !== "gate") {
+    const { x, y, z, yaw, width } = airmailPanels[room];
+    const display = localSurface(set,[x,y,z],[0,yaw,0]);
+    const height = width/3;
+    display.box([width+.4,height+.4,.14],[0,0,0],"dark");
+    for (const side of [-1,1]) {
+      display.box([width+.12,.045,.065],[0,side*(height/2+.03),.081],"gold");
+      display.box([.045,height+.06,.065],[side*(width/2+.04),0,.081],"gold");
+      display.box([.25,y+height/2+.75,.26],[side*(width/2+.46),(height/2+.75-y)/2,0],"walnut");
+      display.box([.07,height+.42,.03],[side*(width/2+.46),0,.14],"warmLight");
+      display.box([width+.62,.09,.31],[0,side*(height/2+.27),.06],side===1?"steel":"gold");
+    }
+    const count = Math.ceil(width/.28), base = y-height/2-.33;
+    for (let n=0;n<=count;n++)display.box([.13,base,.12],[width*(n/count-.5),base/2-y,0],"walnut");
+    display.box([width,.035,.04],[0,height/2+.21,.16],"warmLight");
+  }
   if (room === "checkin") {
     // Straight acoustic panels sit in one measured plane. Thin suspension
     // rods meet the vault; the ivory undersides pick up the window light.
@@ -211,6 +227,19 @@ export async function createFilmRoomArt(palette: FilmMaterialPalette, room: Film
     niche(front([-12.40, 3.67, -61.12]), 1.55, 2.15, 2);
     niche(front([-12.40, 3.67, -83.12]), 1.55, 2.15, 0);
     cityRelief(left([-13.25, 7.38, -67.6]), 26.5, .82, 2);
+    // The cinema and the gate share a single brass-trimmed display wall.
+    const cinema = front([.69,1.09,-83.42]);
+    cinema.box([11.65,.83,.12],[0,0,0],"walnut");
+    for (const y of [-.39,.39]) cinema.box([11.65,.045,.17],[0,y,.05],"gold");
+    for (let n=0;n<40;n++) cinema.box([.09,.68,.13],[-5.66+n*.29,-.735,0],"walnut");
+    for (const x of [-5.75,-1.05,1.18,5.72]) {
+      cinema.box([.14,3.45,.18],[x,2.14,0],"walnut");
+      cinema.box([.044,2.94,.05],[x,2.14,.11],"warmLight");
+    }
+    cinema.box([11.76,.11,.49],[0,3.88,.06],"walnut");
+    cinema.box([11.6,.04,.045],[0,3.804,.23],"warmLight");
+    // A ribbed backing for the far gate monitor.
+    for(let n=0;n<18;n++)cinema.box([.085,3.38,.095],[1.4+n*.235,2.14,0],"walnut");
     dressCafe(set);
   } else {
     // Quiet broad sails settle the final room. Rear detailing stays entirely on

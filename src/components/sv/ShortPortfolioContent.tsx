@@ -1,93 +1,96 @@
 import Image from "next/image";
-import Link from "next/link";
-import { TorontoFlight } from "@/app/short/TorontoFlight";
-import { CityClocks } from "@/app/short/CityClocks";
-import { careerArrivals } from "@/data/arrivals";
 import { PortfolioTabs } from "@/app/short/PortfolioTabs";
-import { EXPERIENCE_COPY, PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
+import { TorontoFlight } from "@/app/short/TorontoFlight";
+import { careerArrivals } from "@/data/arrivals";
+import { PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
 import { getProjectBySlug } from "@/data/departures";
 import { SocialLinks } from "./SocialLinks";
 
-const experience = careerArrivals.map(entry => {
-  const { slug } = entry;
-  return {
-    slug,
-    title: entry.from,
-    summary: EXPERIENCE_COPY.find(row => row.slug === slug)!.role,
-    text: entry.impact,
-    image: entry.image,
-    links: entry.fromUrl ? [{ label: entry.from, url: entry.fromUrl }] : [],
-  };
-});
+const jobs: Record<string, { icon: string; role: string }> = {
+  brokerplus: { icon: "brokerplus.svg", role: "First engineering hire" },
+  openai: { icon: "openai.png", role: "Founding Builder Lead" },
+  sagard: { icon: "sagard.svg", role: "AI Engineer" },
+  datastealth: { icon: "datastealth.svg", role: "Product Engineering" },
+  "alpen-capital": { icon: "alpen-capital.png", role: "M&A Summer Analyst" },
+  "pear-vc": { icon: "pear-vc.svg", role: "Fellow" },
+};
 
-const projects = PROJECT_COPY.map(row => {
-  const entry = getProjectBySlug(row.slug)!;
-  return {
-    slug: row.slug,
-    title: row.name,
-    summary: row.desc,
-    text: entry.shortDesc,
-    image: entry.screenshot,
-    links: entry.seats.flatMap(seat => seat.links ?? []),
-  };
-});
-
-function AirportButton() {
-  // Use a native navigation so repeated trips always start with a single #top fragment.
+function AirportInvitation() {
   return (
-    <a className="short-airport" href="/airport?from=short#top" aria-label="Enter the 3D airport">
+    <a className="short-airport" href="/airport?from=short#top" aria-label="Walk through my airport">
       <TorontoFlight />
-      <span className="airport-invite">Enter the 3D airport <span aria-hidden="true">→</span></span>
+      <span className="airport-invite">
+        Walk through my airport
+        <svg viewBox="0 0 210 14" aria-hidden="true">
+          <path d="M3 10Q87 0 206 6M132 8q23-2 54 2" />
+        </svg>
+      </span>
+      <svg className="flight-trail" viewBox="0 0 110 242" aria-hidden="true">
+        <path d="M6 231C56 225 88 196 83 161C78 124 43 142 57 162C81 195 126 120 57 44" strokeDasharray="5 7" />
+        <path d="m59 65-5-25 23 9" />
+      </svg>
     </a>
   );
 }
 
-function WorkList({ entries, kind }: { entries: typeof experience; kind: "work" | "projects" }) {
+function WorkGrid() {
   return (
     <ul className="short-entries">
-      {entries.map(entry => (
-        <li key={entry.slug} className="short-entry"
-          data-short-role={kind === "work" ? entry.slug : undefined}
-          data-short-project={kind === "projects" ? entry.slug : undefined}>
-          {!entry.text ? (
-            <div className="entry-preview">
-              <span className="entry-title">{entry.title}</span>
-              <span className="entry-summary">{entry.summary}</span>
+      {careerArrivals.map(({ slug, from, fromUrl, image }) => (
+        <li key={slug} data-short-role={slug}>
+          <a className="profile-job" href={fromUrl} target="_blank" rel="noreferrer">
+            <div className="portfolio-photo">
+              <Image src={image ?? "/ABOUT6.jpg"} fill sizes="(max-width: 760px) 45vw, 235px" alt="" />
+              {slug === "brokerplus" && <span className="incoming-note">This winter!</span>}
             </div>
-          ) : (
-            <details className="entry-details" name={kind}>
-              <summary>
-                <span className="entry-title">{entry.title}</span>
-                <span className="entry-summary">{entry.summary}</span>
-                <span className="entry-toggle" aria-hidden="true" />
-              </summary>
-              <div className="entry-story">
-                {entry.image && <Image src={entry.image} width={116} height={116} alt="" />}
-                <p>{entry.text}</p>
-                <div className="entry-links">
-                  {entry.links.map(link => (
-                    <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-                      {link.label}<span aria-hidden="true"> ↗</span>
-                    </a>
-                  ))}
-                </div>
+            <div className="job-caption">
+              <Image className="job-icon" src={`/art/employers/${jobs[slug].icon}`} alt="" width={30} height={30} unoptimized />
+              <div>
+                <h2>{from}</h2>
+                <p>{jobs[slug].role}</p>
               </div>
-            </details>
-          )}
+            </div>
+          </a>
         </li>
       ))}
     </ul>
   );
 }
 
+function ProjectGrid() {
+  return (
+    <ul className="short-entries">
+      {PROJECT_COPY.map(({ slug, name, desc }) => {
+        const { screenshot, seats } = getProjectBySlug(slug)!;
+        const [primary, ...links] = seats.flatMap(seat => seat.links ?? []);
+        return (
+          <li key={slug} data-short-project={slug}>
+            <a className="project-site" href={primary.url} target="_blank" rel="noreferrer">
+              <div className="portfolio-photo">
+                <Image src={screenshot} alt="" fill sizes="(max-width: 540px) 92vw, 360px" />
+              </div>
+              <h2>{name}<span aria-hidden="true"> ↗</span></h2>
+            </a>
+            <p>{desc}</p>
+            {links.length > 0 && <div className="project-links">
+              {links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+            </div>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const bioWords = new RegExp(`(${SHORT_BIO_LINKS.map(link => link.word).join("|")})`);
+
 function BioLine({ text }: { text: string }) {
-  return <p>{text.split(/(Waterloo|eating|soccer|BrokerPlus)/).map((word, index) => {
-    if (word === "BrokerPlus") return <strong key={index}>{word}</strong>;
+  return <p>{text.split(bioWords).map((word, index) => {
     const link = SHORT_BIO_LINKS.find(item => item.word === word);
     if (!link) return word;
     return (
       <a key={index} className={`bio-link bio-${link.kind}`} href={link.href} title={link.label} target="_blank" rel="noreferrer">
-        {word}<Image src={link.image} alt={link.kind === "waterloo" ? "" : ` (${link.label})`} width={link.width} height={link.height} unoptimized loading="eager" />
+        {word}<Image src={link.image} alt="" width={link.width} height={link.height} unoptimized loading="eager" />
       </a>
     );
   })}</p>;
@@ -97,29 +100,20 @@ export function ShortPortfolioContent() {
   return (
     <>
       <header className="short-header" id="short-about">
-        <h1>{SHORT_COPY.name}</h1>
-        <div className="short-introduction">
-          <BioLine text={SHORT_COPY.bio} />
-          <BioLine text={SHORT_COPY.personal} />
+        <div>
+          <h1>{SHORT_COPY.name}</h1>
+          <div className="short-introduction">
+            <BioLine text={SHORT_COPY.bio} />
+            <BioLine text={SHORT_COPY.personal} />
+          </div>
+          <nav className="short-socials" aria-label="Profile links">
+            <SocialLinks />
+            <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></a>
+          </nav>
         </div>
-        <nav className="short-socials" aria-label="Profile links">
-          <SocialLinks />
-          <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></a>
-        </nav>
-        <AirportButton />
+        <AirportInvitation />
       </header>
-      <PortfolioTabs
-        work={<WorkList entries={experience} kind="work" />}
-        projects={<WorkList entries={projects} kind="projects" />}
-      />
-      <footer className="short-footer">
-        <Link className="short-writing" href="/writing" id="writing">
-          <h2>Writing</h2>
-          <span>Coming soon</span>
-          <span aria-hidden="true">→</span>
-        </Link>
-        <CityClocks />
-      </footer>
+      <PortfolioTabs work={<WorkGrid />} projects={<ProjectGrid />} />
     </>
   );
 }

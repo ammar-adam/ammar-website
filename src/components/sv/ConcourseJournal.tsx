@@ -36,6 +36,8 @@ const descriptions: Record<string, string> = {
 
 type JournalProps = {
   selected: number;
+  sportsWall?: boolean;
+  onTurn?: () => void;
   onOpenChange?: (open: boolean) => void;
 };
 
@@ -48,7 +50,7 @@ function Interest({ kind, children }: { kind: "liverpool" | "beli"; children: st
   );
 }
 
-export function ConcourseJournal({ selected, onOpenChange }: JournalProps) {
+export function ConcourseJournal({ selected, onOpenChange, sportsWall, onTurn }: JournalProps) {
   const [open, setOpen] = useState(false);
   const cover = memorySequence.find(photo => photo.group === selected)?.photoIndex ?? 0;
   const button = useRef<HTMLButtonElement>(null);
@@ -56,11 +58,13 @@ export function ConcourseJournal({ selected, onOpenChange }: JournalProps) {
 
   return <>
     <div className="mf-panel cj-postcard">
-      <p>
+      {sportsWall ? <p>
+        Four bounces, a bat flip, and a keeper scoring in stoppage time. I could watch these on repeat.
+      </p> : <p>
         I’ve supported <Interest kind="liverpool">Liverpool</Interest> since I was ten. I’m still
         looking for the best <Interest kind="beli">shawarma</Interest> in the GTA.
-      </p>
-      <button
+      </p>}
+      <div className="cj-actions"><button
         ref={button}
         type="button"
         className="cj-launcher"
@@ -74,6 +78,9 @@ export function ConcourseJournal({ selected, onOpenChange }: JournalProps) {
         <span className="cj-count" aria-hidden="true">{aboutPhotos.length} photos</span>
         <span className="cj-launch-arrow" aria-hidden="true">↗</span>
       </button>
+      {onTurn && <button type="button" className="cj-turn-wall" onClick={onTurn}>
+        {sportsWall ? "Back to café" : "Sports wall"} <span aria-hidden="true">{sportsWall ? "↶" : "↷"}</span>
+      </button>}</div>
     </div>
     {open && <Album
       id={dialogId}

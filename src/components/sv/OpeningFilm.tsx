@@ -5,7 +5,7 @@ import { PAINTED_COPY } from "@/data/copy";
 import { FilmTitle } from "./FilmTitle";
 import { INTRO_COPY, introBeatAt, UI_COPY } from "@/data/copy";
 import { JourneyHeader } from "./JourneyHeader";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useIsPresent } from "framer-motion";
 import "./opening-film.css";
 
@@ -35,7 +35,7 @@ function chooseProfile(): FilmProfile {
   return "desktop";
 }
 
-export function OpeningFilm({ onFinish }: { onFinish: () => void }) {
+export function OpeningFilm({ onFinish, onPrepare, roomReady }: { onFinish: () => void; onPrepare: () => void; roomReady: boolean }) {
   const present = useIsPresent();
   const finish = useRef(onFinish);
   const skipButton = useRef<HTMLButtonElement>(null);
@@ -46,8 +46,27 @@ export function OpeningFilm({ onFinish }: { onFinish: () => void }) {
   const source = selection?.source;
   const [playback, setPlayback] = useState<PlaybackState>("loading");
   const [hasFrame, setHasFrame] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const finished = useRef(false);
+  const leave = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    video.current?.pause();
+    finish.current();
+  }, []);
   const warmed = useRef(false);
   useEffect(() => { finish.current = onFinish; }, [onFinish]);
+  useEffect(() => {
+    if (playback === "blocked" || playback === "error") onPrepare();
+  }, [playback, onPrepare]);
+  useEffect(() => {
+    if (!ended || !present) return;
+    if (roomReady) { leave(); return; }
+    // Hold the actual last frame briefly if the first GPU frame is about to
+    // arrive. The Skip button always opens the interactive terminal immediately.
+    const timer = window.setTimeout(leave, 280);
+    return () => clearTimeout(timer);
+  }, [ended, present, roomReady, leave]);
 
   useEffect(() => {
     const profile = chooseProfile();
@@ -110,10 +129,10 @@ export function OpeningFilm({ onFinish }: { onFinish: () => void }) {
     // The visible Skip control remains available even if autoplay is blocked.
     // Let the actual six-second film finish instead of cutting it by wall time.
     skipButton.current?.focus({ preventScroll: true });
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) finish.current(); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) leave(); };
     window.addEventListener("keydown", escape);
     return () => { window.removeEventListener("keydown", escape); };
-  }, [present]);
+  }, [present, leave]);
 
   return <motion.section className="opening-film" aria-label="Introduction" data-film-profile={selection?.profile}
     inert={!present} aria-hidden={!present} initial={false} exit={{ opacity: 0 }} transition={{ duration: .22 }} style={{ pointerEvents: present ? "auto" : "none" }}>
@@ -121,12 +140,13 @@ export function OpeningFilm({ onFinish }: { onFinish: () => void }) {
     <video ref={video} className="of-video" data-has-frame={hasFrame} src={source} autoPlay muted playsInline preload="auto" onPlaying={() => { setHasFrame(true); setPlayback("playing"); }} onTimeUpdate={event => {
       const media = event.currentTarget;
       setBeat(introBeatAt(media.currentTime));
-      if (warmed.current || media.paused || !media.buffered.length || constrainedConnection()) return;
-      if (media.buffered.end(media.buffered.length - 1) < media.duration - .15) return;
+      if (warmed.current || media.paused || media.currentTime < .12 || !media.buffered.length) return;
+      const buffered = media.buffered.end(media.buffered.length - 1);
+      const runway = constrainedConnection() ? media.duration - .15 : Math.min(media.duration - .15, media.currentTime + 1.25);
+      if (buffered < runway) return;
       warmed.current = true;
-      // Warm the module and first room bytes; GPU construction waits for the film.
-      void import("./TerminalWorld").then(module => module.prepareTerminalSetGeometry()).catch(() => {});
-    }} onEnded={onFinish} onError={mediaError} aria-hidden="true" tabIndex={-1} />
+      onPrepare();
+    }} onEnded={() => setEnded(true)} onError={mediaError} aria-hidden="true" tabIndex={-1} />
     <div className="of-shade" />
     <JourneyHeader />
     <div key={beat} data-intro-beat={beat} className={`of-caption${caption.lines.length && beat > 0 ? " of-named" : ""}${!caption.lines.length ? " of-aside-only" : ""}`} aria-live="off">
@@ -136,6 +156,6 @@ export function OpeningFilm({ onFinish }: { onFinish: () => void }) {
     </div>
     {(playback === "blocked" || playback === "error") && <button className="of-play" type="button" onClick={playIntro}><span aria-hidden="true">{PAINTED_COPY.arrowLabelLabelLabel}</span> {PAINTED_COPY.playIntro}</button>}
     <span className="of-playback-status" role="status">{playback === "blocked" ? "Autoplay paused. Play the intro or skip to the terminal." : playback === "error" ? "The intro could not load. Play to retry, or skip to the terminal." : ""}</span>
-    <button ref={skipButton} className="of-skip" type="button" onClick={onFinish}>{UI_COPY.skip} <span aria-hidden="true">{PAINTED_COPY.arrow}</span></button>
+    <button ref={skipButton} className="of-skip" type="button" onClick={leave}>{UI_COPY.skip} <span aria-hidden="true">{PAINTED_COPY.arrow}</span></button>
   </motion.section>;
 }

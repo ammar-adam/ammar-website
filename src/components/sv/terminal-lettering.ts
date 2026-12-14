@@ -69,6 +69,102 @@ function coffeeSign(ctx: CanvasRenderingContext2D) {
   }
 }
 
+// Print and frame use the same anchor on the wall. Security is only a few
+// steps behind the camera, so its panel is closer to eye level and smaller.
+export const airmailPanels = {
+  checkin: { city: "KHI", x: -13.14, y: 4, z: -10.1, yaw: Math.PI/2, width: 12.9 },
+  security: { city: "DXB", x: 2, y: 2.08, z: -31.47, yaw: Math.PI, width: 4.05 },
+  concourse: { city: "YYZ", x: 4.8, y: 4.1, z: -49.47, yaw: Math.PI, width: 13.5 },
+} as const;
+
+// Postage panels on the return faces of the three halls. Use
+// flat ink, offset registration and outlined landmarks like the profile sketch.
+function airmail(city: "YYZ" | "DXB" | "KHI"): Draw {
+  return ctx => {
+    const ink = "#112238", paper = "#f7e1b6";
+    const [sky, shadow, sunset, place] = {
+      YYZ: ["#618c9d", "#395474", "#fa8663", "Toronto"],
+      DXB: ["#eeb879", "#995055", "#ffe6ae", "Dubai"],
+      KHI: ["#58ada7", "#2c6177", "#ff9966", "Karachi"],
+    }[city];
+    const path = (d: string, fill: string) => { ctx.fillStyle = fill; ctx.fill(new Path2D(d)); };
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, 1536, 512);
+    for (let i = 0; i < 42; i++) {
+      ctx.fillStyle = i%2 ? shadow : "#c75349";
+      for (const y of [0, 498]) {
+        ctx.save();ctx.translate(i*38, y);ctx.transform(1, 0, -.65, 1, 0, 0);
+        ctx.fillRect(0, 0, 22, 14);ctx.restore();
+      }
+    }
+    ctx.save();ctx.beginPath();ctx.rect(18, 28, 1500, 456);ctx.clip();
+    ctx.fillStyle = sky;ctx.fillRect(0, 0, 1536, 512);
+    ctx.fillStyle = sunset;ctx.beginPath();ctx.arc(1172, 249, 179, 0, Math.PI*2);ctx.fill();
+    ctx.fillStyle = ink;ctx.globalAlpha = .22;
+    for(let i=0;i<174;i++)for(let j=0;j<12;j++) {
+      ctx.beginPath();ctx.arc(9*i+4*(j%2),32+j*9,3.4-j*.26,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    path("M50 203L697 101 567 136 720 119 361 193ZM1054 191L1580 82 1501 125 1600 125Z",paper);
+    for (let i=0;i<53;i++) {
+      const h = 38+Math.round(93*Math.sin(i*83)**2);
+      ctx.fillStyle = shadow;ctx.fillRect(30*i, 411-h, 36, h);
+      ctx.fillStyle = paper;
+      for(let j=0;j<h-25;j+=17)ctx.fillRect(30*i+10, 425-h+j, 8, 6);
+    }
+    if (city==="YYZ") {
+      path("M984 418L1014 212 989 184 989 170 1016 164 1024 38 1032 164 1059 170 1059 184 1035 212 1063 418ZM1082 412C1098 276 1350 276 1367 412Z",ink);
+      path("M990 177H1058V182H990ZM1015 395L1025 231 1027 395ZM1103 367Q1204 336 1344 367Z",paper);
+    } else if (city==="DXB") {
+      path("M954 411L967 249H983V172H998V102H1007L1010 38 1015 131H1023V197H1033V281H1050L1064 411ZM1157 404Q1196 286 1300 185L1325 402Z",ink);
+      path("M1294 211L1294 368H1184Q1224 275 1294 211Z",paper);
+      for(let i=0;i<13;i++){ctx.fillStyle=shadow;ctx.fillRect(1190,359-i*10,107,3);}
+    } else {
+      path("M885 406V364H901V211H961C966 111 1178 111 1182 211H1243V364H1261V406Z",ink);
+      path("M1020 370V291Q1072 193 1125 291V370ZM941 365V249H952V365ZM1190 365V249H1201V365Z",paper);
+      for(const x of [788,1329]){
+        ctx.save();ctx.translate(x,407);
+        path("M-10 0Q6 -69 0 -146Q-33 -133 -47 -93Q-60 -137 -9 -153Q-43 -167 -85 -141Q-64 -181 -8 -173Q-11 -204 -47 -214Q-3 -227 9 -178Q35 -212 78 -196Q38 -192 22 -170Q59 -175 84 -137Q42 -157 24 -148Q60 -121 53 -90Q44 -126 12 -139L13 0Z",ink);
+        ctx.restore();
+      }
+    }
+    path("M0 282Q502 411 1536 382V512H0Z",ink);
+    for(let i=0;i<54;i++) {
+      ctx.fillStyle = i%3===0 ? sunset : shadow;
+      ctx.fillRect(698+(i*173)%845,406+(i*37)%77,20+i%47,4);
+    }
+    ctx.font="900 284px Arial, sans-serif";
+    ctx.fillStyle=ink;ctx.fillText(city,68,318);
+    ctx.fillStyle=paper;ctx.fillText(city,61,311);
+    ctx.font="700 116px FilmHand, cursive";
+    ctx.save();ctx.translate(153,451);ctx.rotate(-.09);ctx.fillText(place,0,0);ctx.restore();
+    ctx.strokeStyle=paper;ctx.lineWidth=5;ctx.setLineDash([14,14]);
+    ctx.stroke(new Path2D("M560 419 Q762 380 784 188"));ctx.setLineDash([]);
+    ctx.save();ctx.translate(795,133);ctx.rotate(.45);
+    path("M0 -76Q10 -67 10 -48L10 -16 83 21V34L10 9 6 56 29 73V80L0 73 -29 80V73L-6 56 -10 9 -83 34V21L-10 -16 -10 -48Q-10 -68 0 -76Z",ink);
+    ctx.restore();ctx.restore();
+  };
+}
+
+// A band of glazed eight-point tiles runs underneath the cinema prints.
+function tileBorder(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#182d43";
+  ctx.fillRect(0,0,1536,96);
+  for(let x=0; x<=1536; x+=96){
+    ctx.save();ctx.translate(x,48);ctx.rotate(Math.PI/4);
+    ctx.fillStyle="#d8924e";ctx.fillRect(-33,-33,66,66);
+    for(let i=0;i<2;i++) {
+      ctx.rotate(Math.PI/4); ctx.fillStyle="#dbbd89";ctx.fillRect(-24,-24,48,48);
+    }
+    for(let i=0;i<8;i++) {
+      ctx.rotate(Math.PI/4);
+      ctx.fillStyle=i%2 ? "#1b4758" : "#3a787b";
+      ctx.fill(new Path2D("M0 -28L9 -12 0 -3 -9 -12Z"));
+    }
+    ctx.restore();
+  }
+}
+
 // Each sign is a world-space print on its own support, loaded with the room.
 export function addTerminalLettering(root: THREE.Group, room: FilmArtRoom) {
   const prints: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
@@ -92,7 +188,13 @@ export function addTerminalLettering(root: THREE.Group, room: FilmArtRoom) {
     const [name, x, y, z, span] = cities[room];
     mount(name, new THREE.PlaneGeometry(span, span * .375), [x,y,z], 0, 896, 336, postmark(name));
   }
+  if (room !== "gate") {
+    const { city, x, y, z, yaw, width } = airmailPanels[room];
+    const face: SetVector = [x+.09*Math.sin(yaw), y, z+.09*Math.cos(yaw)];
+    mount(city + " airmail", new THREE.PlaneGeometry(width,width/3), face, yaw, 1536, 512, airmail(city));
+  }
   if (room === "concourse") {
+    mount("Ceramic border", new THREE.PlaneGeometry(11.52,.72), [.69,1.09,-83.30], 0, 1536, 96, tileBorder);
     const fabric = new THREE.PlaneGeometry(7.65, .70, 48, 3);
     const v = fabric.getAttribute("position");
     for (let i = 0; i < v.count; i++) {

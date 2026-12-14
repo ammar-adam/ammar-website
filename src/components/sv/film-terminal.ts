@@ -2,7 +2,7 @@
 import { PAINTED_COPY } from "@/data/copy";
 import * as THREE from "three";
 import { JOURNEY_STOPS, journeyAt } from "@/data/journeyState";
-import { SHOP_COPY, UI_COPY } from "@/data/copy";
+import { SHOP_COPY } from "@/data/copy";
 import { careerArrivals } from "@/data/arrivals";
 import { projects } from "@/data/departures";
 import { memorySequence } from "./memorySequence";
@@ -100,7 +100,7 @@ const pathX=(point:typeof footpath[number])=>point.x;
 const pathZ=(point:typeof footpath[number])=>point.z;
 const firstProject=JOURNEY_STOPS.findIndex(stop=>stop.chapter===2);
 
-export interface TerminalWorldState { t:number; time?:number; reduced:boolean; experienceIndex:number; projectIndex:number; departure:number; aspect:number; viewportHeight?:number; lookYaw?:number; lookPitch?:number }
+export interface TerminalWorldState { t:number; time?:number; reduced:boolean; experienceIndex:number; projectIndex:number; departure:number; aspect:number; viewportHeight?:number; lookYaw?:number; lookPitch?:number; sportsMix?:number }
 export interface TerminalModel {
  scene:THREE.Scene; camera:THREE.PerspectiveCamera; photos:THREE.Object3D[];
  update:(state:TerminalWorldState)=>void; takePendingProgramRoots:()=>THREE.Object3D[]; dispose:()=>void;
@@ -384,7 +384,18 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    });
   }
   // Gate seating lives opposite each shop, behind the open walking lane.
-  block(.22,4.0,.22,4.7,2,z,steel);const gate=plane(2.6,1.0,label(shop.code,PAINTED_COPY.gate,"#7bdce9",768,256));gate.position.set(4.7,3.5,z+.15);
+  // Keep a clear sightline between the café and its sports gallery.
+  if(i!==1){
+   const gateX=9.15;
+   block(.22,4.0,.22,gateX,2,z,steel);
+   block(2.72,1.1,.19,gateX,3.5,z,ink);
+   const face=label(shop.code,PAINTED_COPY.gate,"#7bdce9",768,256);
+   for(const side of [-1,1]){
+    const gate=plane(2.6,1,face);
+    gate.position.set(gateX,3.5,z+side*.105);
+    gate.rotation.y=side===1?0:Math.PI;
+   }
+  }
   for(let seat=0;seat<4;seat++){const x=6.4+seat*1.6,upholstery=seat%3===0?coral:cyan;
    block(1.25,.18,.92,x,.66,z,upholstery,[0,0,0],true);block(1.25,.95,.18,x,1.2,z-.45,upholstery,[-.12,0,0]);
    block(1.12,.035,.04,x,1.62,z-.39,gold);block(1.12,.025,.04,x,.77,z+.44,cream);
@@ -392,50 +403,78 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    rod([x-.4,0,z],[x-.4,.6,z],.04,steel);rod([x+.4,0,z],[x+.4,.6,z],.04,steel);
   }
  });
- // A two-line painted transom hangs wholly inside the open aisle. Its left
- // edge clears the shop awning instead of burying the sentence in that fascia.
- const concourseLine=canvasTexture((ctx,W,H)=>{
-  ctx.clearRect(0,0,W,H);ctx.fillStyle="#f4ecd8";ctx.font="700 72px FilmHand, cursive";
-  ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(UI_COPY.concourse[0],W/2,H*.29,W-64);
-  ctx.fillText(UI_COPY.concourse[1],W/2,H*.72,W-64);
- },1024,256);
- const concourseIntroRoot=new THREE.Group();scene.add(concourseIntroRoot);
- const transom=new THREE.Mesh(unitBox,ink);transom.scale.set(6.24,1.70,.12);transom.position.z=-.09;concourseIntroRoot.add(transom);
- for(const x of [-2.3,2.3]){const hanger=new THREE.Mesh(cylinderGeometry,steel);hanger.scale.set(.023,2.8,.023);hanger.position.set(x,1.85,-.09);concourseIntroRoot.add(hanger);}
- transom.material=keepMaterial(ink.clone());
- for(const child of concourseIntroRoot.children)if(child instanceof THREE.Mesh&&child!==transom)child.material=keepMaterial(steel.clone());
- const concourseLettering=plane(6.0,1.46,concourseLine,concourseIntroRoot,true);
- concourseLettering.name="concourse-painted-introduction";
- concourseIntroRoot.position.set(-.55,4.40,-61.5);
  // Café equipment, matcha cups and a low simmering nihari pot.
  block(1.3,.8,.75,-10.7,1.72,-67,steel,[0,0,0],true);block(1.18,.16,.86,-10.7,2.15,-67,ink);block(.9,.12,.3,-10.7,1.47,-66.65,lightWarm);
  for(let n=0;n<5;n++){solid(cylinderGeometry,cream,-8.8+n*.28,1.45,-67,.10,.26,.10);solid(cylinderGeometry,sage,-8.8+n*.28,1.585,-67,.085,.018,.085);}
  // Warm café furniture and a small screen playing the station vignette.
  for(const [x,z] of [[6.1,-66.5],[6.4,-70.5],[5.8,-63.3]]){solid(cylinderGeometry,walnut,x,1.02,z,.67,.12,.67);rod([x,.04,z],[x,.98,z],.08,steel);for(const dx of [-.95,.95]){block(.62,.12,.65,x+dx,.57,z,sage);block(.62,.65,.12,x+dx,.94,z-.3,sage);rod([x+dx,.05,z],[x+dx,.52,z],.04,steel);}}
- // Small articulated background people are actual volumes with separate limbs.
- const limbGeometry=keepGeometry(new THREE.CapsuleGeometry(.075,.46,3,6));
- const personTorsoGeometry=keepGeometry(new THREE.LatheGeometry([new THREE.Vector2(.18,0),new THREE.Vector2(.22,.16),new THREE.Vector2(.30,.48),new THREE.Vector2(.20,.63)],10));
- const person=(shirt:THREE.Material,x:number,z:number,yaw=0,tone:THREE.Material=skin)=>{
-  const root=new THREE.Group();root.position.set(x,.035,z);root.rotation.y=yaw;scene.add(root);
-  solid(personTorsoGeometry,shirt,0,.84,0,1,1,.65,root);solid(round,tone,0,1.68,0,.128,.20,.13,root);solid(round,hair,0,1.81,-.025,.133,.08,.135,root);solid(round,tone,0,1.665,.125,.022,.037,.034,root);solid(cylinderGeometry,tone,0,1.48,0,.075,.16,.075,root);for(const ex of [-.057,.057]){solid(round,ink,ex,1.72,.12,.006,.008,.005,root);solid(round,tone,ex*2.6,1.68,.015,.035,.06,.025,root);}
-  const arms=[-1,1].map(side=>{const pivot=new THREE.Group();pivot.position.set(side*.3,1.43,0);root.add(pivot);solid(limbGeometry,shirt,0,-.27,0,1,1,1,pivot);solid(round,tone,0,-.59,0,.085,.09,.08,pivot);return pivot;});
-  const legs=[-1,1].map(side=>{const pivot=new THREE.Group();pivot.position.set(side*.14,.83,0);root.add(pivot);solid(limbGeometry,dark,0,-.32,0,1.15,1.18,1.15,pivot);meshBlock(.19,.10,.33,cream,pivot,0,-.77,.08);return pivot;});
-  return {root,arms,legs};
- };
- const agent=person(dark,-10.5,-28.0,.9);const clerk=person(dark,-7.8,-27.7,.7);
- const cook=person(cream,-9.4,-57.7,.3);const barista=person(sage,-10,-68.6,.1);const customer=person(coral,6.2,-65.5,-.5,paleSkin);
- const loader=person(gold,7.7,-45.3,-Math.PI/2);const queueGuest=person(sage,-1.1,-40.8,.3,paleSkin);
+ // Each staff member works at a fixture. Keep their feet planted and use
+ // shoulder pivots for the small gestures that are visible above the counters.
+ const limb=keepGeometry(new THREE.CapsuleGeometry(.079,.215,4,8));
+ const uniform=keepGeometry(new THREE.LatheGeometry([
+  new THREE.Vector2(.215,0),new THREE.Vector2(.19,.18),new THREE.Vector2(.243,.47),
+  new THREE.Vector2(.235,.54),new THREE.Vector2(.11,.60)
+ ],12));
+ type Job="checkin"|"chef"|"barista"|"crew";
+ function staff(job:Job,x:number,z:number,yaw:number,tone=skin,bun=false){
+  const shirt=job==="chef"?cream:job==="barista"?sage:dark;
+  const root=new THREE.Group();root.position.set(x,.035,z);root.rotation.y=yaw;root.name="staff-"+job;scene.add(root);
+  solid(uniform,shirt,0,.85,0,1,1,.66,root);
+  solid(round,dark,0,.861,0,.211,.126,.144,root);
+  solid(cylinderGeometry,tone,0,1.47,0,.075,.15,.075,root);
+  solid(round,tone,0,1.645,0,.148,.187,.156,root);
+  solid(round,hair,0,1.74,-.025,.161,.128,.166,root);
+  solid(round,hair,0,1.67,-.096,.144,.13,.091,root);
+  if(bun)solid(round,hair,0,1.79,-.173,.125,.115,.1,root);
+  solid(round,tone,0,1.627,.146,.024,.03,.032,root);
+  for(const side of [-1,1]){
+   solid(round,ink,side*.055,1.656,.146,.011,.015,.007,root);
+   solid(round,hair,side*.055,1.687,.143,.034,.007,.008,root).rotation.z=-side*.08;
+   solid(round,tone,side*.145,1.63,-.005,.026,.042,.025,root);
+   const offset=side*.045;
+   solid(limb,dark,side*.116,.644,offset,1.28,1.40,1.3,root);
+   solid(limb,dark,side*.124,.313,offset,1.09,1.4,1.03,root);
+   solid(round,hair,side*.127,.068,offset+.054,.096,.076,.162,root);
+   meshBlock(.18,.026,.27,ink,root,side*.127,.008,offset+.053);
+  }
+  if(job==="chef"){
+   solid(cylinderGeometry,cream,0,1.83,0,.167,.16,.163,root);
+   for(let n=0;n<6;n++)solid(round,cream,Math.sin(n)*.092,1.91,Math.cos(n)*.092,.1,.098,.098,root);
+   solid(cylinderGeometry,coral,0,1.455,0,.113,.043,.118,root);
+  }else if(job==="barista"){
+   meshBlock(.30,.49,.028,walnut,root,0,1.125,.142);
+   for(const side of [-1,1])meshBlock(.03,.11,.026,walnut,root,side*.11,1.402,.102).rotation.x=-.52;
+   meshBlock(.19,.112,.014,sage,root,0,1.16,.16);
+  }else if(job==="crew"){
+   solid(round,gold,0,1.776,0,.175,.119,.177,root);
+   solid(round,gold,0,1.736,.14,.147,.017,.138,root);
+   for(const side of [-1,1])meshBlock(.072,.51,.03,gold,root,side*.136,1.17,.106);
+   meshBlock(.4,.045,.022,cream,root,0,1.106,.139);
+  }else{
+   for(const side of [-1,1])meshBlock(.04,.23,.02,cream,root,side*.05,1.315,.15).rotation.z=-side*.38;
+   meshBlock(.039,.189,.02,coral,root,0,1.316,.165);
+   meshBlock(.10,.046,.024,gold,root,.135,1.276,.145);
+  }
+  const arms=[-1,1].map(side=>{
+   const pivot=new THREE.Group();pivot.position.set(side*.258,1.358,0);root.add(pivot);
+   solid(limb,shirt,0,-.128,0,1,1,1,pivot);
+   solid(limb,shirt,0,-.409,.044,.89,.94,.89,pivot).rotation.x=-.32;
+   solid(round,tone,0,-.589,.107,.065,.083,.065,pivot);
+   return pivot;
+  });
+  return arms;
+ }
+ const agent=staff("checkin",-10.5,-28,.9),clerk=staff("checkin",-7.8,-27.7,.7,paleSkin,true);
+ const cook=staff("chef",-9.4,-57.7,.3),barista=staff("barista",-9.7,-68.6,.6,skin,true);
+ const loader=staff("crew",7.7,-45.3,-Math.PI/2,paleSkin);
  const loadBag=new THREE.Group();scene.add(loadBag);meshBlock(.6,.65,.4,coral,loadBag,0,.33,0);meshBlock(.27,.05,.12,ink,loadBag,0,.72,0);
- const walkers=[person(dark,11,-60,Math.PI),person(sage,11,-79,Math.PI,paleSkin)];
- const transitionTravelers=[person(cream,6.0,-83.8,.45)];
- transitionTravelers.forEach((guest,index)=>{guest.root.name=`gate-transition-traveler-${index}`;});
  const animateAirport=(time:number,reduced:boolean)=>{
   const t=reduced?0:time;
-  agent.arms[0].rotation.x=-.8+Math.sin(t*1.2)*.12;agent.arms[1].rotation.x=-.65;clerk.arms[1].rotation.x=-.7+Math.sin(t)*.18;
-  cook.arms[1].rotation.x=-.7+Math.sin(t*1.6)*.25;barista.arms[0].rotation.x=-.9+Math.sin(t*1.4)*.2;customer.root.rotation.y=-.5+Math.sin(t*.35)*.15;
-  const lift=(Math.sin(t*.9)+1)*.5,reach=.38+lift*1.49;loader.arms[0].rotation.x=loader.arms[1].rotation.x=-reach;loadBag.position.set(7.7-.59*Math.sin(reach),.745-.59*Math.cos(reach),-45.3);queueGuest.arms[1].rotation.x=-.3+Math.sin(t*.7)*.2;
-  walkers.forEach((walker,i)=>{walker.root.position.z=-60-i*19-Math.sin(t*.12+i)*2;walker.legs.forEach((leg,j)=>leg.rotation.x=Math.sin(t*2.8+i+j*Math.PI)*.28);walker.arms.forEach((arm,j)=>arm.rotation.x=Math.sin(t*2.8+i-j*Math.PI)*.25);});
+  agent[0].rotation.x=-.8+Math.sin(t*1.2)*.12;agent[1].rotation.x=-.65;clerk[1].rotation.x=-.7+Math.sin(t)*.18;
+  cook[1].rotation.x=-.7+Math.sin(t*1.6)*.25;barista[0].rotation.x=-.9+Math.sin(t*1.4)*.2;
+  const lift=(Math.sin(t*.9)+1)*.5,reach=.38+lift*1.49;
+  loader[0].rotation.x=loader[1].rotation.x=-reach;
+  loadBag.position.set(7.7-.589*Math.sin(reach)-.107*Math.cos(reach),.685-.589*Math.cos(reach)+.107*Math.sin(reach),-45.3);
  };
  for(const side of [-1,1])for(let i=0;i<4;i++){if(side===1&&(i===1||i===2))continue;const x=side*8.4-2.1+i*1.4,seatFinish=i===0?coral:cyan;
   block(1.12,.16,.94,x,.72,-91,seatFinish);block(1.12,1,.16,x,1.21,-91.47,seatFinish,[-.11,0,0]);
@@ -539,7 +578,8 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    scene.userData.stop=shared.chapter===1?state.experienceIndex:shared.chapter===2?firstProject+state.projectIndex:shared.stop;
    for(const [src,entry]of deferredTextures)if(!entry.started&&state.t>=entry.at)startTexture(src,entry);
    terminalDressing.update(state.time??0,state.reduced);
-   architecture.update(state.t,Math.abs(state.lookYaw??0)>.12);
+   const sports=clamp(state.sportsMix??0);
+   architecture.update(state.t,sports>0||Math.abs(state.lookYaw??0)>.12);
    let p=clamp(state.t);if(state.reduced)p=p<.24?.20:p<.45?.25:p<.635?.49:p<.72?.665:p<.79?.735:p<.86?.805:.94;
    const now=state.time??0,elapsed=lastTime===undefined?0:now-lastTime;
    const dt=clamp(elapsed,0,.08),delta=previousProgress===undefined?0:p-previousProgress;
@@ -598,6 +638,18 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
     look.lerp(temp.set(feet.x,1.48,feet.z),walkStrength*.65);
     camera.fov+=2.5*walkStrength;
    }
+   if(sports>0){
+    // Turn on the spot, then step back enough to frame all three prints in portrait.
+    // Interpolating the gaze angle keeps the pan even through the middle of the turn.
+    const distance=clamp(9.2/state.aspect,8.1,13);
+    const endZ=-67;
+    const yaw=mix(Math.atan2(look.x-camera.position.x,camera.position.z-look.z),Math.atan2(distance,endZ+67),sports);
+    const pitch=mix(Math.atan2(look.y-camera.position.y,Math.hypot(look.x-camera.position.x,look.z-camera.position.z)),Math.atan2(state.aspect<.8?1.65:.65,distance),sports);
+    camera.position.lerp(temp.set(10.2-distance,2.70,endZ),sports);
+    look.copy(camera.position).add(temp.set(Math.sin(yaw),Math.tan(pitch),-Math.cos(yaw)));
+    camera.fov=mix(camera.fov,clamp(2*Math.atan(6.45/(distance*state.aspect))*180/Math.PI,45,106),sports);
+    cameraRoll*=1-sports;
+   }
    const flight=clamp(state.departure);if(flight&&!state.reduced){
     camera.position.lerp(temp.set(1,2.5,-90.5),smooth(flight));look.lerp(temp.set(5,4,-126),flight);
     // A portrait frame follows the plane once the gate fixtures clear the glass.
@@ -605,12 +657,6 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    }
    camera.up.set(0,1,0);camera.lookAt(look);camera.rotateZ(state.reduced?0:cameraRoll*(state.aspect<.8?.65:1));camera.updateProjectionMatrix();camera.updateMatrixWorld();
    terminalDressing.updateView(camera,state.viewportHeight??900);
-   // Fade the entire hanging sign before any part reaches the header's 120px zone.
-   const signTop=new THREE.Vector3(0,.85,0).applyMatrix4(concourseIntroRoot.matrixWorld).project(camera);
-   const topPixels=(1-signTop.y)*.5*(state.viewportHeight??900);
-   const signOpacity=p>=.635&&p<.715?clamp((topPixels-120)/70):0;
-   concourseIntroRoot.visible=signOpacity>0;
-   concourseIntroRoot.traverse(node=>{if(node instanceof THREE.Mesh){const mat=node.material as THREE.Material;mat.transparent=true;mat.opacity=signOpacity;}});
    // Practical spill sits at existing displays; only the light changes rooms.
    const practical=p<.45?[[3.45,2.4,-25.8],[-3,5.3,-23.8]]:p<.65?[[5.05,2.35,-40.2],[1.3,2.8,-43]]:p<.86?[[-10.7,2.4,p<.715?-57:p<.785?-67.5:-78],[-4.8,5.3,p<.715?-55.5:p<.785?-66:-76.5]]:[[4.4,3.1,-94],[0,4.5,-101]];
    screenSpill.position.set(...practical[0] as V3);signSpill.position.set(...practical[1] as V3);
@@ -619,6 +665,10 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    screenSpill.intensity=3+atCafe*13;
    signSpill.position.lerp(temp.set(-4.66,3.14,-69.65),atCafe);
    signSpill.intensity=6+atCafe*10;
+   if(sports){
+    screenSpill.position.lerp(temp.set(7.4,4,-70),sports);
+    signSpill.position.lerp(temp.set(7.4,4,-64),sports);
+   }
    key.position.set(32,16,camera.position.z+12);key.target.position.set(0,0,camera.position.z-20);key.target.updateMatrixWorld();
    const checkin=clamp((p-.24)/.193),security=clamp((p-.45)/.185);
    deskLights.forEach((mesh,i)=>{mesh.visible=i===state.experienceIndex;});activeCompanyBoards.forEach((mesh,i)=>{mesh.visible=i===state.experienceIndex;});counterScreens.forEach((mesh,i)=>{mesh.visible=i===state.experienceIndex;});
@@ -636,7 +686,6 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    trays.forEach((group,i)=>{const travel=state.reduced?i*1.7:((state.time??0)*.34+i*1.9+security*2.2)%7.5;group.visible=p>=.43&&p<.65;group.position.z=-37.9-travel;group.rotation.y=0;});
    const scan=state.reduced?.5:(security*4)%1;scanPlane.position.set(archX,1.65,-42.55-scan*.9);scanBar.position.set(archX,3,-42.55-scan*.9);scanPlane.visible=scanBar.visible=p>=.45&&p<.64;
    animateAirport(state.time??0,state.reduced);
-   transitionTravelers.forEach((guest,index)=>{guest.arms[0].rotation.x=state.reduced?-.16:-.16+Math.sin((state.time??0)*.45+index)*.06;});
    setTime=state.time??0;setReduced=state.reduced;
    if(p>=.29||scene.userData.ready)requestSet("airside");
    if(p>=.45)requestSet("concourse");

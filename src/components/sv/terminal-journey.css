@@ -43,15 +43,53 @@
 
 .tj-header-links{display:flex;align-items:center;gap:26px;color:var(--tj-cream)}.tj-header-links .social-icons{border-left:1px solid #f5ecd642;padding-left:12px}@media(max-width:720px){.tj-header{align-items:flex-start}.tj-header-links{flex-direction:column-reverse;align-items:flex-end;gap:2px}.tj-header-links .social-icons{border:0;padding:0;margin-right:-9px}.tj-header-links nav{gap:20px}.tj-header-links nav>a,.tj-header-links nav>button{min-height:36px}}
 
-/* The illustrated rooms are also usable while the optional 3D layer loads. */
-.tj { --room-art: url("/art/checkin-v4.webp"); }
-.tj[data-chapter="2"] { --room-art: url("/art/security-v4.webp"); }
-.tj[data-chapter="3"] { --room-art: url("/art/concourse-v4.webp"); }
-.tj[data-chapter="4"] { --room-art: url("/art/gate-v4.webp"); }
-.tj-stage:not(:has(.terminal-world)), .tj-stage .terminal-world[data-fallback="1"] {
-  background-image: var(--room-art);
-  background-size: cover;
-  background-position: center;
+/* A terminal diagram sits behind the live canvas. Its gate label also serves
+   visitors browsing without WebGL. The film can paint above either layer. */
+.tj:not([data-airport-view]) .tj-stage { visibility:hidden; }
+.tj-terminal-map {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  background-color:#10283a;
+  background-image:linear-gradient(145deg,#14223812 40%,#071626a8),linear-gradient(#85aaad13 1px,transparent 1px),linear-gradient(90deg,#85aaad13 1px,transparent 1px);
+  background-size:auto,clamp(32px,4vw,64px) clamp(32px,4vw,64px),clamp(32px,4vw,64px) clamp(32px,4vw,64px);
+}
+.tj-map-runway {
+  position:absolute; width:140%; height:clamp(33px,7vh,68px); top:61%; left:-16%;
+  transform:rotate(-28deg); border-block:2px solid #86afa58c; background:#152d3e;
+  box-shadow:0 0 0 9px #10283a,0 0 0 10px #628d8f66;
+}
+.tj-map-runway::before {
+  content:""; position:absolute; inset:calc(50% - 1px) 0 auto; height:2px;
+  background:repeating-linear-gradient(90deg,#c4cbb2a1 0 32px,transparent 32px 66px);
+}
+.tj-map-concourse {
+  position:absolute; left:56%; top:58%; width:max(40vw,260px); height:clamp(18px,3vh,32px);
+  display:flex; align-items:flex-end; justify-content:space-evenly;
+  transform:rotate(-28deg); transform-origin:left center; border:1px solid #87b3ad; background:#264555;
+}
+.tj-map-concourse i {
+  position:relative; width:7%; height:clamp(36px,8vh,80px); margin-bottom:9px;
+  border:1px solid #759a99; background:repeating-linear-gradient(0deg,#233f4e 0 9px,#8ba89d 9px 10px);
+}
+.tj-map-concourse i::after {
+  content:""; position:absolute; width:clamp(20px,3vw,42px); height:clamp(20px,3vw,42px);
+  bottom:100%; left:50%; transform:translate(-50%,3px); background:#a2b4a0;
+  mask:url("/airport-icons/plane-side.svg") center/contain no-repeat;
+}
+.tj-map-label { position:absolute; top:21%; left:53%; color:#ffefd4; }
+.tj-map-label span { display:block; color:#ffda78; font:600 12px/1.5 var(--font-jb),monospace; text-transform:uppercase; letter-spacing:.18em; }
+.tj-map-label strong { display:block; margin-top:5px; font:400 clamp(64px,8vw,120px)/1 var(--font-anton),Impact,sans-serif; letter-spacing:-.025em; }
+.tj .terminal-world canvas { transition:opacity .24s ease-out; }
+.tj-stage:has(.terminal-world[data-fallback="0"]) .tj-terminal-map { visibility:hidden; transition:visibility 0s .25s; }
+@media(max-width:720px) {
+  .tj-map-label { top:20%; left:7%; }
+  .tj-map-concourse { left:30%; top:52%; }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .tj-map-label { top:22%; left:61%; }
+  .tj-map-label strong { font-size:clamp(40px,11vh,65px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tj .terminal-world canvas,.tj-stage:has(.terminal-world[data-fallback="0"]) .tj-terminal-map { transition:none; }
 }
 @media (min-width:721px) and (min-height:501px) {
   .tj .mf-panel { bottom:96px; }

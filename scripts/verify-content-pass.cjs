@@ -87,6 +87,9 @@ async function checkRooms(page, origin, label, mobile) {
     await screenshot(page, `${label}/room-${room.hash}.webp`);
     records.push({ chapter: room.chapter, stage: room.stage, drawCalls: await page.locator('.terminal-world').getAttribute('data-draw-calls') });
   }
+  const socials = page.locator('.bp-socials a');
+  assert.equal(await socials.count(), 4);
+  assert.ok(await socials.evaluateAll(links => links.every(a => a.querySelector('svg') && a.ariaLabel && !a.innerText.trim())));
   assert.equal(await page.locator('a.tour-next').getAttribute('href'), '/short');
 
   // Visit optional content separately from the three-click route through the terminal.
@@ -103,6 +106,13 @@ async function checkRooms(page, origin, label, mobile) {
   await page.locator('[data-project-detail="rocketship"]').waitFor();
   await stops.filter({ hasText: 'About me' }).click();
   await waitForRoom(page, rooms[2]);
+  if (await page.locator('.terminal-world[data-fallback="0"]').count()) {
+    await page.getByRole('button', { name: 'Sports wall' }).click();
+    await page.getByRole('button', { name: 'Back to café' }).waitFor();
+    await page.waitForTimeout(1000);
+    await screenshot(page, `${label}/sports-wall.webp`);
+    await page.getByRole('button', { name: 'Back to café' }).click();
+  }
   await page.getByRole('button', { name: 'Photo album' }).click();
   const album = page.getByRole('dialog', { name: 'Photo album' });
   await album.locator('.cj-photo').evaluate(img => img.decode());

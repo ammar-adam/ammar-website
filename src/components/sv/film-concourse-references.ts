@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { paintSportsPrint, type Sport } from "./film-sports-prints";
 import type { FilmMaterialPalette } from "./film-materials";
 import { createSetBuilder, type FilmSet, type SetMaterial, type SetVector } from "./film-set-builder";
 import { ensurePaintUV } from "./film-paint-uv";
@@ -12,7 +13,6 @@ export type ConcourseReference = {
   wall?: { position: SetVector; rotation: SetVector; size: readonly [number, number] };
 };
 type Builder = ReturnType<typeof createSetBuilder>;
-type Rig = { root: THREE.Group; torso: THREE.Mesh; head: THREE.Group; leftLeg: THREE.Group; rightLeg: THREE.Group; leftArm: THREE.Group; rightArm: THREE.Group };
 const C = { cream: "#f4ecd8", ink: "#0d0f1f", shadow: "#2b3566", blue: "#3a4f8a", warm: "#ffb46a", gold: "#ffd9a0", red: "#ec4e3c" };
 const lathe = (points: readonly (readonly [number, number])[], segments = 14) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments);
 
@@ -84,6 +84,13 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     const paint = () => { if (disposed || !ctx) return; ctx.clearRect(0, 0, canvas.width, canvas.height); draw(ctx, canvas.width, canvas.height); texture.needsUpdate = true; };
     paint(); repaint.push(paint);
     const material = palette.ivory.clone(); material.name = "reference-paper"; material.color.set("#ffffff"); material.map = texture;
+    // A translucent layer of ink on backlit paper keeps the dark tones of the
+    // print when the concourse faces away from the windows.
+    if (id.endsWith("-screen")) {
+      material.emissive.set("#ffffff");
+      material.emissiveMap = texture;
+      material.emissiveIntensity = .58;
+    }
     material.roughness = .88; material.metalness = 0; material.side = THREE.DoubleSide;
     material.onBeforeCompile = palette.ivory.onBeforeCompile; material.customProgramCacheKey = () => `${palette.ivory.customProgramCacheKey()}-reference-map`;
     protectFilmRegistration(material); materials.add(material);
@@ -392,40 +399,27 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     b.rod([-.28, .24, .01], [-.28, .93, .01], .006, "steel"); b.rod([.28, .24, .01], [.28, .93, .01], .006, "steel");
   });
 
-  function television(id: string, game: "football" | "baseball" | "basketball") {
-    make(id, (b, r) => {
-      b.box([3.22, 2.06, .16], [0, 0, -.08], "ink", [0, 0, 0], .04);
-      b.rod([0, 1.04, -.06], [0, 2.55, -.06], .035, "steel");
-      const lines = r.text ?? [];
-      artwork(b.root, id, 3.04, 1.88, [0, 0, .018], (ctx, w, h) => {
-        ctx.fillStyle = C.shadow; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = C.cream; ctx.lineWidth = 5; ctx.globalAlpha = .72;
-        if (game === "football") {
-          ctx.strokeRect(70, 70, w - 140, h - 210); ctx.beginPath(); ctx.moveTo(w / 2, 70); ctx.lineTo(w / 2, h - 140); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(w / 2, h * .41, 65, 75, 0, 0, Math.PI * 2); ctx.stroke();
-          for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? C.red : C.cream; ctx.beginPath(); ctx.arc(140 + (i % 4) * 220, 150 + Math.floor(i / 4) * 220, 13, 0, Math.PI * 2); ctx.fill(); }
-        } else if (game === "baseball") {
-          ctx.beginPath(); ctx.moveTo(w * .5, h * .78); ctx.lineTo(w * .22, h * .42); ctx.lineTo(w * .5, h * .12); ctx.lineTo(w * .78, h * .42); ctx.closePath(); ctx.stroke();
-          for (const [x, y] of [[.5, .17], [.25, .42], [.75, .42], [.5, .73]]) ctx.fillRect(w * x - 8, h * y - 8, 16, 16);
-          ctx.fillStyle = C.blue; ctx.fillRect(w * .47, h * .42, 33, 44); ctx.fillStyle = C.cream; ctx.beginPath(); ctx.arc(w * .486, h * .40, 13, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.strokeRect(70, 64, w - 140, h - 130); ctx.beginPath(); ctx.arc(w * .72, h * .47, 65, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.setLineDash([9, 15]); ctx.moveTo(w * .14, h * .72); ctx.quadraticCurveTo(w * .34, -h * .12, w * .75, h * .45); ctx.stroke(); ctx.setLineDash([]);
-          for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(w * .68 + i * 25, h * .40 - Math.sin(i / 3 * Math.PI) * 34, 14, Math.PI, Math.PI * 2); ctx.stroke(); }
-        }
-        if (game !== "basketball") { ctx.fillStyle = C.cream; ctx.beginPath(); ctx.arc(w * .57, h * .46, 10, 0, Math.PI * 2); ctx.fill(); }
-        ctx.globalAlpha = 1; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        lines.forEach((line, i) => { ctx.fillStyle = C.ink; ctx.fillRect(0, i ? h - 115 : 0, w, 115); ctx.fillStyle = C.cream; ctx.font = `700 ${i ? 86 : 104}px Arial`; ctx.fillText(line, w / 2, i ? h - 57 : 58, w - 40); });
-      }, lines.map((text, i) => ({ text, pixels: i ? 86 : 104, y: i ? 583 : 58 })));
-      if (game !== "basketball") return;
-      const ball = mesh(b.root, sphere, "gold", [0, 0, .06], [.045, .045, .024]);
-      moving(ball);
-      animated.push(time => {
-        const phase = (Math.floor(time * 12) / 12 * .22) % 1;
-        ball.position.x = -.95 + phase * 1.92; ball.position.y = -.40 + Math.sin(phase * Math.PI) * 1.02;
-      });
+  function sportsPrint(id: string, sport: Sport) {
+    make(id, (b, record) => {
+      const [title, caption] = record.text ?? [];
+      const width = 3.06, height = 3.55;
+      b.box([width + .15, height + .15, .115], [0, 0, -.065], "walnut");
+      b.box([width + .045, height + .045, .03], [0, 0, .006], "gold");
+      // The clerestory follows the same parabolic section as the main hall roof.
+      const ceiling = 8 + 3.6 * (1 - (record.position[0] / 14) ** 2) - record.position[1];
+      for (const x of [-.94, .94]) {
+        b.rod([x, height / 2, -.04], [x, ceiling, -.04], .022, "steel");
+        b.box([.22, .055, .18], [x, ceiling, -.04], "steel");
+      }
+      artwork(b.root, id, width, height, [0, 0, .028],
+        (ctx, w, h) => paintSportsPrint(ctx, w, h, sport, title, caption),
+        [{ text: title, pixels: 117, y: 145 }, { text: caption, pixels: 74, y: 772 }],
+        [0, 0, 0], [768, 890]);
     });
   }
-  television("concourse-football-screen", "football"); television("concourse-baseball-screen", "baseball"); television("concourse-basketball-screen", "basketball");
+  sportsPrint("concourse-football-screen", "football");
+  sportsPrint("concourse-baseball-screen", "baseball");
+  sportsPrint("concourse-basketball-screen", "basketball");
   make("concourse-paper-bear-tv", (b, r) => {
     b.box([3.5, 2.20, .16], [0, 0, -.08], "ink", [0, 0, 0], .04); b.rod([0, 1.10, -.06], [0, 2.70, -.06], .035, "steel");
     artwork(b.root, r.id, 3.32, 2.02, [0, 0, .01], (ctx, w, h) => {
@@ -451,8 +445,9 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     animated[animated.length - 1](0);
   });
 
-  function traveller(parent: THREE.Object3D, clothing: SetMaterial, scale = 1, seated = false): Rig {
-    const root = new THREE.Group(); root.scale.setScalar(scale); parent.add(root);
+  function traveller(parent: THREE.Object3D, seated: boolean) {
+    const root = new THREE.Group(); parent.add(root);
+    const clothing = "coral";
     const torsoGeometry = keep(lathe([[.17, .91], [.21, 1.00], [.24, 1.27], [.28, 1.43], [.24, 1.50], [.11, 1.55]], 12));
     // LatheGeometry's default V is profile-index based. Real height gives the
     // garment print an even vertical scale across chest, waist and shoulders.
@@ -466,7 +461,18 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     mesh(head, keep(new THREE.SphereGeometry(.15, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)), "ink", [0, .255, .015], [1.02, .95, 1.02]);
     mesh(head, sphere, "ink", [0, .19, .075], [.142, .145, .085]);
     mesh(head, sphere, "skin", [0, .16, -.145], [.027, .035, .035]);
-    for (const side of [-1, 1]) mesh(head, sphere, "ink", [side * .048, .205, -.134], [.009, .012, .005]);
+    for (const side of [-1, 1]) mesh(head, sphere, "skin", [side * .138, .179, .005], [.023, .041, .018]);
+    if (seated) {
+      // A swept-back bun and reading glasses distinguish the quiet gate passenger.
+      mesh(head, sphere, "ink", [0, .249, .156], [.082, .073, .065]);
+      const rims = keep(new THREE.TorusGeometry(.040, .004, 4, 12));
+      for (const side of [-1, 1]) mesh(head, rims, "walnut", [side * .047, .199, -.135], [1, .76, 1]);
+      mesh(head, keep(new THREE.BoxGeometry(.018, .006, .009)), "walnut", [0, .202, -.137]);
+    } else {
+      const crown = keep(new THREE.SphereGeometry(.153, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2));
+      mesh(head, crown, "dark", [0, .239, -.004], [1, .72, 1]);
+      mesh(head, sphere, "dark", [0, .245, -.134], [.141, .014, .107], [-.08, 0, 0]);
+    }
     // Human proportions and bent joints; no cubic heads or block-shaped limbs.
     const limb = keep(new THREE.CapsuleGeometry(.065, .57, 3, 8));
     const leftLeg = new THREE.Group(), rightLeg = new THREE.Group(); leftLeg.position.set(-.12, .91, 0); rightLeg.position.set(.12, .91, 0); root.add(leftLeg, rightLeg);
@@ -486,15 +492,16 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     const sleeve = keep(new THREE.CapsuleGeometry(.055, .14, 3, 8)), forearm = keep(new THREE.CapsuleGeometry(.042, .21, 3, 8));
     const leftArm = new THREE.Group(); leftArm.position.set(-.28, 1.43, 0); leftArm.rotation.z = -.12; root.add(leftArm);
     for (const arm of [rightArm, leftArm]) {
-      mesh(arm, sleeve, clothing, [0, -.10, 0]); mesh(arm, forearm, "skin", [0, -.335, .01]);
+      mesh(arm, sleeve, clothing, [0, -.10, 0]);
+      mesh(arm, cylinder, "ivory", [0, -.19, 0], [.057, .019, .057]);
+      mesh(arm, forearm, "skin", [0, -.335, .01]);
       mesh(arm, sphere, "skin", [0, -.48, .02], [.052, .065, .05]);
     }
-    return { root, torso, head, leftLeg, rightLeg, leftArm, rightArm };
+    return { root, torso, head, leftArm, rightArm };
   }
-  for (const record of records.values()) if (record.id.startsWith("traveller-")) make(record.id, (b, r) => {
-    const blue = r.id.endsWith("clement") || r.id.endsWith("bautista");
-    const seated = r.id === "traveller-4" || r.id === "traveller-43";
-    const rig = traveller(b.root, blue ? "cyan" : "coral", 1, seated);
+  for (const id of ["traveller-66", "traveller-4"]) make(id, (b, r) => {
+    const seated = id === "traveller-4";
+    const rig = traveller(b.root, seated);
     if (seated) {
       // These replace the two occupied gate seats at x7.7 and x9.1, z-91.
       // Feet reach the ground and the backrest remains behind the shoulders.
@@ -510,37 +517,22 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
       }
       rig.head.rotation.x = .12;
       rig.leftArm.rotation.set(.57, 0, .30); rig.rightArm.rotation.set(.57, 0, -.30);
-      if (r.id === "traveller-4") {
-        mesh(rig.root, keep(new THREE.BoxGeometry(.27, .022, .19)), "ivory", [0, 1.025, -.26], [1, 1, 1], [-.16, 0, 0]);
-        mesh(rig.root, keep(new THREE.BoxGeometry(.012, .025, .19)), "gold", [0, 1.025, -.26], [1, 1, 1], [-.16, 0, 0]);
-      } else {
-        rig.head.rotation.y = -.18; rig.rightArm.rotation.set(.34, 0, .12);
-        mesh(rig.root, keep(new THREE.BoxGeometry(.11, .18, .024)), "ink", [-.15, 1.03, -.24], [1, 1, 1], [-.45, 0, -.12]);
+      // A proper opened paperback sits between the reader's hands.
+      for (const side of [-1, 1]) {
+        const turn = [0, 0, side * .14] as const;
+        b.box([.16, .026, .22], [side * .077, .68, .27], "walnut", turn);
+        b.box([.15, .017, .21], [side * .077, .701, .27], "ivory", turn);
+        for (let line = 0; line < 4; line++) {
+          b.box([.10, .004, .004], [side * .078, .713, .205 + line * .027], "steel", turn);
+        }
       }
-    } else if (r.id === "traveller-11") {
-      rig.head.rotation.y = -.18; rig.rightArm.rotation.set(.16, 0, .12); rig.leftArm.rotation.set(-.14, 0, -.06);
-      rig.leftLeg.rotation.x = .08; rig.rightLeg.rotation.x = -.08;
-    } else if (r.id === "traveller-9") {
-      rig.head.rotation.y = .17; rig.leftArm.rotation.set(.12, 0, -.18); rig.rightArm.rotation.set(-.08, 0, .08);
-      b.box([.43, .64, .32], [.55, .40, .035], "dark", [0, -.12, 0], .06);
-      for (const x of [.40, .70]) { b.add(new THREE.CylinderGeometry(.045, .045, .04, 8), "ink", [x, .065, .04], [Math.PI / 2, 0, 0]); b.rod([x - .05, .71, 0], [x - .05, 1.04, 0], .011, "steel"); }
-      b.rod([.35, 1.04, 0], [.65, 1.04, 0], .021, "ink");
-    } else if (r.id === "traveller-10") {
-      rig.head.rotation.y = -.12; rig.rightArm.rotation.set(.26, 0, -.14); rig.leftArm.rotation.set(-.09, 0, -.16);
-      rig.leftLeg.rotation.set(.08, 0, .035); rig.rightLeg.rotation.set(-.06, 0, -.035);
-    } else if (blue) {
-      rig.head.rotation.y = r.id.endsWith("clement") ? .18 : -.14;
-      rig.rightArm.rotation.set(r.id.endsWith("clement") ? .48 : -.10, 0, .04);
-      rig.leftArm.rotation.set(.08, 0, -.22);
-      if (r.id.endsWith("clement")) mesh(rig.root, keep(new THREE.BoxGeometry(.10, .17, .025)), "ink", [.27, 1.02, -.22], [1, 1, 1], [-.48, 0, .05]);
-      else b.add(new THREE.CapsuleGeometry(.16, .22, 3, 10), "dark", [-.44, .80, .025], [0, 0, Math.PI / 2], [1, .74, 1]);
     }
     const lines = r.text ?? [], named = lines.length === 3 ? 2 : 1;
     const namePixels = lines.length === 1 ? 125 : 104;
     // Ink lives in the garment's own diffuse map. It has exactly the torso's
     // depth, facets, normals and lighting: there is no decal plane or offset.
-    const fabric = blue ? palette.cyan : palette.coral;
-    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1024;
+    const fabric = palette.coral;
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
     const context = canvas.getContext("2d");
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; textures.add(texture);
     const wordLayout = lines.map((text, index) => {
@@ -551,6 +543,8 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
       if (disposed || !context) return;
       const size = canvas.width;
       context.fillStyle = `#${fabric.color.getHexString()}`; context.fillRect(0, 0, size, size);
+      context.fillStyle = C.cream; context.fillRect(0, 0, size, size * .038);
+      context.fillRect(0, size * .93, size, size * .018);
       context.fillStyle = C.cream; context.textAlign = "center"; context.textBaseline = "middle";
       // A 124-degree fabric panel wraps the shoulder width. The back lies on
       // the U seam, so repeat both halves there; seated fronts use U=.5.
@@ -587,21 +581,6 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
       const transform = new THREE.Object3D(); let index = 0; for (const x of [-.32, .32]) for (const z of [-.59, -1.20]) { transform.position.set(x, .12, z); transform.rotation.z = Math.PI / 2; transform.updateMatrix(); wheels.setMatrixAt(index++, transform.matrix); }
       wheels.castShadow = true; wheels.computeBoundingSphere(); b.root.add(wheels);
     }
-  });
-  make("concourse-football-kids", b => {
-    const first = traveller(b.root, "gold", .64), second = traveller(b.root, "cyan", .69); first.root.position.set(-.98, 0, .10); second.root.position.set(.98, 0, -.13);
-    first.root.rotation.y = -Math.PI / 2; second.root.rotation.y = Math.PI / 2;
-    const ball = mesh(b.root, sphere, "ivory", [0, .20, .24], [.19, .19, .19]);
-    for (let i = 0; i < 5; i++) { const angle = i * Math.PI * 2 / 5; mesh(ball, keep(new THREE.CircleGeometry(.29, 5)), "ink", [Math.sin(angle) * 1.005, 0, Math.cos(angle) * 1.005], [1, 1, 1], [0, angle, 0]); }
-    combineShared(ball); moving(ball); moving(first.rightLeg); moving(second.leftLeg);
-    animated.push(time => { const phase = Math.floor(time * 12) / 12 * 1.15; ball.position.x = Math.sin(phase) * .64; ball.position.y = .20 + Math.sin(phase * 2) ** 2 * .025; ball.rotation.z = -phase; first.rightLeg.rotation.x = Math.max(0, Math.cos(phase)) * -.24; second.leftLeg.rotation.x = Math.max(0, -Math.cos(phase)) * -.24; });
-  });
-  make("concourse-basketball-player", b => {
-    const rig = traveller(b.root, "dark", 1.03); rig.rightArm.rotation.z = -.20;
-    const ball = mesh(b.root, sphere, "gold", [.48, .62, .22], [.20, .20, .20]);
-    for (const rotation of [[0, 0, 0], [Math.PI / 2, 0, 0]] as const) mesh(ball, keep(new THREE.TorusGeometry(1.005, .018, 4, 18)), "ink", [0, 0, 0], [1, 1, 1], rotation);
-    combineShared(ball); moving(ball); moving(rig.rightArm);
-    animated.push(time => { const phase = Math.floor(time * 12) / 12 * 3.0; ball.position.y = .20 + Math.abs(Math.sin(phase)) * .72; rig.rightArm.rotation.x = -.10 - Math.abs(Math.sin(phase)) * .20; });
   });
   for (const id of ["concourse-wings-flyer", "concourse-london-board", "concourse-record-picks"]) {
     make(id, (b, r) => sign(b, r, r.wall!.size[0], r.wall!.size[1], [0, 0, 0], { cream: true, hand: true, size: id.includes("record") ? 99 : 125 }), true);

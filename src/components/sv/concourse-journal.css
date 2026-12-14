@@ -41,6 +41,17 @@
 .cj-count { margin-left: auto; color: #635b47; font-size: 12px; font-weight: 450; }
 .cj-launcher:hover { background: #fffaed; }
 .cj-launch-arrow { color: #74542e; font-size: 18px; }
+.cj-actions { display:flex; align-items:stretch; border-top:1px solid #d4c9ad; }
+.cj-actions .cj-launcher { flex:1; min-width:0; border-top:0; }
+.cj-turn-wall { box-sizing:border-box; flex:0 0 clamp(111px,32%,134px); display:flex; align-items:center; justify-content:center; gap:6px; padding:8px; border:0; border-left:1px solid #d4c9ad; color:inherit; background:transparent; white-space:nowrap; font:600 13px/1.2 var(--font-inter),sans-serif; }
+.cj-turn-wall:hover { background:#fffaed; }
+.cj-turn-wall span { color:#74542e; font-size:19px; }
+.cj-actions:has(.cj-turn-wall) .cj-count { display:none; }
+.cj-actions:has(.cj-turn-wall) .cj-launch-arrow { margin-left:auto; }
+@media(max-width:359px) {
+  .cj-actions:has(.cj-turn-wall) .cj-launch-arrow { display:none; }
+  .cj-actions .cj-launcher img { width:37px; height:31px; }
+}
 
 .cj-album {
   --album-ink: #1e2d3b;

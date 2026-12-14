@@ -17,7 +17,11 @@ import "./terminal-journey.css";
 import "./film-type.css";
 import "./mobile-airport.css";
 
-const TerminalWorld = dynamic(() => import("./TerminalWorld").then(module => module.TerminalWorld), { ssr: false });
+function UnavailableTerminal({ onReady }: { onReady?: () => void }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
+  return null;
+}
+const TerminalWorld = dynamic(() => import("./TerminalWorld").then(module => module.TerminalWorld).catch(() => UnavailableTerminal), { ssr: false });
 const firstExperience = JOURNEY_STOPS.findIndex(stop => stop.chapter === 1);
 const defaultStops = [0, firstExperience, JOURNEY_STOPS.findIndex(stop => stop.chapter === 2),
   JOURNEY_STOPS.findIndex(stop => stop.chapter === 3 && stop.item === 1), JOURNEY_STOPS.length - 1];
@@ -25,16 +29,33 @@ const defaultStops = [0, firstExperience, JOURNEY_STOPS.findIndex(stop => stop.c
 // jump, match the departing arch to the arriving one and skip the middle
 // stretch. Reverse trips and clicks during a walk start from the live camera.
 const thresholds = [.378, .603, .850];
+// Allocate time to the tight turns at security and boarding. Equal timeline
+// increments otherwise cover much more floor in those two bends.
+function walkTime(position: number) {
+  const turn = (from: number, to: number) => {
+    const f = Math.min(1, Math.max(0, (position - from) / (to - from)));
+    return f * f * (3 - 2 * f);
+  };
+  return position + .014 * turn(.315, .408) + .026 * turn(.550, .635) + .044 * turn(.805, .867);
+}
 function walkingPath(start: number, end: number) {
   const direction = Math.sign(end - start);
   const crossings = thresholds.filter(at => (at - start) * direction > .035 && (end - at) * direction > .035);
   if (direction < 0) crossings.reverse();
-  const exit = crossings[0] ?? end;
-  const skip = (crossings.at(-1) ?? end) - exit;
-  const distance = end - start - skip;
+  const begin = walkTime(start), finish = walkTime(end), exit = walkTime(crossings[0] ?? end);
+  const skip = walkTime(crossings.at(-1) ?? end) - exit;
+  const distance = finish - begin - skip;
   return (fraction: number) => {
-    const position = start + fraction * distance;
-    return (position - exit) * direction > 0 ? position + skip : position;
+    if (fraction <= 0) return start;
+    if (fraction >= 1) return end;
+    const elapsed = begin + fraction * distance;
+    const target = (elapsed - exit) * direction > 0 ? elapsed + skip : elapsed;
+    let low = Math.min(start, end), high = Math.max(start, end);
+    for (let i = 0; i < 16; i++) {
+      const mid = (low + high) / 2;
+      if (walkTime(mid) < target) low = mid; else high = mid;
+    }
+    return (low + high) / 2;
   };
 }
 
@@ -65,9 +86,30 @@ export function SpiderVerse() {
   const [selected, setSelected] = useState(firstExperience);
   const [desk, setDesk] = useState(JOURNEY_STOPS[firstExperience].item);
   const [view, setView] = useState<"room" | "film">();
-  const [visitedRoom, setVisitedRoom] = useState(false);
+  const [worldRequested, setWorldRequested] = useState(false);
+  const [mountWorld, setMountWorld] = useState(false);
+  const prepareWorld = useCallback(() => setWorldRequested(true), []);
+  useEffect(() => {
+    if (!worldRequested) return;
+    // Commit the playable film or the interactive gate before constructing a
+    // cold WebGL context. The terminal then prepares a single frame underneath.
+    let timer = 0;
+    const frame = requestAnimationFrame(() => { timer = window.setTimeout(() => setMountWorld(true), 0); });
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [worldRequested]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [hasCanvas, setHasCanvas] = useState(false);
+  const [sportsWall, setSportsWall] = useState(false);
+  const sportsMix = useMotionValue(0);
+  const wallAnimation = useRef<AnimationPlaybackControls | null>(null);
+  const faceWall = useCallback((show: boolean, duration = .85) => {
+    wallAnimation.current?.stop();
+    setSportsWall(show);
+    const target = Number(show);
+    if (!duration || readReduced() || sportsMix.get() === target) sportsMix.jump(target);
+    else wallAnimation.current = animate(sportsMix, target, { duration, ease: [.36, .08, .24, 1] });
+  }, [sportsMix]);
   const [travelling, setTravelling] = useState(false);
   const [showLookHint, setShowLookHint] = useState(false);
   const lookHintSeen = useRef(false);
@@ -104,8 +146,8 @@ export function SpiderVerse() {
     const path = walkingPath(t.get(), progress);
     setTravelling(hideCaptions);
     flight.current = animate(0, 1, {
-      duration: hideCaptions ? Math.min(1.06, .45 + distance * 2.35) : .32,
-      ease: [.28, .06, .52, 1],
+      duration: hideCaptions ? Math.min(1.85, 1.06 + distance * 2.85) : .32,
+      ease: [.27, .14, .51, .96],
       onUpdate: fraction => t.set(path(fraction)),
       onComplete: () => { t.set(progress); flight.current = null; setTravelling(false); },
     });
@@ -114,8 +156,10 @@ export function SpiderVerse() {
   const enter = useCallback((room: number, entry = false) => {
     entryGlide.current = false;
     setShowLookHint(false);
+    if (room !== 3) faceWall(false, entry || room === 0 ? 0 : .38);
     if (room === 0) {
       flight.current?.stop();
+      t.jump(.244 + JOURNEY_STOPS[remembered.current[1]].item * .004);
       setTravelling(false);
       setView("film");
       return;
@@ -124,7 +168,7 @@ export function SpiderVerse() {
     if (index === undefined) return;
     targetStop.current = index;
     setSelected(index);
-    setVisitedRoom(true);
+    prepareWorld();
     setView("room");
     if (entry && room === 1 && !readReduced() && !track.current?.querySelector(".terminal-world")) {
       // Keep the first card usable during shader setup. Glide when the room can actually draw.
@@ -132,10 +176,11 @@ export function SpiderVerse() {
       entryGlide.current = true;
     } else fly(index, entry);
     if (room !== 4) resetDeparture();
-  }, [fly, t, resetDeparture]);
+  }, [fly, t, resetDeparture, prepareWorld, faceWall]);
 
   const onReady = useCallback(() => {
     setReady(true);
+    setHasCanvas(!!track.current?.querySelector('.terminal-world[data-fallback="0"]'));
     if (!entryGlide.current) return;
     entryGlide.current = false;
     fly(targetStop.current, false, false);
@@ -247,25 +292,30 @@ export function SpiderVerse() {
   }, [view, detailsOpen, navigate]);
 
   useEffect(() => {
-    if (chapter !== 3 || travelling || lookHintSeen.current || view !== "room") return;
+    if (chapter !== 3 || !hasCanvas || travelling || lookHintSeen.current || view !== "room") return;
     lookHintSeen.current = true;
     const frame = requestAnimationFrame(() => setShowLookHint(true));
     const timeout = window.setTimeout(() => setShowLookHint(false), 3000);
     return () => { cancelAnimationFrame(frame); clearTimeout(timeout); };
-  }, [chapter, travelling, view]);
-  useEffect(() => () => { flight.current?.stop(); departureAnimation.current?.stop(); }, []);
+  }, [chapter, hasCanvas, travelling, view]);
+  useEffect(() => () => { flight.current?.stop(); wallAnimation.current?.stop(); departureAnimation.current?.stop(); }, []);
 
   return <main className={`tj${reduced ? " tj-reduced" : ""}`} data-shared-stop={selected} data-chapter={chapter} data-world-ready={ready} data-intro-playing={view === "film"} data-airport-view={view} data-travelling={travelling}>
     {view === "room" && <h1 className="tj-sr-only">{CHAPTERS[chapter].short} at AFA International</h1>}
     <Link className="tj-skip" href="/short">Return to the short profile</Link>
     <div className="tj-track" ref={track} inert={view !== "room"}>
       <div className="tj-stage">
-        {visitedRoom && <TerminalWorld t={t} reduced={reduced} active={view === "room" && !detailsOpen} experienceIndex={desk} projectIndex={chapter === 2 ? selection.item : 0} departure={departure} onReady={onReady} allowLook={chapter === 3 && !travelling} onLook={() => setShowLookHint(false)} />}
+        <div className="tj-terminal-map" aria-hidden="true">
+          <div className="tj-map-runway" />
+          <div className="tj-map-concourse"><i /><i /><i /><i /></div>
+          <div className="tj-map-label"><span>Gate {CHAPTERS[chapter].gate}</span><strong>{CHAPTERS[chapter].label}</strong></div>
+        </div>
+        {mountWorld && <TerminalWorld t={t} sportsMix={sportsMix} sportsWall={sportsWall} reduced={reduced} preparing={view === "film"} active={view === "room" && !detailsOpen} experienceIndex={desk} projectIndex={chapter === 2 ? selection.item : 0} departure={departure} onReady={onReady} allowLook={view === "room" && chapter < 4 && hasCanvas && !travelling} onLook={() => setShowLookHint(false)} />}
         <div className="tj-screen-shade" aria-hidden="true" />
         {view === "room" && !travelling && <div className="tj-story-layer">
           {chapter === 1 && <ExperienceStory onSelect={selectItem} selected={selection.item} onOpenChange={setDetailsOpen} />}
           {chapter === 2 && <ProjectStory onSelect={selectItem} selected={selection.item} onOpenChange={setDetailsOpen} />}
-          {chapter === 3 && <ConcourseJournal selected={selection.item} onOpenChange={setDetailsOpen} />}
+          {chapter === 3 && <ConcourseJournal selected={selection.item} onOpenChange={setDetailsOpen} sportsWall={sportsWall} onTurn={hasCanvas ? () => { setShowLookHint(false); faceWall(!sportsWall); } : undefined} />}
           {chapter === 4 && <BoardingPass p={boardingProgress} reduced={reduced} onDeparture={launchDeparture} onReset={resetDeparture} />}
         </div>}
         {view === "room" && <>
@@ -275,6 +325,6 @@ export function SpiderVerse() {
         </>}
       </div>
     </div>
-    <AnimatePresence>{view === "film" && <OpeningFilm key="arrival-film" onFinish={finishFilm} />}</AnimatePresence>
+    <AnimatePresence>{view === "film" && <OpeningFilm key="arrival-film" roomReady={ready} onFinish={finishFilm} onPrepare={prepareWorld} />}</AnimatePresence>
   </main>;
 }

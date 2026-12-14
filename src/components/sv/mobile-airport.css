@@ -39,13 +39,11 @@
   .bp-contact { position:static; width:100%; grid-area:1/1; align-self:end; }
   .bp-scene .bp-hello { font-size:16px; }
   .bp-socials { gap:8px; }
-  .bp-scene .bp-socials a { font-size:11px; }
 }
 
 /* Separate the foreground title from the physical departure board on phones. */
 @media (max-width:720px), (pointer:coarse) and (max-width:1050px) {
   .bp-introduction { padding:10px 14px; border-left:2px solid #e9a17c; background:linear-gradient(100deg,#091321f5 0%,#091321eb 75%,#091321d9 100%); border-radius:2px; }
-  .bp-scene .bp-socials a { font-size:13px; }
   .bp-layout { gap:18px; }
 }
 @media (max-width:719px) and (max-height:590px) {
@@ -54,7 +52,6 @@
 }
 @media (max-height:500px) and (max-width:1050px) and (orientation:landscape) {
   .bp-introduction { padding:8px 10px; }
-  .bp-scene .bp-socials a { font-size:12px; }
 }
 
 @media (max-width:720px), (pointer:coarse) and (max-width:1050px) {
@@ -73,7 +70,6 @@
   .tj .mf-dialog-links a { min-width:44px; }
 }
 
-.tj-track[inert] .tj-stage { display:none; }
 .tj[data-chapter="4"] .bp-contact { bottom: max(100px, 11%); }
 @media(max-width:720px), (pointer:coarse) and (max-width:1050px) {
   .tj[data-chapter="4"] .bp-layout { bottom:calc(76px + env(safe-area-inset-bottom)); overflow-y:auto; justify-content:safe center; pointer-events:auto; }

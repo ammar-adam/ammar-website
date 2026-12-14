@@ -5,6 +5,7 @@ import { PAINTED_COPY } from "@/data/copy";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import { SCAN_CLEARANCE, UI_COPY } from "@/data/copy";
+import { SocialLinks } from "./SocialLinks";
 import { siteConfig } from "@/data/site";
 import "./boarding-pass.css";
 
@@ -105,7 +106,7 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
 
       <div className="bp-contact">
         <a className="bp-hello" href={siteConfig.socialLinks.email}>{UI_COPY.hello}</a>
-        <nav className="bp-socials" aria-label="Find Ammar online"><a href={siteConfig.socialLinks.linkedin} target="_blank" rel="noreferrer">{PAINTED_COPY.linkedin}</a><a href={siteConfig.socialLinks.github} target="_blank" rel="noreferrer">{PAINTED_COPY.github}</a><a href={siteConfig.socialLinks.x} target="_blank" rel="noreferrer">X</a><a href={siteConfig.socialLinks.email}>{PAINTED_COPY.email}</a></nav>
+        <nav className="bp-socials" aria-label="Find Ammar online"><SocialLinks /></nav>
       </div>
     </div>
     <p className="bp-announcement" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>

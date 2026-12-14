@@ -3,36 +3,33 @@ import { PAINTED_COPY } from "@/data/copy";
 import * as THREE from "three";
 import type { FilmMaterialPalette } from "./film-materials";
 import type { FilmSet } from "./film-set-builder";
-import { ensurePaintUV } from "./film-paint-uv";
-import { createReferenceAssembly, printBase, printText, REFERENCE_BLUE, REFERENCE_CREAM, REFERENCE_GOLD, REFERENCE_INK, type PropReference } from "./film-reference-props";
+import { paintCornerPage } from "./film-sports-prints";
+import { createReferenceAssembly, printBase, printText, REFERENCE_BLUE, REFERENCE_CREAM, REFERENCE_INK, type PropReference } from "./film-reference-props";
 
 /** Personal belongings occupy an inspection return and the waiting bench. The
  * four project trays and their conveyor route remain clear. */
 export function createSecurityReferences(palette: FilmMaterialPalette, references: readonly PropReference[], invalidate: () => void): FilmSet {
   const assemblies: ReturnType<typeof createReferenceAssembly>[] = [];
-  const animatedGeometry: THREE.BufferGeometry[] = [];
-  let bat: THREE.Group | undefined;
   const add = (id: string, build: (assembly: ReturnType<typeof createReferenceAssembly>) => void) => {
     const row = references.find(reference => reference.id === id); if (!row) return;
     const assembly = createReferenceAssembly(palette, row); build(assembly); assembly.finish(); assemblies.push(assembly);
   };
 
-  add("security-bat-flip", ({ root, set }) => {
-    // A short return belt is physically separate from the project-bearing lane.
-    set.box([.91, .15, 1.56], [0, .75, 0], "dark", [0, 0, 0], .07);
-    for (const side of [-1, 1]) {
-      set.box([.06, .16, 1.58], [side * .47, .80, 0], "ivory", [0, 0, 0], .02);
-      for (const z of [-.57, .57]) set.rod([side * .35, .04, z], [side * .35, .69, z], .035, "steel");
+  add("security-bat-flip", ({ set }) => {
+    // A slim case on the return counter keeps the souvenir out of the working lane.
+    set.box([.74, .78, 1.54], [0, .39, 0], "dark", [0, 0, 0], .05);
+    set.box([.78, .055, 1.58], [0, .80, 0], "walnut", [0, 0, 0], .035);
+    const profile = [[.026, -.55], [.040, -.53], [.024, -.50], [.022, -.26], [.030, -.07], [.055, .14], [.071, .32], [.071, .50], [.045, .55], [0, .552]];
+    const points = profile.map(([radius, y]) => new THREE.Vector2(radius, y));
+    set.add(new THREE.LatheGeometry(points, 18), "walnut", [0, .97, 0], [Math.PI / 2, 0, 0]);
+    set.add(new THREE.CylinderGeometry(.026, .026, .24, 12), "ink", [0, .97, -.36], [Math.PI / 2, 0, 0]);
+    for (const [z, radius] of [[-.34, .026], [.30, .069]]) {
+      set.box([.25, .035, .08], [0, .84, z], "gold");
+      // Brass V blocks support the handle and the thicker barrel individually.
+      for (const side of [-1, 1]) {
+        set.rod([side * .04, .85, z], [side * (radius + .018), .97, z], .017, "gold");
+      }
     }
-    for (let roller = 0; roller < 10; roller++) set.rod([-.41, .85, -.68 + roller * .15], [.41, .85, -.68 + roller * .15], .034, "steel");
-    bat = new THREE.Group(); bat.name = "bautista-bat-flip"; root.add(bat); bat.position.set(0, 1.45, .15);
-    const points = [[.025, -.55], [.036, -.53], [.023, -.48], [.022, -.24], [.035, -.08], [.067, .20], [.075, .42], [.067, .51], [.03, .55]].map(([radius, y]) => new THREE.Vector2(radius, y));
-    const bodyGeometry = ensurePaintUV(new THREE.LatheGeometry(points, 12)); animatedGeometry.push(bodyGeometry);
-    const body = new THREE.Mesh(bodyGeometry, palette.walnut); body.castShadow = body.receiveShadow = true; bat.add(body);
-    const gripGeometry = ensurePaintUV(new THREE.CylinderGeometry(.026, .026, .30, 12)); animatedGeometry.push(gripGeometry);
-    const grip = new THREE.Mesh(gripGeometry, palette.ink); grip.position.y = -.34; grip.castShadow = grip.receiveShadow = true; bat.add(grip);
-    const bandGeometry = ensurePaintUV(new THREE.CylinderGeometry(.028, .028, .025, 12)); animatedGeometry.push(bandGeometry);
-    const band = new THREE.Mesh(bandGeometry, palette.gold); band.position.y = -.18; bat.add(band);
   });
 
   add("security-corner-newspaper", ({ set, print }) => {
@@ -42,17 +39,12 @@ export function createSecurityReferences(palette: FilmMaterialPalette, reference
       set.rod([x, .06, .24], [x, .49, .24], .035, "steel"); set.rod([x, .06, -.18], [x, 1.11, -.18], .035, "steel");
     }
     set.box([1.42, .31, .055], [0, .96, -.18], "walnut", [0, 0, 0], .03);
-    // One folded paper lies on the seat, below the project screen sightline.
-    set.box([.56, .39, .010], [-.15, .551, .06], "ivory", [-Math.PI / 2, 0, .06]);
-    print(.54, .37, (ctx, w, h) => {
-      printBase(ctx, w, h); ctx.fillStyle = REFERENCE_INK; ctx.fillRect(w * .065, h * .04, w * .87, h * .015);
-      printText(ctx, PAINTED_COPY.corner, h * .205, w * .065, h * .18);
-      printText(ctx, PAINTED_COPY.takenQuickly, h * .16, w * .065, h * .39);
-      ctx.fillStyle = REFERENCE_BLUE; ctx.fillRect(w * .065, h * .53, w * .39, h * .36);
-      ctx.strokeStyle = REFERENCE_GOLD; ctx.lineWidth = 3; ctx.strokeRect(w * .11, h * .59, w * .28, h * .21);
-      for (let column = 0; column < 2; column++) for (let line = 0; line < 6; line++) { ctx.fillStyle = REFERENCE_INK; ctx.fillRect(w * (.52 + column * .225), h * (.55 + line * .061), w * .17, h * .009); }
-      ctx.fillStyle = "rgba(13,15,31,.12)"; ctx.fillRect(w * .49, 0, w * .012, h);
-    }, [{ text: "CORNER", height: .076, center: [-.05, .118, 0] }, { text: "TAKEN QUICKLY", height: .059, center: [0, .041, 0] }], [-.15, .559, .06], [-Math.PI / 2, 0, .06]);
+    // A stiff match programme props against the bench back, just above the tray.
+    const incline = -.23;
+    set.box([1.06, .665, .032], [0, .88, -.055], "walnut", [incline, 0, 0]);
+    print(1.04, .653, paintCornerPage,
+      [{ text: "CORNER TAKEN QUICKLY", height: .134, center: [-.18, .04, 0] }],
+      [0, .885, -.032], [incline, 0, 0]);
     // The corner flag leans beside the bench, entirely below its backrest.
     // Its former tall pole intruded into the project-photo sightline.
     set.add(new THREE.CylinderGeometry(.095, .13, .045, 12), "steel", [.95, .03, -.20]);
@@ -97,11 +89,10 @@ export function createSecurityReferences(palette: FilmMaterialPalette, reference
     }, [{ text: "Oreo", height: .168, center: [-.16, .051, 0] }], [0, .68, .03], [0, 0, 0], true);
   });
 
-  let lastFrame = -1;
-  const update = (time: number, reduced: boolean) => {
-    const frame = reduced ? 0 : Math.floor(time * 12); if (frame === lastFrame) return; lastFrame = frame;
-    if (bat) { const cycle = (frame / 12 * .38) % 1; bat.rotation.set(.12, -.18, -.85 + cycle * Math.PI * 2); bat.position.y = 1.40 + Math.sin(cycle * Math.PI) * .22; }
+  queueMicrotask(invalidate);
+  return {
+    groups: assemblies.map(assembly => assembly.root),
+    update() {},
+    dispose() { assemblies.forEach(assembly => assembly.dispose()); },
   };
-  update(0, true); queueMicrotask(invalidate);
-  return { groups: assemblies.map(assembly => assembly.root), update, dispose() { assemblies.forEach(assembly => assembly.dispose()); animatedGeometry.forEach(geometry => geometry.dispose()); } };
 }

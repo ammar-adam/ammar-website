@@ -37,6 +37,7 @@ export const arrivals: Arrival[] = [
   {
     slug: "brokerplus",
     from: "BrokerPlus",
+    fromUrl: "https://brokerplus.ca/",
     title: "Incoming first engineering hire",
   },
   {
@@ -339,12 +340,12 @@ export const careerArrivals = EXPERIENCE_COPY.map(row => getArrivalBySlug(row.sl
 export const PROJECT_COPY: readonly (FilmCardCopy & { desc: string })[] = [
  {slug:"backseat",name:"Backseat",role:"Creator",tag:"Who do you want giving you directions?",desc:"Character voices for Waze in one tap."},
  {slug:"rocketship",name:"RocketShip",role:"Creator",tag:"Could AI beat a simple trading rule?",desc:"Five AI agents debate a stock pick."},
- {slug:"waterloo-venture",name:"Waterloo Venture Group",role:"Managing Director",tag:"But the best things I've built are made of people.",desc:"Running Waterloo's student venture community."},
- {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"Organized Tech Week; helped run Hack the North."},
+ {slug:"waterloo-venture",name:"Waterloo Venture Group",role:"Managing Director",tag:"But the best things I've built are made of people.",desc:"I run a venture community for 1,300+ students."},
+ {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"I helped run 70 events across Waterloo."},
 ];
 export const SHORT_COPY = {
- bio: "I study CS and Finance at Waterloo. I’m joining BrokerPlus as their first engineering hire.",
- personal: "Outside of work, I love cooking, eating, watching soccer, and trying anything once.",
+ bio: "I’m a 19-year-old CS and Finance student at Waterloo. This winter, I’m joining BrokerPlus as their first engineering hire.",
+ personal: "I love trying new food, playing soccer, and trying new things!",
  name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
 export const UI_COPY = {
@@ -466,7 +467,7 @@ export const terminalReferences:readonly TerminalReference[]=[
   { id: "openai-devday", stop: "checkin", position: [5.99, 1.20, -25.79], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "Unbranded DevDay badge hanging at the desk.", done: true, label: "DevDay", dwell: .2925 },
   { id: "openai-handheld", stop: "checkin", position: [6.20, 1.26, -25.63], rotation: [-.72, -.28, 0], scale: [.80, .80, .80], priority: "A", note: "A generic handheld in a small cradle beside the DevDay badge.", done: true, dwell: .2925 },
 { id: "security-bat-flip", stop: "security", position: [8.20, 0, -39.46], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "A", note: "A baseball bat mid-flip above a separate inspection return belt.", done: true, dwell: .525 },
-  { id: "security-corner-newspaper", stop: "security", position: [3.86, 0, -39.69], rotation: [0, -.06, 0], scale: [1, 1, 1], priority: "B", note: "One small folded CORNER TAKEN QUICKLY newspaper on the bench; a low leaning corner flag stays below its backrest.", done: true, label: "Corner taken quickly", dwell: .525 },
+  { id: "security-corner-newspaper", stop: "security", position: [6.06, 0, -37.7], rotation: [0, -.63, 0], scale: [1, 1, 1], priority: "B", note: "An upright matchday programme on the bench at Security.", done: true, label: "Corner taken quickly", dwell: .525 },
   { id: "security-cap-wand", stop: "security", position: [4.13, .55, -39.30], rotation: [0, -.10, 0], scale: [.78, .78, .78], priority: "B", note: "Blue baseball cap and a wooden wand in a personal belongings tray.", done: true, dwell: .525 },
   { id: "security-yellow-umbrella", stop: "security", position: [3.02, 0, -40.0], rotation: [0, 0, -.10], scale: [1, 1, 1], priority: "B", note: "A closed yellow umbrella resting beside the lane barrier.", done: true, dwell: .525 },
   { id: "security-xray-biscuits", stop: "security", position: [7.05, 2.46, -41.75], rotation: [0, -.15, 0], scale: [1, 1, 1], priority: "B", note: "A plain biscuit packet on a separate X-ray inspection display, with no wrapper logo.", done: true, label: "Oreo", dwell: .525 },
@@ -491,20 +492,12 @@ export const terminalReferences:readonly TerminalReference[]=[
   { id: "souvenir-tall-hat-dog", stop: "concourse", position: [-10.10, 3.51, -82.38], rotation: [0, .12, 0], scale: [1, 1, 1], priority: "A", note: "A long-eared dog plush with a plain tall hat and no face or branded clothing.", text: [], dwell: 0.808, done: true },
   { id: "souvenir-mouse-ears", stop: "concourse", position: [-8.90, 3.88, -82.35], rotation: [0, 0, .10], scale: [1, 1, 1], priority: "A", note: "Round costume ears hanging from a metal hook.", text: [], dwell: 0.816, done: true },
   { id: "souvenir-bat-shadow", stop: "concourse", position: [-12.72, 3.66, -80.55], rotation: [0, Math.PI / 2, -.04], scale: [1, 1, 1], priority: "A", note: "An original animal-bat cutout casts its shadow onto the nearby shop wall under the window key.", text: [], dwell: 0.780, done: true },
-  { id: "concourse-football-screen", stop: "concourse", position: [10.2, 3.8, -63.2], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Sports-bar football screen and replay ticker. No club crests.", text: ["LIV 2–1 TOT", "ALISSON 90+5'"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
-  { id: "concourse-baseball-screen", stop: "concourse", position: [10.2, 3.8, -67], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Blue-and-cream baseball field coverage, wordmark-free jerseys; Blue Jays text only.", text: ["BLUE JAYS"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
-  { id: "concourse-basketball-screen", stop: "concourse", position: [10.2, 3.8, -70.8], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "A basketball's arc to a rim with four painted bounce marks, no team logo.", text: [], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
+  { id: "concourse-football-screen", stop: "concourse", position: [10.2, 3.8, -63.2], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Liverpool screen print of the Alisson header.", text: ["LIVERPOOL", "ALISSON · 90+5′"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
+  { id: "concourse-baseball-screen", stop: "concourse", position: [10.2, 3.8, -67], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Blue Jays bat flip print.", text: ["BLUE JAYS", "THE BAT FLIP"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
+  { id: "concourse-basketball-screen", stop: "concourse", position: [10.2, 3.8, -70.8], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Raptors four bounces print.", text: ["RAPTORS", "FOUR BOUNCES"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
   { id: "concourse-paper-bear-tv", stop: "concourse", position: [4.55, 3.55, -83.05], rotation: [0, 0, 0], scale: [.86, .86, .86], priority: "A", note: "An original, abstract paper-cut bear allusion in blue and red, playing on the gate TV; no film still or copied character face.", text: ["Paddington 2"], dwell: .821, done: true },
   { id: "traveller-66", stop: "concourse", position: [6.00, 0, -62.2], rotation: [0, -.72, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "A traveller in an uncrested red 66 jersey pushing a luggage cart.", text: ["ALEXANDER-", "ARNOLD", "66"], dwell: .665, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
-  { id: "traveller-11", stop: "concourse", position: [6.20, 0, -69.5], rotation: [0, -.70, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "Uncrested red SALAH 11 jersey.", text: ["SALAH", "11"], dwell: .695, done: true, lookDwell: .758, lookYaw: -1.501, lookPitch: -.13 },
   { id: "traveller-4", stop: "concourse", position: [7.70, 0, -91.0], rotation: [0, 0, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "Uncrested red VAN DIJK 4 jersey.", text: ["VAN DIJK", "4"], dwell: .854, done: true },
-  { id: "traveller-9", stop: "concourse", position: [10.10, 0, -92.4], rotation: [0, -.12, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "Uncrested red FIRMINO 9 jersey.", text: ["FIRMINO", "9"], dwell: .854, done: true },
-  { id: "traveller-10", stop: "concourse", position: [7.10, 0, -90.2], rotation: [0, .13, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "Uncrested red DEROZAN 10 basketball jersey.", text: ["DEROZAN", "10"], dwell: .850, done: true },
-  { id: "traveller-43", stop: "concourse", position: [9.10, 0, -91.0], rotation: [0, 0, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "Uncrested red SIAKAM 43 basketball jersey.", text: ["SIAKAM", "43"], dwell: .854, done: true },
-  { id: "traveller-clement", stop: "concourse", position: [6.65, 0, -88.8], rotation: [0, .10, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "A blue CLEMENT tee beside the gate approach, no team crest.", text: ["CLEMENT"], dwell: .839, done: true },
-  { id: "traveller-bautista", stop: "concourse", position: [6.30, 0, -93.5], rotation: [0, -.08, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "A blue BAUTISTA tee further along the gate approach.", text: ["BAUTISTA"], dwell: .854, done: true },
-  { id: "concourse-football-kids", stop: "concourse", position: [7.4, 0, -78.3], rotation: [0, -.20, 0], scale: [1, 1, 1], priority: "A", note: "Two children pass a football in the seating pocket, clear of the camera rail.", text: [], dwell: 0.827, done: true },
-  { id: "concourse-basketball-player", stop: "concourse", position: [11.4, 0, -87.5], rotation: [0, -.7, 0], scale: [1, 1, 1], priority: "A", note: "A traveller bounces a basketball beside the gate seating.", text: [], dwell: 0.840, done: true },
   { id: "concourse-wings-flyer", stop: "concourse", position: [-13.20, 3.55, -55.20], rotation: [0, Math.PI / 2, 0], scale: [1, 1, 1], priority: "B", note: "Sultan's, Burlington flyer mounted on the kitchen side wall, separate from the food still lifes.", text: ["Sultan's,", "Burlington"], wall: { position: [-13.20, 3.55, -55.20], rotation: [0, Math.PI / 2, 0], size: [2.05, 1.10] }, dwell: .698, done: true },
   { id: "concourse-london-board", stop: "concourse", position: [-13.20, 1.75, -68.60], rotation: [0, Math.PI / 2, 0], scale: [1, 1, 1], priority: "B", note: "Park Room steak-sandwich board mounted below the rear café return-wall photo, without covering the image.", text: ["Steak sandwich,", "Park Room style"], wall: { position: [-13.20, 1.75, -68.60], rotation: [0, Math.PI / 2, 0], size: [2.20, 1.10] }, dwell: .737, done: true },
   { id: "concourse-record-picks", stop: "concourse", position: [-6.50, 3.50, -83.17], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "B", note: "Full staff-picks sleeve mounted on the souvenir back wall, clear of the plush shelf and cinema posters.", text: ["STAFF PICKS", "Drake · The Weeknd", "Dave · Atif Aslam"], wall: { position: [-6.50, 3.50, -83.17], rotation: [0, 0, 0], size: [2.65, 1.55] }, dwell: 0.818, done: true },
@@ -910,4 +903,4 @@ export const SHOP_COPY = [{code:"A02",city:"Karachi / Ridgeway",name:"Kitchen"},
 export const FLAP_COLUMNS = ["Route", "Destination", "Status"] as const;
 export const SCAN_CLEARANCE = ["Reading barcode", "Pass accepted", "Cleared for departure", "Two seconds to departure"] as const;
 
-export const SHORT_BIO_LINKS = [{word:"Waterloo",href:"https://uwaterloo.ca/computing-financial-management/",label:"Computing and Financial Management at Waterloo",image:"/art/waterloo-official.png",kind:"waterloo",width:164,height:189},{word:"eating",href:"https://beliapp.com/app/ammaradam",label:"Ammar on Beli",image:"/art/beli-official.png",kind:"beli",width:300,height:300},{word:"soccer",href:"https://www.fotmob.com/teams/8650/overview/liverpool",label:"Liverpool on FotMob",image:"/art/liverpool-official.png",kind:"liverpool",width:136,height:244}] as const;
+export const SHORT_BIO_LINKS = [{word:"Waterloo",href:"https://uwaterloo.ca/computing-financial-management/",label:"Computing and Financial Management at Waterloo",image:"/art/waterloo-official.png",kind:"waterloo",width:164,height:189},{word:"BrokerPlus",href:"https://brokerplus.ca/",label:"BrokerPlus",image:"/art/employers/brokerplus.svg",kind:"brokerplus",width:512,height:512},{word:"new food",href:"https://beliapp.com/app/ammaradam",label:"Ammar on Beli",image:"/art/beli-official.png",kind:"beli",width:300,height:300},{word:"soccer",href:"https://www.fotmob.com/teams/8650/overview/liverpool",label:"Liverpool on FotMob",image:"/art/liverpool-official.png",kind:"liverpool",width:136,height:244}] as const;
