@@ -128,6 +128,7 @@
 .tj .mf-role { margin-top:3px; }
 .tj .mf-result { margin:8px 0 12px; }
 .airport-item-picker { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:0 -4px; padding-top:5px; border-top:1px solid #17203a4d; }
+.mf-role + .airport-item-picker { margin-top:10px; }
 .airport-item-picker button {
   min-height:34px; padding:4px 7px; border:0; color:#142038; background:transparent;
   font:550 12px/1.2 var(--font-inter),sans-serif; text-align:left; touch-action:manipulation;
@@ -148,6 +149,7 @@
   .mobile-tour .tour-stop { font-size:12px; letter-spacing:-.025em; }
   .mobile-tour .tour-next { min-width:72px; gap:5px; font-size:14px; }
   .airport-item-picker button { padding-inline:5px; }
+  .mf-experience .airport-item-picker { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
 }
 @media(max-width:380px) {
   .mobile-tour { width:calc(100% - 20px); }

@@ -1,7 +1,7 @@
 
 import { PAINTED_COPY } from "@/data/copy";
 import * as THREE from "three";
-import { journeyAt } from "@/data/journeyState";
+import { JOURNEY_STOPS, journeyAt } from "@/data/journeyState";
 import { SHOP_COPY, UI_COPY } from "@/data/copy";
 import { careerArrivals } from "@/data/arrivals";
 import { projects } from "@/data/departures";
@@ -32,26 +32,24 @@ const CAMERA:CameraKey[] = [
  {at:.175,position:[4,2.7,-12],target:[-2,1.7,-28],roll:.09,fov:64},
  {at:.21,position:[2.2,1.35,-17],target:[1.7,1.5,-24.5],roll:-.045,fov:62},
  {at:.24,position:[1.6,1.9,-18.6],target:[1.5,1.7,-27],roll:0,fov:58},
- {at:.33,position:[3.0,1.8,-20.7],target:[4.8,1.8,-26.5],roll:0,fov:60},
- {at:.39,position:[5.4,1.9,-21.8],target:[6.8,1.65,-26.4],roll:0,fov:60},
- {at:.415,position:[7.3,1.9,-21.5],target:[9.4,1.4,-25.2],roll:0,fov:59},
- {at:.433,position:[8.2,1.9,-21.1],target:[10.1,2,-28],roll:0,fov:60},
- {at:.436,position:[12.7,1.9,-20.5],target:[12.7,2,-31],roll:.025,fov:61},
- {at:.440,position:[12.7,1.9,-27.4],target:[12.7,2,-35],roll:.045,fov:63},
- {at:.445,position:[12.7,1.9,-35.2],target:[2.7,1.8,-41],roll:-.035,fov:63},
- {at:.45,position:[1.3,1.75,-33.5],target:[2.7,1.8,-43],roll:-.025,fov:62},
- {at:.53,position:[2.5,1.75,-35.7],target:[4.4,1.65,-41.3],roll:0,fov:62},
- {at:.60,position:[2.8,1.75,-37.3],target:[4.8,1.7,-42],roll:0,fov:61},
- {at:.635,position:[1.3,1.75,-39.5],target:[1.3,1.8,-44.5],roll:0,fov:62},
- {at:.641,position:[1.3,1.75,-44.6],target:[-5.5,1.8,-47.5],roll:.015,fov:65},
- {at:.646,position:[-7,1.85,-46.4],target:[-7,2,-53],roll:-.035,fov:65},
- {at:.649,position:[-7,2.3,-51],target:[-8,2.8,-60],roll:0,fov:65},
- {at:.65,position:[.8,2.2,-52.6],target:[-3,2.9,-71],roll:0,fov:69},
+ {at:.265,position:[2,1.9,-19],target:[2.4,1.7,-27],roll:0,fov:58},
+ {at:.305,position:[7.1,1.85,-20.5],target:[8.5,1.65,-25.3],roll:.012,fov:62},
+ {at:.337,position:[12.6,1.84,-22.3],target:[12.6,1.55,-29],roll:.015,fov:64},
+ {at:.374,position:[12.65,1.86,-29.7],target:[11.7,1.6,-35.2],roll:0,fov:64},
+ {at:.408,position:[10.5,1.85,-34],target:[6.3,1.5,-38],roll:-.016,fov:64},
+ {at:.451,position:[3,1.83,-33.7],target:[3.8,1.7,-40.8],roll:0,fov:62},
+ {at:.480,position:[2,1.78,-34.3],target:[4.4,1.65,-41.3],roll:0,fov:62},
+ {at:.502,position:[2.7,1.8,-35.9],target:[4.8,1.7,-41.3],roll:0,fov:61},
+ {at:.535,position:[1.3,1.76,-39.5],target:[1.3,1.75,-45],roll:0,fov:63},
+ {at:.567,position:[1.3,1.8,-44.3],target:[-2.1,1.7,-47.5],roll:-.012,fov:64},
+ {at:.591,position:[-5.5,1.9,-46.8],target:[-7,1.7,-52.2],roll:-.014,fov:65},
+ {at:.619,position:[-7,1.95,-51],target:[-5.5,1.8,-56.5],roll:.012,fov:65},
+ {at:.65,position:[-.8,2.15,-53],target:[-3,2.8,-71],roll:0,fov:69},
  {at:.675,position:[.5,2.2,-54.3],target:[-3.5,2.8,-72],roll:0,fov:69},
  {at:.705,position:[.8,2.2,-60],target:[-3,2.8,-77],roll:-.015,fov:70},
- {at:.72,position:[.8,2.2,-63.6],target:[-3,2.9,-81],roll:0,fov:69},
- {at:.745,position:[.5,2.2,-65.3],target:[-3.5,2.8,-82],roll:0,fov:69},
- {at:.775,position:[.8,2.2,-71],target:[-3,2.8,-86],roll:.015,fov:70},
+ {at:.72,position:[.8,2.2,-63.6],target:[-6.8,2.65,-73],roll:0,fov:69},
+ {at:.745,position:[.5,2.2,-65.3],target:[-7,2.65,-73],roll:0,fov:69},
+ {at:.775,position:[.8,2.2,-71],target:[-5.6,2.65,-80],roll:.012,fov:70},
  {at:.79,position:[.8,2.2,-74.6],target:[1,3.7,-86],roll:0,fov:69},
  {at:.815,position:[.5,2.2,-76.3],target:[3,3.8,-85],roll:0,fov:69},
  {at:.826,position:[2.5,2.1,-78],target:[8.8,2.2,-84],roll:.015,fov:68},
@@ -69,7 +67,7 @@ const smooth=(v:number)=>v*v*(3-2*v);
 // A continuous, shape-preserving camera rail. Easing each shot independently
 // brought the camera to a complete stop at every key, which read as dropped frames.
 const FLIGHT_KEYS=CAMERA.filter(key=>key.at<=.24);
-function railValue(keys:CameraKey[],progress:number,read:(key:CameraKey)=>number){
+function railValue<K extends {at:number}>(keys:K[],progress:number,read:(key:K)=>number){
  const end=keys.length-1;
  let j=keys.findIndex(key=>key.at>=progress);if(j<0)j=end;
  const i=Math.max(0,j-1),a=keys[i],b=keys[j];if(i===j)return read(a);
@@ -87,6 +85,20 @@ function railValue(keys:CameraKey[],progress:number,read:(key:CameraKey)=>number
 }
 const flightValue=(progress:number,read:(key:CameraKey)=>number)=>railValue(FLIGHT_KEYS,progress,read);
 
+// The traveler rounds each fixture before the follow camera does. Both paths
+// stay inside the three real openings, including when played in reverse.
+const footpath = [
+ [.24,1.7,-24.1], [.265,1.9,-24.2], [.305,9.3,-23], [.337,12.7,-25.6],
+ [.374,11.9,-33.2], [.408,6.1,-35.4], [.451,1.9,-37.7], [.480,1.65,-38.4],
+ [.502,1.95,-39.4], [.535,1.3,-42.5], [.567,-2.1,-46.5], [.591,-7,-48.2],
+ [.619,-6.1,-54], [.65,-1.55,-56.6], [.675,-1.6,-59.8], [.705,-2.2,-64],
+ [.72,-2.5,-67.8], [.745,-2.8,-69.3], [.775,-2.35,-75.1], [.79,.55,-79.2],
+ [.815,2.2,-80], [.826,5.3,-80.8], [.837,9,-82.1], [.846,9.7,-85.1],
+ [.854,8.5,-89.7], [.86,5.1,-92], [.93,-1.45,-92.4], [1,-1.45,-92.4],
+].map(([at,x,z])=>({at,x,z}));
+const pathX=(point:typeof footpath[number])=>point.x;
+const pathZ=(point:typeof footpath[number])=>point.z;
+const firstProject=JOURNEY_STOPS.findIndex(stop=>stop.chapter===2);
 
 export interface TerminalWorldState { t:number; time?:number; reduced:boolean; experienceIndex:number; projectIndex:number; departure:number; aspect:number; viewportHeight?:number; lookYaw?:number; lookPitch?:number }
 export interface TerminalModel {
@@ -134,6 +146,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  scene.add(new THREE.HemisphereLight("#3a4f8a","#2b3566",.22));
  const key=new THREE.DirectionalLight("#ffb46a",3.6);key.position.set(20,24,0);key.castShadow=true;key.shadow.mapSize.set(shadowMapSize,shadowMapSize);key.shadow.camera.left=-24;key.shadow.camera.right=24;key.shadow.camera.top=24;key.shadow.camera.bottom=-24;key.shadow.camera.near=1;key.shadow.camera.far=95;key.shadow.bias=-.00016;key.shadow.normalBias=.014;key.shadow.radius=.45;scene.add(key,key.target);
  // Two unshadowed practical sources are reused room by room; no extra render pass.
+ const cafeLight=new THREE.Color("#ffae69");
  const screenSpill=new THREE.PointLight("#3a4f8a",3,5,2);
  const signSpill=new THREE.PointLight("#ffd9a0",6,6,2);
  scene.add(screenSpill,signSpill);
@@ -202,11 +215,11 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  const entryReverse=plane(10.6,1.3,label(PAINTED_COPY.entry,"","#f6d6a2"));
  entryReverse.name="arrival-entry-interior-sign";entryReverse.position.set(-5.3,9.3,14.285);entryReverse.rotation.y=Math.PI;
 
- // Five actual check-in stations: plinth, front fascia, countertop, luggage
+ // Staffed check-in stations: plinth, front fascia, countertop, luggage
  // scale and a desk monitor, backed by distinct airline-style display boards.
  const deskLights:THREE.Mesh[]=[];
  careerArrivals.forEach((entry,i)=>{
-  const x=-10.7+i*2.85,z=-27;
+  const x=.75-(careerArrivals.length-1-i)*2.68,z=-27;
   block(2.5,.92,1.1,x,.48,z,concrete,[0,0,0],true);block(2.65,.14,1.42,x,1.02,z+.05,ink,[0,0,0],true);
   block(2.38,.68,.055,x,.5,z+.59,i%2?cyan:dark);block(2.4,.045,.08,x,.91,z+.65,gold);
   for(let fin=0;fin<11;fin++)block(.034,.56,.035,x-1.08+fin*.216,.5,z+.63,palette.materials.walnut);
@@ -214,8 +227,8 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   block(.6,.3,.5,x+.77,.17,z+1.0,dark,[0,0,0],true);block(.63,.05,1.4,x+.77,.35,z+1.0,steel);
   for(let n=0;n<9;n++)rod([x+.48,.4,z+.4+n*.13],[x+1.04,.4,z+.4+n*.13],.035,ink);
   block(.12,.45,.12,x-.45,1.28,z,steel);block(.68,.45,.08,x-.45,1.57,z+.02,ink,[0,0,0],true);
-  const screen=plane(.59,.34,label("0"+(i+1),entry.origin,"#5de1e7",512,256));screen.position.set(x-.45,1.57,z+.07);
-  const board=plane(1.3,.55,label(String(i+1).padStart(2,"0"),entry.origin,"#d4c2a0"));board.position.set(x,3.45,z-.75);
+  const screen=plane(.59,.34,label("0"+(i+1),entry.origin||entry.from,"#5de1e7",512,256));screen.position.set(x-.45,1.57,z+.07);
+  const board=plane(1.3,.55,label(String(i+1).padStart(2,"0"),entry.origin||entry.from,"#d4c2a0"));board.position.set(x,3.45,z-.75);
   block(1.45,.66,.14,x,3.45,z-.89,ink,[0,0,0],true);
   const indicator=new THREE.Mesh(unitBox,lightWarm);indicator.scale.set(2.38,.08,.09);indicator.position.set(x,1.13,z+.8);scene.add(indicator);deskLights.push(indicator);
   const number=plane(.56,.35,label("0"+(i+1),"", "#ffc66f",256,128));number.position.set(x,.53,z+.63);
@@ -223,7 +236,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  // A close service island makes the selected destination unmistakable. Its
  // large board and counter monitor change together with the directory choice.
  const checkinIsland=createFilmCheckin(palette.materials);checkinIsland.root.position.set(3.45,0,-26.1);scene.add(checkinIsland.root);
- const activeCompanyBoards=careerArrivals.map((entry,i)=>{const image=plane(3.52,.94,label(entry.from,`0${i+1}  /  ${entry.origin}`,"#76e2e6",1536,384),checkinIsland.boardAnchor);image.position.z=.01;return image;});
+ const activeCompanyBoards=careerArrivals.map((entry,i)=>{const image=plane(3.52,.94,label(entry.from,[String(i+1).padStart(2,"0"),entry.origin].filter(Boolean).join("  /  "),"#76e2e6",1536,384),checkinIsland.boardAnchor);image.position.z=.01;return image;});
  const counterScreens=careerArrivals.map((entry,i)=>{const image=plane(.94,.54,label(String(i+1).padStart(2,"0"),entry.from,"#65dbed",512,256),checkinIsland.monitorAnchor);image.position.z=.01;return image;});
  // An oval luggage carousel turns continuously while this room is visible.
  const carouselBase=new THREE.Mesh(cylinderGeometry,ink);carouselBase.scale.set(1.9,.65,2.7);carouselBase.position.set(10.5,.35,-26.2);scene.add(carouselBase);
@@ -340,7 +353,18 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   // Shallow projecting shades catch the warm light without closing the walkway.
   block(.90,.07,9.7,-4.51,5.0,z,cream,[0,0,-.12],true);
   for(let stripe=0;stripe<10;stripe++)block(.92,.014,.34,-4.50,5.055,z-4.45+stripe*.98,shop.finish,[0,0,-.12]);
-  const fascia=plane(5.0,.82,canvasTexture((ctx,W,H)=>{ctx.fillStyle="#10282c";ctx.fillRect(0,0,W,H);ctx.fillStyle="#d8b46a";ctx.fillRect(24,24,4,H-48);ctx.font="600 36px Arial";ctx.fillText(shop.city,60,63);ctx.fillStyle="#f2e8d3";ctx.font="700 85px Arial";ctx.fillText(shop.name,60,165,W-120);},1536,256));fascia.position.set(-4.65,5.78,z+1.5);fascia.rotation.y=Math.PI/2;
+  const fascia=plane(6.2,.86,canvasTexture((ctx,W,H)=>{
+   ctx.fillStyle=["#702235","#123334","#142844"][i];ctx.fillRect(0,0,W,H);
+   ctx.fillStyle="#ffd98f";ctx.fillRect(0,7,W,4);ctx.fillRect(0,H-11,W,4);
+   ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 104px Georgia,serif";
+   ctx.fillStyle="#ffedcf";ctx.fillText(shop.name,W/2,H*.52,W*.66);
+   ctx.fillStyle="#ffcd80";
+   for(const x of [W*.18,W*.82]){
+    ctx.save();ctx.translate(x,H/2);ctx.rotate(Math.PI/4);
+    ctx.fillRect(-14,-14,28,28);ctx.restore();
+   }
+  },1536,212));
+  fascia.position.set(-4.65,5.78,z);fascia.rotation.y=Math.PI/2;
   for(let n=0;n<9;n++)block(.035,.26,.055,-4.63,5.00,z-4.2+n*1.05,shop.trim);
   for(let n=0;n<7;n++){block(.035,.025,9.7,-12.5+n*1.1,.14,z,walnut);block(8.2,.025,.035,-9.3,.14,z-4+n*1.3,walnut);}
   for(const x of [-11.5,-8]){rod([x,6.5,z],[x,4.55,z],.025,ink);solid(cylinderGeometry,shop.finish,x,4.5,z,.38,.22,.38);solid(round,lightWarm,x,4.36,z,.28,.08,.28);}
@@ -440,7 +464,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  const travelerKey=new THREE.PointLight("#ffd9a0",12,13,2),travelerRim=new THREE.PointLight("#3a4f8a",4,11,2);scene.add(travelerKey,travelerRim);
  const tetherGeometry=keepGeometry(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]));
  const tether=new THREE.Line(tetherGeometry,keepMaterial(new THREE.LineBasicMaterial({color:"#b7f8f3"})));scene.add(tether);
- const landingShadow=new THREE.Mesh(keepGeometry(new THREE.CircleGeometry(1.1,32)),keepMaterial(new THREE.MeshBasicMaterial({color:"#071728",transparent:true,opacity:.35,depthWrite:false})));landingShadow.rotation.x=-Math.PI/2;landingShadow.position.y=.035;scene.add(landingShadow);
+ const landingShadow=new THREE.Mesh(keepGeometry(new THREE.CircleGeometry(1.1,32)),keepMaterial(new THREE.MeshBasicMaterial({color:"#071728",transparent:true,opacity:.35,depthWrite:false})));landingShadow.name="traveler-contact-shadow";landingShadow.rotation.x=-Math.PI/2;landingShadow.position.y=.035;scene.add(landingShadow);
 
  for(const [mat,matrices] of staticBoxes){const instances=new THREE.InstancedMesh(unitBox,mat,matrices.length);matrices.forEach((matrix,i)=>instances.setMatrixAt(i,matrix));instances.instanceMatrix.needsUpdate=true;instances.computeBoundingSphere();scene.add(instances);}
  for(const [mat,matrices] of staticRods){const instances=new THREE.InstancedMesh(cylinderGeometry,mat,matrices.length);matrices.forEach((matrix,i)=>instances.setMatrixAt(i,matrix));instances.instanceMatrix.needsUpdate=true;instances.computeBoundingSphere();scene.add(instances);}
@@ -504,18 +528,38 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    invalidate();
   }).catch(error=>console.warn(`Terminal ${zone} references unavailable.`,error));
  }
- const travelerBounds=new THREE.Box3();
+ const travelerBounds=new THREE.Box3(),feet=new THREE.Vector3();
+ let lastTime:number|undefined,previousProgress:number|undefined,walkStrength=0,walkPhase=0,heading=0;
  const temp=new THREE.Vector3(),look=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3(),forward=new THREE.Vector3();
  return {scene,camera,photos,
   takePendingProgramRoots(){return pendingProgramRoots.splice(0);},
   update(state){
-   const shared=journeyAt(state.t);state.projectIndex=shared.chapter===2?shared.item:0;
+   const shared=journeyAt(state.t);
    // The desk is selected explicitly, independently of the walk to security.
-   scene.userData.stop=shared.chapter===1?state.experienceIndex:shared.stop;
+   scene.userData.stop=shared.chapter===1?state.experienceIndex:shared.chapter===2?firstProject+state.projectIndex:shared.stop;
    for(const [src,entry]of deferredTextures)if(!entry.started&&state.t>=entry.at)startTexture(src,entry);
    terminalDressing.update(state.time??0,state.reduced);
    architecture.update(state.t,Math.abs(state.lookYaw??0)>.12);
-   let p=clamp(state.t);if(state.reduced)p=p<.24?.20:p<.45?.30:p<.65?.49:p<.72?.665:p<.79?.735:p<.86?.805:.94;
+   let p=clamp(state.t);if(state.reduced)p=p<.24?.20:p<.45?.25:p<.635?.49:p<.72?.665:p<.79?.735:p<.86?.805:.94;
+   const now=state.time??0,elapsed=lastTime===undefined?0:now-lastTime;
+   const dt=clamp(elapsed,0,.08),delta=previousProgress===undefined?0:p-previousProgress;
+   const activeWalk=p>=.24&&!state.reduced&&elapsed>0&&elapsed<.35;
+   const speed=activeWalk?clamp(Math.abs(delta)/dt*9):0;
+   walkStrength=activeWalk?mix(walkStrength,speed,1-Math.exp(-dt*(speed>walkStrength?19:13))):0;
+   walkPhase+=dt*walkStrength*9.5;
+   feet.set(railValue(footpath,p,pathX),.035,railValue(footpath,p,pathZ));
+   const stride=Math.sin(walkPhase),heel=Math.cos(walkPhase*2);
+   let desiredHeading=heading;
+   if(speed>.08){
+    const ahead=p+Math.sign(delta)*.002;
+    const dx=railValue(footpath,ahead,pathX)-feet.x,dz=railValue(footpath,ahead,pathZ)-feet.z;
+    if(Math.hypot(dx,dz)>.001)desiredHeading=Math.atan2(-dx,-dz);
+   }else if(p>=.24){
+    desiredHeading=p<.45?-.28:p<.635?-.71:p<.86?1.00:.03;
+   }
+   const turn=Math.atan2(Math.sin(desiredHeading-heading),Math.cos(desiredHeading-heading));
+   heading+=turn*(!activeWalk?1:1-Math.exp(-dt*13));
+   previousProgress=p;lastTime=now;
    const next=CAMERA.findIndex(key=>key.at>=p),b=CAMERA[next<0?CAMERA.length-1:next],a=CAMERA[Math.max(0,(next<0?CAMERA.length-1:next)-1)];const f=a===b?0:smooth((p-a.at)/(b.at-a.at));
    camera.position.set(...a.position).lerp(temp.set(...b.position),f);look.set(...a.target).lerp(temp.set(...b.target),f);camera.fov=mix(a.fov,b.fov,f)+(state.aspect<.8?9:0);camera.aspect=state.aspect;
    let cameraRoll=mix(a.roll,b.roll,f);
@@ -524,33 +568,35 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
     look.set(flightValue(p,k=>k.target[0]),flightValue(p,k=>k.target[1]),flightValue(p,k=>k.target[2]));
     camera.fov=flightValue(p,k=>k.fov)+(state.aspect<.8?9:0);cameraRoll=flightValue(p,k=>k.roll);
    }
-   if(state.aspect<.8&&p>=.24&&!state.reduced){
+   if(p>=.24&&!state.reduced){
     // Shape-preserving interpolation stays inside the authored corridor bounds
     // and keeps moving between keys instead of stopping at every keyframe.
     camera.position.set(railValue(CAMERA,p,k=>k.position[0]),railValue(CAMERA,p,k=>k.position[1]),railValue(CAMERA,p,k=>k.position[2]));
     look.set(railValue(CAMERA,p,k=>k.target[0]),railValue(CAMERA,p,k=>k.target[1]),railValue(CAMERA,p,k=>k.target[2]));
-    camera.fov=railValue(CAMERA,p,k=>k.fov)+9;cameraRoll=railValue(CAMERA,p,k=>k.roll);
+    camera.fov=railValue(CAMERA,p,k=>k.fov)+(state.aspect<.8?9:0);cameraRoll=railValue(CAMERA,p,k=>k.roll);
    }
-   if(state.aspect<.8&&p>=.24&&p<=.440){
-    const travel=clamp((p-.24)/.168),enter=smooth(clamp((p-.24)/.02)),exit=1-smooth(clamp((p-.408)/.032)),weight=enter*exit;
-    camera.position.lerp(temp.set(mix(.4,7.6,travel),2.0,mix(-18.3,-19.4,travel)-Math.sin(travel*Math.PI)*.7),weight);
-    look.lerp(temp.set(3.45,.65,-26.7),weight);camera.fov=mix(camera.fov,74,weight);
+   if(state.aspect<.8&&p>=.24&&p<.30){
+    const weight=1-smooth(clamp((p-.265)/.035));
+    camera.position.x-=.85*weight;look.x+=1.2*weight;camera.fov=mix(camera.fov,73,weight);
    }
-   if(state.aspect<.8&&p>=.445&&p<=.641){
-    const travel=clamp((p-.45)/.185),enter=smooth(clamp((p-.445)/.018)),exit=1-smooth(clamp((p-.635)/.006)),weight=enter*exit;
-    // Step sideways in front of the monitor before walking through the scanner.
-    const side=enter*(1-smooth(clamp((p-.635)/.003))),forward=enter*(1-smooth(clamp((p-.638)/.003)));
-    camera.position.x=mix(camera.position.x,mix(2.9,7.1,travel),side);
-    camera.position.y=mix(camera.position.y,1.9,weight);
-    camera.position.z=mix(camera.position.z,mix(-32.9,-35.4,travel),forward);
-    look.lerp(temp.set(5.05,.5,-40.6),weight);camera.fov=mix(camera.fov,76,weight);
+   if(state.aspect<.8&&p>=.445&&p<=.535){
+    const weight=smooth(clamp((p-.445)/.025))*(1-smooth(clamp((p-.502)/.033)));
+    camera.position.x+=1.45*weight;camera.position.z+=1.1*weight;
+    look.lerp(temp.set(5.05,.75,-40.6),weight);camera.fov=mix(camera.fov,76,weight);
    }
    if(state.aspect<.8&&p>=.649&&p<=.846){
     const enter=smooth(clamp((p-.649)/.01)),exit=1-smooth(clamp((p-.816)/.01)),weight=enter*exit;
     camera.position.x+=3.5*weight;camera.position.z+=2*weight;look.x-=4.4*weight;look.y+=.65*weight;camera.fov=mix(camera.fov,84,weight);
     // After the invitation, turn toward the neighbouring shop as we walk past it.
     const shop=smooth(clamp((p-.675)/.03))*weight;
-    look.lerp(temp.set(-9.4,2.55,camera.position.z-6),shop);camera.fov=mix(camera.fov,78,shop);
+    look.lerp(temp.set(-7.65,2.55,camera.position.z-7.8),shop);camera.fov=mix(camera.fov,78,shop);
+   }
+   if(walkStrength>.001){
+    // A tiny shoulder shift and heel drop preserve a level horizon. The larger
+    // parallax comes from the camera taking the outside of each turn.
+    camera.position.x+=stride*.065*walkStrength;camera.position.y-=heel*.028*walkStrength;
+    look.lerp(temp.set(feet.x,1.48,feet.z),walkStrength*.65);
+    camera.fov+=2.5*walkStrength;
    }
    const flight=clamp(state.departure);if(flight&&!state.reduced){
     camera.position.lerp(temp.set(1,2.5,-90.5),smooth(flight));look.lerp(temp.set(5,4,-126),flight);
@@ -568,6 +614,11 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    // Practical spill sits at existing displays; only the light changes rooms.
    const practical=p<.45?[[3.45,2.4,-25.8],[-3,5.3,-23.8]]:p<.65?[[5.05,2.35,-40.2],[1.3,2.8,-43]]:p<.86?[[-10.7,2.4,p<.715?-57:p<.785?-67.5:-78],[-4.8,5.3,p<.715?-55.5:p<.785?-66:-76.5]]:[[4.4,3.1,-94],[0,4.5,-101]];
    screenSpill.position.set(...practical[0] as V3);signSpill.position.set(...practical[1] as V3);
+   const atCafe=smooth(clamp((p-.686)/.034))*(1-smooth(clamp((p-.762)/.04)));
+   screenSpill.color.set("#3a4f8a").lerp(cafeLight,atCafe);
+   screenSpill.intensity=3+atCafe*13;
+   signSpill.position.lerp(temp.set(-4.66,3.14,-69.65),atCafe);
+   signSpill.intensity=6+atCafe*10;
    key.position.set(32,16,camera.position.z+12);key.target.position.set(0,0,camera.position.z-20);key.target.updateMatrixWorld();
    const checkin=clamp((p-.24)/.193),security=clamp((p-.45)/.185);
    deskLights.forEach((mesh,i)=>{mesh.visible=i===state.experienceIndex;});activeCompanyBoards.forEach((mesh,i)=>{mesh.visible=i===state.experienceIndex;});counterScreens.forEach((mesh,i)=>{mesh.visible=i===state.experienceIndex;});
@@ -587,30 +638,33 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    animateAirport(state.time??0,state.reduced);
    transitionTravelers.forEach((guest,index)=>{guest.arms[0].rotation.x=state.reduced?-.16:-.16+Math.sin((state.time??0)*.45+index)*.06;});
    setTime=state.time??0;setReduced=state.reduced;
-   if(p>=.29)requestSet("airside");
+   if(p>=.29||scene.userData.ready)requestSet("airside");
    if(p>=.45)requestSet("concourse");
    for(const set of setDressing)set.update(setTime,setReduced);
-   if(p>=.16)requestReferences("checkin");if(p>=.29)requestReferences("security");if(p>=.45)requestReferences("concourse");if(p>=.65)requestReferences("gate");
+   if(p>=.16)requestReferences("checkin");if(p>=.29||scene.userData.ready)requestReferences("security");if(p>=.45)requestReferences("concourse");if(p>=.65)requestReferences("gate");
    counterReferences?.updateSelection(state.experienceIndex);gateReferences?.updateDeparture(state.reduced?0:flight);
    const gateLift=state.reduced?0:smooth(clamp(flight/.20));gateWayfinding.position.y=4.8+gateLift*6.2;
    for(const set of referenceSets)set.update(setTime,setReduced);
    scene.userData.ready=(Boolean(scene.userData.ready)||settledSets.has(p<.45?"atrium":p<.65?"airside":p<.86?"concourse":"airside"))&&Boolean(textureCache.get("/art/terminal-city-v3.webp")?.userData.settled)&&Boolean(palette.texture.userData.settled)&&Boolean(traveler.root.userData.paintLoaded||traveler.root.userData.paintError);scene.userData.stage=shared.stage;
    aircraft.position.set(-8+flight*38,3.5+flight*15,-128-flight*22);aircraft.rotation.set(0,flight*-.08,flight*.14);
-   const hero=clamp(p/.24),landing=smooth(clamp((hero-.72)/.15));const visible=p<.275&&!state.reduced;traveler.root.visible=visible;
-   // Keep NUM_POINT_LIGHTS stable when the hero exits: changing visibility
-   // invalidates every room shader; zero intensity preserves the same lighting.
+   const hero=clamp(p/.24),landing=smooth(clamp((hero-.72)/.15));const visible=p>=.24||!state.reduced;traveler.root.visible=visible;
    travelerKey.intensity=visible?12:0;travelerRim.intensity=visible?4:0;
    if(visible){
     camera.getWorldDirection(forward);right.setFromMatrixColumn(camera.matrixWorld,0);up.setFromMatrixColumn(camera.matrixWorld,1);
-    const distance=4.4+.4*Math.sin(hero*Math.PI),lateral=state.aspect<.8?-.12+Math.sin(hero*Math.PI*2)*.44:1.35+Math.sin(hero*Math.PI*2)*1.25;
-    temp.copy(camera.position).addScaledVector(forward,distance).addScaledVector(right,lateral).addScaledVector(up,-.95+Math.sin(hero*Math.PI)*.6);
-    temp.lerp(new THREE.Vector3(1.7,.035,-24.1-clamp((p-.24)/.035)*.5),landing);temp.y=Math.max(.035,temp.y);
-    traveler.root.position.copy(temp);traveler.root.rotation.set(0,Math.atan2(-forward.x,-forward.z)+Math.sin(hero*Math.PI*2)*.32*(1-landing),0);
-    traveler.update(hero,state.time??hero*6,landing);traveler.root.updateMatrixWorld(true);
-    if(hero>.72){travelerBounds.setFromObject(traveler.root);traveler.root.position.y+=Math.max(0,.035-travelerBounds.min.y);traveler.root.updateMatrixWorld(true);}
+    if(p>=.24){
+     traveler.root.position.copy(feet);traveler.root.rotation.set(0,heading,0);
+     traveler.walk(walkPhase,walkStrength);tether.visible=false;
+    }else{
+     const distance=4.4+.4*Math.sin(hero*Math.PI),lateral=state.aspect<.8?-.12+Math.sin(hero*Math.PI*2)*.44:1.35+Math.sin(hero*Math.PI*2)*1.25;
+     temp.copy(camera.position).addScaledVector(forward,distance).addScaledVector(right,lateral).addScaledVector(up,-.95+Math.sin(hero*Math.PI)*.6);
+     temp.lerp(feet,landing);temp.y=Math.max(.035,temp.y);
+     traveler.root.position.copy(temp);traveler.root.rotation.set(0,Math.atan2(-forward.x,-forward.z)+Math.sin(hero*Math.PI*2)*.32*(1-landing),0);
+     traveler.update(hero,state.time??hero*6,landing);traveler.root.updateMatrixWorld(true);
+     if(hero>.72){travelerBounds.setFromObject(traveler.root);traveler.root.position.y+=Math.max(0,.035-travelerBounds.min.y);}
+     traveler.raisedHand.getWorldPosition(temp);
+     const rope=tetherGeometry.getAttribute("position") as THREE.BufferAttribute;rope.setXYZ(0,2,11.8,-6);rope.setXYZ(1,temp.x,temp.y,temp.z);rope.needsUpdate=true;tetherGeometry.computeBoundingSphere();tether.visible=hero>=.20&&hero<.54;
+    }
     travelerKey.position.copy(traveler.root.position).addScaledVector(right,2).addScaledVector(up,2.8).addScaledVector(forward,-1.7);travelerRim.position.copy(traveler.root.position).addScaledVector(right,-1.8).addScaledVector(up,2).addScaledVector(forward,1.4);
-    traveler.raisedHand.getWorldPosition(temp);
-    const rope=tetherGeometry.getAttribute("position") as THREE.BufferAttribute;rope.setXYZ(0,2,11.8,-6);rope.setXYZ(1,temp.x,temp.y,temp.z);rope.needsUpdate=true;tetherGeometry.computeBoundingSphere();tether.visible=hero>=.20&&hero<.54;
     landingShadow.position.set(traveler.root.position.x,.035,traveler.root.position.z);landingShadow.visible=true;landingShadow.scale.setScalar(.45+landing*.35);
    }else{tether.visible=false;landingShadow.visible=false;}
    // Apply user orientation after choreographing the traveler: looking behind

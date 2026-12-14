@@ -5,6 +5,7 @@ export interface FilmTraveler3D {
   root: THREE.Group;
   raisedHand: THREE.Object3D;
   update: (hero: number, time: number, grounded: number) => void;
+  walk: (phase: number, strength: number) => void;
   dispose: () => void;
 }
 
@@ -263,13 +264,14 @@ export function createFilmTraveler3D(options: { loader?: THREE.TextureLoader; in
  }
  const leftLeg=leg(-1),rightLeg=leg(1);
  const suitcase=joint(rightArm.grip,"suitcase-inertia");
- for(const side of [-1,1]){const rail=mesh(suitcase,new THREE.CylinderGeometry(.009,.009,.25,8),palette.metal);rail.position.set(side*.07,-.13,0);}
+ const rails=joint(suitcase,"telescoping-rails"),caseShell=joint(suitcase,"rolling-case");
+ for(const side of [-1,1]){const rail=mesh(rails,new THREE.CylinderGeometry(.009,.009,.25,8),palette.metal);rail.position.set(side*.07,-.13,0);}
  const handle=cloth(suitcase,[[-.014,.09,.025],[.012,.09,.025]],palette.black,0);
  handle.position.z=.002;
- cloth(suitcase,[[-.25,.13,.07],[-.28,.173,.10],[-.68,.173,.105],[-.75,.13,.079]],palette.red,.008);
- for(const side of [-1,1]){cord(suitcase,[[side*.13,-.255,.075],[side*.17,-.30,.105],[side*.17,-.68,.11],[side*.13,-.747,.08]],.009,palette.black);for(const z of [-.072,.072]){const wheel=mesh(suitcase,new THREE.CylinderGeometry(.035,.035,.027,12),palette.black);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.13,-.775,z);}}
- for(const x of [-.085,0,.085])cord(suitcase,[[x,-.285,.105],[x,-.36,.112],[x,-.65,.112],[x,-.72,.096]],.0055,palette.coral);
- cord(suitcase,[[0,-.25,-.08],[0,-.36,-.108],[0,-.68,-.108],[0,-.75,-.08]],.006,palette.black);
+ cloth(caseShell,[[-.25,.13,.07],[-.28,.173,.10],[-.68,.173,.105],[-.75,.13,.079]],palette.red,.008);
+ for(const side of [-1,1]){cord(caseShell,[[side*.13,-.255,.075],[side*.17,-.30,.105],[side*.17,-.68,.11],[side*.13,-.747,.08]],.009,palette.black);for(const z of [-.072,.072]){const wheel=mesh(caseShell,new THREE.CylinderGeometry(.035,.035,.027,12),palette.black);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.13,-.775,z);}}
+ for(const x of [-.085,0,.085])cord(caseShell,[[x,-.285,.105],[x,-.36,.112],[x,-.65,.112],[x,-.72,.096]],.0055,palette.coral);
+ cord(caseShell,[[0,-.25,-.08],[0,-.36,-.108],[0,-.68,-.108],[0,-.75,-.08]],.006,palette.black);
  // Merge static surface pieces within each joint: articulation is retained, draw calls stay bounded.
  function batch(group:THREE.Object3D){
   for(const child of [...group.children])if(!(child instanceof THREE.Mesh)&&child.children.length)batch(child);
@@ -292,6 +294,7 @@ export function createFilmTraveler3D(options: { loader?: THREE.TextureLoader; in
  }
  function update(hero:number,time:number,grounded:number){
   if(dead)return;
+  caseShell.position.y=0;rails.scale.y=1;
   const actualHero=clamp(hero),h=Math.floor(actualHero*72)/72,ground=clamp(grounded);
   samplePose(h,pose);samplePose(actualHero,carrier);
   // The moving body frame follows the unquantized arc; only the performed joint poses hold on twos.
@@ -313,6 +316,40 @@ export function createFilmTraveler3D(options: { loader?: THREE.TextureLoader; in
   for(const sole of soles){sole.getWorldPosition(temp).applyMatrix4(inverse);lowest=Math.min(lowest,temp.y);}
   body.position.y-=lowest*ground;
   root.userData.hero=actualHero;root.userData.poseFrame=Math.floor(actualHero*72);root.userData.pose=h<.45?"swing":h<.78?"release":h<.98?"landing":"standing";
+ }
+ const inverseRoot=new THREE.Matrix4();
+ function walk(phase:number,strength:number){
+  if(dead)return;
+  const amount=strength<.003?0:strength;
+  if(amount===0&&root.userData.pose==="waiting")return;
+  const swing=Math.sin(phase)*amount,shift=Math.cos(phase)*amount;
+  body.position.set(.027*shift,1,0);body.rotation.set(-.075*amount,.065*swing,.035*shift);
+  torso.rotation.set(.025*amount,-.12*swing,0);head.rotation.set(.035*amount,.045*swing,-.025*shift);
+  function step(leg:typeof leftLeg,side:number){
+   const kneeLift=Math.max(0,Math.cos(phase)*side)*amount;
+   const hip=.018+side*.55*swing,knee=-.035-.74*kneeLift;
+   leg.hip.rotation.set(hip,0,side*.035);leg.knee.rotation.x=knee;
+   leg.ankle.rotation.x=-hip-knee-.17*kneeLift;
+  }
+  step(leftLeg,-1);step(rightLeg,1);
+  leftArm.shoulder.rotation.set(.03+.58*swing,0,-.11);
+  leftArm.elbow.rotation.x=.10+.24*amount;
+  rightArm.shoulder.rotation.set(-.11-.31*amount-.08*swing,0,.17);
+  rightArm.elbow.rotation.x=.045+.09*amount;
+  pack.rotation.set(.035*amount+.018*Math.cos(phase*2)*amount,0,-.026*shift);
+  root.updateWorldMatrix(true,false);inverseRoot.copy(root.matrixWorld).invert();
+  let lowest=Infinity;
+  for(const sole of soles)lowest=Math.min(lowest,sole.getWorldPosition(temp).applyMatrix4(inverseRoot).y);
+  body.position.y-=lowest;
+  const tilt=-.055-.30*amount;
+  root.getWorldQuaternion(rootRotation);rightArm.grip.getWorldQuaternion(gripRotation);
+  suitcase.quaternion.copy(gripRotation.invert()).multiply(rootRotation).multiply(caseRotation.setFromEuler(caseEuler.set(tilt,0,0)));
+  // Extend the handle from the wrist to the wheel axle while the pelvis rises
+  // and falls. The case keeps its dimensions and its rear wheels on the tile.
+  const gripHeight=rightArm.grip.getWorldPosition(temp).applyMatrix4(inverseRoot).y;
+  caseShell.position.y=.775-(gripHeight-.035-.072*Math.abs(Math.sin(tilt)))/Math.cos(tilt);
+  rails.scale.y=1-caseShell.position.y/.25;
+  root.userData.pose=amount?"walking":"waiting";
  }
  update(1,0,1);
  // Bake projection coordinates once in the standing bind pose. They then travel with each joint.
@@ -341,5 +378,5 @@ export function createFilmTraveler3D(options: { loader?: THREE.TextureLoader; in
   object.geometry.setAttribute("paintProjection",new THREE.BufferAttribute(projection,3));
   object.geometry.setAttribute("clothRegion",new THREE.BufferAttribute(new Float32Array(position.count).fill(cloth?region:0),1));
  });
- return{root,raisedHand:leftArm.grip,update,dispose(){if(dead)return;dead=true;originalPaint.value?.dispose();hair.dispose();for(const skeleton of skeletons)skeleton.dispose();for(const geometry of geometries)geometry.dispose();for(const material of materials)material.dispose();root.clear();}};
+ return{root,raisedHand:leftArm.grip,update,walk,dispose(){if(dead)return;dead=true;originalPaint.value?.dispose();hair.dispose();for(const skeleton of skeletons)skeleton.dispose();for(const geometry of geometries)geometry.dispose();for(const material of materials)material.dispose();root.clear();}};
 }

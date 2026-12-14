@@ -21,12 +21,12 @@ export function IntroSequence({ p, reduced, onEnter }: { p: MotionValue<number>;
   });
 
   if (reduced) return <div className="ix-root ix-reduced" data-intro-beat={beat}>
-    <div className="ix-static-copy"><p className="sv-eyebrow">{PAINTED_COPY.alrightLetSDoThisOneMoreTime}</p><h1>{PAINTED_COPY.iM}<span>{PAINTED_COPY.ammarAdamLabel}</span></h1><p>{PAINTED_COPY.iStudyCsAmpFinanceAtWaterloo}<br />{PAINTED_COPY.iBuildAiToolsAtSagardAndBring}</p><button onClick={onEnter}>{PAINTED_COPY.hereSTheStorySoFar}<span aria-hidden="true">{PAINTED_COPY.arrowLabel}</span></button></div>
+    <div className="ix-static-copy"><p className="sv-eyebrow">{PAINTED_COPY.alrightLetSDoThisOneMoreTime}</p><h1>{PAINTED_COPY.iM}<span>{PAINTED_COPY.ammarAdamLabel}</span></h1><p>{PAINTED_COPY.iStudyCsAmpFinanceAtWaterloo}<br />{PAINTED_COPY.currentRole}</p><button onClick={onEnter}>{PAINTED_COPY.hereSTheStorySoFar}<span aria-hidden="true">{PAINTED_COPY.arrowLabel}</span></button></div>
     <img className="ix-static-kid" src="/art/traveler-v2.webp" width={683} height={1024} alt="" aria-hidden="true" />
   </div>;
 
   return <div className="ix-root" data-intro-beat={beat}>
-    <h1 className="ix-sr-only">{PAINTED_COPY.iMAmmarAdamCsAmpFinanceAt}</h1>
+    <h1 className="ix-sr-only">{PAINTED_COPY.ammarAdam}. {PAINTED_COPY.iStudyCsAmpFinanceAtWaterloo} {PAINTED_COPY.currentRole}</h1>
     <motion.div className="ix-floor-streak" style={{ x: floorX }} aria-hidden="true" />
     <div className="ix-architecture" aria-hidden="true">
       <TerminalFlyby p={p} start={.025} end={.29} side={1} label="GATES 01—03" />

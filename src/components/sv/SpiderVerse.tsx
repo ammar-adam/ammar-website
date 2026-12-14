@@ -18,9 +18,26 @@ import "./film-type.css";
 import "./mobile-airport.css";
 
 const TerminalWorld = dynamic(() => import("./TerminalWorld").then(module => module.TerminalWorld), { ssr: false });
-const firstExperience = JOURNEY_STOPS.findIndex(stop => stop.chapter === 1 && stop.item === 3);
+const firstExperience = JOURNEY_STOPS.findIndex(stop => stop.chapter === 1);
 const defaultStops = [0, firstExperience, JOURNEY_STOPS.findIndex(stop => stop.chapter === 2),
   JOURNEY_STOPS.findIndex(stop => stop.chapter === 3 && stop.item === 1), JOURNEY_STOPS.length - 1];
+// Each value is the instant the camera passes beneath an arch. On a longer
+// jump, match the departing arch to the arriving one and skip the middle
+// stretch. Reverse trips and clicks during a walk start from the live camera.
+const thresholds = [.378, .603, .850];
+function walkingPath(start: number, end: number) {
+  const direction = Math.sign(end - start);
+  const crossings = thresholds.filter(at => (at - start) * direction > .035 && (end - at) * direction > .035);
+  if (direction < 0) crossings.reverse();
+  const exit = crossings[0] ?? end;
+  const skip = (crossings.at(-1) ?? end) - exit;
+  const distance = end - start - skip;
+  return (fraction: number) => {
+    const position = start + fraction * distance;
+    return (position - exit) * direction > 0 ? position + skip : position;
+  };
+}
+
 const introFlag = "afa-intro-seen";
 const motionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)");
 const subscribeMotion = (update: () => void) => {
@@ -74,19 +91,23 @@ export function SpiderVerse() {
   const fly = useCallback((index: number, instant = false, hideCaptions = true) => {
     flight.current?.stop();
     const stop = JOURNEY_STOPS[index];
-    // The five companies share a counter. Keep the traveler and sign in frame
-    // while the display changes, and save the longer walk for the next room.
-    const progress = stop.chapter === 1 ? .244 + stop.item * .004 : stop.at;
-    if (instant || readReduced() || Math.abs(t.get() - progress) < .0005) {
+    // Each company shares a check-in desk; each project shares the screening monitor.
+    const progress = stop.chapter === 1 ? .244 + stop.item * .004 :
+      stop.chapter === 2 ? .480 + stop.item * .007 : stop.at;
+    const distance = Math.abs(t.get() - progress);
+    const rendered = !!track.current?.querySelector('.terminal-world[data-fallback="0"]');
+    if (instant || !rendered || readReduced() || distance < .0005) {
       t.jump(progress);
       setTravelling(false);
       return;
     }
+    const path = walkingPath(t.get(), progress);
     setTravelling(hideCaptions);
-    flight.current = animate(t, progress, {
-      duration: Math.min(.52, .24 + Math.abs(t.get() - progress) * .9),
-      ease: [.35, .04, .23, 1],
-      onComplete: () => { flight.current = null; setTravelling(false); },
+    flight.current = animate(0, 1, {
+      duration: hideCaptions ? Math.min(1.06, .45 + distance * 2.35) : .32,
+      ease: [.28, .06, .52, 1],
+      onUpdate: fraction => t.set(path(fraction)),
+      onComplete: () => { t.set(progress); flight.current = null; setTravelling(false); },
     });
   }, [t]);
 
@@ -117,8 +138,7 @@ export function SpiderVerse() {
     setReady(true);
     if (!entryGlide.current) return;
     entryGlide.current = false;
-    const rendered = !!track.current?.querySelector('.terminal-world[data-fallback="0"]');
-    fly(targetStop.current, !rendered, false);
+    fly(targetStop.current, false, false);
   }, [fly]);
 
   const navigate = useCallback((room: number) => {

@@ -9,11 +9,17 @@ async function checkProfile(page) {
   const writing = page.locator('.short-writing');
   assert.equal(await writing.getAttribute('href'), '/writing');
 
+  await page.getByRole('tab', {name: 'Experience'}).press('ArrowRight');
+  await page.getByRole('tab', {name: 'Projects', selected: true}).waitFor();
   const project = page.locator('[data-short-project="backseat"]');
   await project.locator('summary').click();
   await project.getByRole('link', { name: /View Project/ }).waitFor();
   await project.locator('summary').click();
 
+  await page.getByRole('tab', {name: 'Experience'}).click();
+  const work = page.locator('[data-short-role="brokerplus"]');
+  await work.getByText('Incoming first engineering hire').waitFor();
+  assert.equal(await work.locator('summary').count(), 0);
   await writing.click();
   await page.waitForURL('**/writing');
   await page.getByRole('heading', { name: 'Writing', exact: true }).waitFor();
@@ -67,8 +73,10 @@ async function checkShortPage(browser, origin) {
       lowercaseStyles: [...document.querySelectorAll('*')].filter(el => getComputedStyle(el).textTransform === 'lowercase').length,
       text: document.body.innerText,
     }));
-    assert.ok(result.bioLinks > 0, 'Expected a link in the bio');
-    assert.equal(await page.locator('[data-short-role]').count(), 5);
+    assert.equal(result.bioLinks, 3);
+    await page.locator('a[href*="beliapp.com"]').waitFor();
+    await page.locator('a[href*="liverpool"]').waitFor();
+    assert.equal(await page.locator('[data-short-role]').count(), 6);
     assert.equal(await page.locator('[data-short-project]').count(), 4);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Unexpected horizontal overflow');
     if (!mobile) assert.ok(result.scrollHeight <= 1020, 'Collapsed desktop profile exceeds 1020 pixels');

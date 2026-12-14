@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FilmMaterialPalette } from "./film-materials";
+import { careerArrivals } from "@/data/arrivals";
 
 export interface FilmCheckinState {
   time?: number;
@@ -180,10 +181,11 @@ export function createFilmCheckin(materials: FilmMaterialPalette): FilmCheckin {
   const boardAnchor = new THREE.Group(); boardAnchor.name = "checkin-board-content";
   boardAnchor.position.set(0, 3.30, -1.018); root.add(boardAnchor);
   const indicators: THREE.Mesh[] = [];
-  for (let i = 0; i < 5; i++) {
-    box(.11, .035, .025, materials.ink, -.34 + i * .17, 2.66, -1.012, .008);
+  for (let i = 0; i < careerArrivals.length; i++) {
+    const x = (i - (careerArrivals.length - 1) / 2) * .17;
+    box(.11, .035, .025, materials.ink, x, 2.66, -1.012, .008);
     const light = dynamicMesh(roundBox(.11, .035, .025, .008), materials.warmLight);
-    light.position.set(-.34 + i * .17, 2.66, -.996); indicators.push(light);
+    light.position.set(x, 2.66, -.996); indicators.push(light);
   }
 
   // Customer-facing monitor, on a sculpted tilted support instead of a floating card.
@@ -232,7 +234,7 @@ export function createFilmCheckin(materials: FilmMaterialPalette): FilmCheckin {
   const update = (state: FilmCheckinState) => {
     const time = state.reduced ? 0 : state.time ?? 0;
     const progress = state.reduced ? 0 : THREE.MathUtils.clamp(state.progress ?? 0, 0, 1);
-    const index = THREE.MathUtils.clamp(Math.round(state.selectedIndex ?? 0), 0, 4);
+    const index = THREE.MathUtils.clamp(Math.round(state.selectedIndex ?? 0), 0, indicators.length - 1);
     indicators.forEach((indicator, i) => { indicator.visible = i === index; });
     monitorPivot.rotation.y = state.reduced ? 0 : Math.sin(progress * Math.PI) * -.07;
     const shift = (time * .48 + progress * .24) % .205;

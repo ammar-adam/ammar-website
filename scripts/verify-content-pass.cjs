@@ -76,7 +76,7 @@ async function checkRooms(page, origin, label, mobile) {
   const stops = page.locator('.tour-stop');
   await waitForRoom(page, rooms[0]);
   assert.equal(await stops.count(), rooms.length);
-  await page.locator('[data-experience-detail="openai"]').waitFor();
+  await page.locator('[data-experience-detail="brokerplus"]').waitFor();
   const records = [];
   for (const room of rooms) {
     if (room.chapter > 1) {

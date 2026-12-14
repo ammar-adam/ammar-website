@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { addTerminalLettering } from "./terminal-lettering";
 import { createWallPaint } from "./film-wall-paint";
 import type { FilmMaterialPalette } from "./film-materials";
 import { ensurePaintUV } from "./film-paint-uv";
@@ -122,10 +123,56 @@ function ceilingBaffle(set: Builder, center: SetVector, width: number, depth: nu
   }
 }
 
+function dressCafe(set: Builder) {
+  // A brass rail and fine oak slats behind the photos run into the soffit.
+  for (let i = 0; i < 35; i++) set.box([.145, 3.25, .085], [-13.05 + .231 * i, 3.98, -72.08], "walnut");
+  for (const y of [2.44, 4.89]) set.box([8.20, .039, .11], [-9.18, y, -71.98], "warmLight");
+  for (const x of [-13, -5.58]) set.rod([x,5.52,-72.18], [x,5.52,-71.73], .043, "gold");
+  // Double-sided blade sign projects from the end post of the stall.
+  const face: SetVector = [Math.PI / 2, 0, .36];
+  set.rod([-4.84, 4.39, -72.10], [-4.45, 4.39, -71.97], .045, "gold");
+  set.rod([-4.84, 3.97, -72.10], [-4.45, 3.97, -71.97], .045, "gold");
+  set.add(new THREE.CylinderGeometry(.696, .696, .13, 32), "ink", [-3.95,4.18,-71.85], face);
+  set.add(new THREE.TorusGeometry(.684, .027, 6, 36), "gold", [-3.98,4.18,-71.78], [0,-.36,0]);
+
+  // A short cord of warm bulbs just below the awning.
+  for (let bay = 0; bay < 3; bay++) {
+    const start = -71.83 + bay * 2.8;
+    const point = (t: number): SetVector => [-4.34, 4.80 - .22 * Math.sin(Math.PI * t), start + 2.8 * t];
+    for (let i = 0; i < 6; i++) {
+      set.rod(point(i / 6), point((i + 1) / 6), .012, "ink");
+      const [x, y, z] = point((i+.5) / 6);
+      set.box([.055,.075,.055], [x,y-.025,z], "ink");
+      set.add(new THREE.SphereGeometry(.056, 8, 6), "warmLight", [x,y-.096,z], [0,0,0], [1,1.27,1], false);
+    }
+  }
+  // One planter outside each end of the row of shops, clear of the suitcase lane.
+  for (const [x,z] of [[-4.85,-73.24],[-5.6,-55.65]]) {
+    set.add(new THREE.CylinderGeometry(.45,.34,.83,16), "coral", [x,.42,z]);
+    set.add(new THREE.CylinderGeometry(.465,.465,.065,16), "gold", [x,.81,z]);
+    set.add(new THREE.CylinderGeometry(.42,.42,.04,16), "walnut", [x,.85,z]);
+    for (let i = 0; i < 13; i++) {
+      const a = i * 2.4, dx = Math.sin(a), dz = Math.cos(a);
+      const h = 1.74 + .6 * Math.sin(i * 1.65);
+      set.rod([x,.83,z], [x+dx*.32,h,z+dz*.32], .018, "sage");
+      const leaf = new THREE.SphereGeometry(1, 7, 5);
+      leaf.scale(.145, .52, .034);
+      leaf.rotateX(1.02 - .72 * (h - 1.8));
+      set.add(leaf, "sage", [x+dx*.54,h+.15,z+dz*.54], [0,a,.16]);
+    }
+  }
+}
+
 /** Four coordinated physical installations; call only as each room approaches.
  * Fixed geometry merges into a small number of palette/shadow batches per room. */
 export async function createFilmRoomArt(palette: FilmMaterialPalette, room: FilmArtRoom): Promise<FilmSet> {
-  const set = createSetBuilder(palette, `architectural-art-${room}`);
+  const leaves = room === "concourse" ? palette.sage.clone() : null;
+  if (leaves) {
+    leaves.color.set("#36988a");
+    leaves.onBeforeCompile = palette.sage.onBeforeCompile;
+    leaves.customProgramCacheKey = palette.sage.customProgramCacheKey;
+  }
+  const set = createSetBuilder(leaves ? { ...palette, sage: leaves } : palette, `architectural-art-${room}`);
   const front = (position: SetVector) => localSurface(set, position);
   const left = (position: SetVector) => localSurface(set, position, [0, Math.PI / 2, 0]);
 
@@ -164,8 +211,7 @@ export async function createFilmRoomArt(palette: FilmMaterialPalette, room: Film
     niche(front([-12.40, 3.67, -61.12]), 1.55, 2.15, 2);
     niche(front([-12.40, 3.67, -83.12]), 1.55, 2.15, 0);
     cityRelief(left([-13.25, 7.38, -67.6]), 26.5, .82, 2);
-    // Movie posters and 05 wayfinding end below y5; this upper relief clears both.
-    // The upper back wall carries Karachi street art above the movie posters.
+    dressCafe(set);
   } else {
     // Quiet broad sails settle the final room. Rear detailing stays entirely on
     // the solid transom above y9, preserving glass, aircraft and painted skyline.
@@ -184,7 +230,11 @@ export async function createFilmRoomArt(palette: FilmMaterialPalette, room: Film
   const root = set.finish(); root.userData.architecturalArt = room;
   root.userData.drawCalls = root.children.length;
   root.userData.design = room === "checkin" ? "Suspended acoustic panels" : room === "security" ? "Measured screening ribs" : room === "concourse" ? "Connected retail frieze" : "Quiet horizon sails";
-  const paint = await createWallPaint(palette, room);
+  const [paint] = await Promise.all([
+    createWallPaint(palette, room),
+    document.fonts.load("700 24px FilmHand").catch(() => undefined),
+  ]);
+  const removePrints = addTerminalLettering(root, room);
   root.add(paint.root);
-  return { groups: [root], update() {}, dispose() { paint.dispose(); set.dispose(); } };
+  return { groups: [root], update() {}, dispose() { removePrints(); leaves?.dispose(); paint.dispose(); set.dispose(); } };
 }

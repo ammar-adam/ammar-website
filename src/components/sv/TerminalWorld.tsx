@@ -123,7 +123,7 @@ export function TerminalWorld({active=true,t,reduced,experienceIndex,projectInde
    roomVisibility.restore();
    const state=view.current;world.update({t:motionValues.current.t.get(),departure:motionValues.current.departure.get(),reduced:state.reduced,experienceIndex:state.experienceIndex,projectIndex:state.projectIndex,aspect:w/h,viewportHeight:h,time:(performance.now()-started)/1000,lookYaw:look.yaw,lookPitch:look.pitch});
 
-   roomVisibility.apply(motionValues.current.t.get(),Math.abs(look.yaw)>.12);
+   roomVisibility.apply(world.camera.position.z,Math.abs(look.yaw)>.12);
    const progress=motionValues.current.t.get(),moving=Math.abs(progress-lastProgress)>.000015;
    const rush=Math.exp(-Math.pow((progress-.055)/.027,2))*.75+Math.exp(-Math.pow((progress-.145)/.026,2))*.9;
    postMaterial.uniforms.uMotion.value=state.reduced||!moving||progress>=.24?0:Math.min(1,rush);postMaterial.uniforms.uTime.value=state.reduced?0:(performance.now()-started)/1000;lastProgress=progress;

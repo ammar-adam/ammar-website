@@ -118,17 +118,17 @@ export function TerminalDirectory({ open, onClose, initialTab = "experience" }: 
           <div className="td-grid">
             {arrivals.map((arrival, index) => (
               <article className="td-card" key={arrival.slug}>
-                <div className="td-card-meta"><span>{String(index + 1).padStart(2, "0")}</span><span>{arrival.origin}</span></div>
+                <div className="td-card-meta"><span>{String(index + 1).padStart(2, "0")}</span>{arrival.origin && <span>{arrival.origin}</span>}</div>
                 <h3>{arrival.from}</h3>
                 <p className="td-role">{arrival.detailTitle ?? arrival.title}</p>
-                <p className="td-description">{arrival.impact}</p>
-                <p className="td-description td-detail">{arrival.details}</p>
-                <div className="td-links">
+                {arrival.impact && <p className="td-description">{arrival.impact}</p>}
+                {arrival.details && <p className="td-description td-detail">{arrival.details}</p>}
+                {(arrival.fromUrl || Boolean(arrival.links?.length)) && <div className="td-links">
                   {arrival.fromUrl && <a href={arrival.fromUrl} target="_blank" rel="noreferrer">{PAINTED_COPY.website}<span aria-hidden="true">{PAINTED_COPY.arrowLabel}</span><span className="td-sr-only"> {PAINTED_COPY.for}{arrival.from} {PAINTED_COPY.opensInANewTab}</span></a>}
                   {arrival.links?.filter((link) => link.url !== arrival.fromUrl).map((link) => (
                     <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <span aria-hidden="true">{PAINTED_COPY.arrowLabel}</span><span className="td-sr-only"> {PAINTED_COPY.opensInANewTab}</span></a>
                   ))}
-                </div>
+                </div>}
               </article>
             ))}
           </div>

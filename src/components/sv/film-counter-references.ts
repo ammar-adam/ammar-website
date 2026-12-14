@@ -1,5 +1,6 @@
 
 import { PAINTED_COPY } from "@/data/copy";
+import { careerArrivals } from "@/data/arrivals";
 import * as THREE from "three";
 import type { FilmMaterialPalette } from "./film-materials";
 import type { FilmSet } from "./film-set-builder";
@@ -11,13 +12,13 @@ export interface CounterReferences extends FilmSet { updateSelection: (index: nu
  * edge of the existing service island and swap with its existing company board. */
 export function createCounterReferences(palette: FilmMaterialPalette, references: readonly PropReference[], invalidate: () => void): CounterReferences {
   const assemblies: ReturnType<typeof createReferenceAssembly>[] = [];
-  const selected: { root: THREE.Group; index: number }[] = [];
-  const add = (id: string, index: number, build: (assembly: ReturnType<typeof createReferenceAssembly>) => void) => {
+  const selected: { root: THREE.Group; employer: string }[] = [];
+  const add = (id: string, employer: string, build: (assembly: ReturnType<typeof createReferenceAssembly>) => void) => {
     const row = references.find(reference => reference.id === id); if (!row) return;
-    const assembly = createReferenceAssembly(palette, row); build(assembly); assembly.finish(); if(id==="alpen-difc")assembly.root.scale.multiplyScalar(.55); assemblies.push(assembly); selected.push({ root: assembly.root, index });
+    const assembly = createReferenceAssembly(palette, row); build(assembly); assembly.finish(); if(id==="alpen-difc")assembly.root.scale.multiplyScalar(.55); assemblies.push(assembly); selected.push({ root: assembly.root, employer });
   };
 
-  add("alpen-difc", 0, ({ set, print }) => {
+  add("alpen-difc", "alpen-capital", ({ set, print }) => {
     // The lanyard hangs from a short brass desk hook, with a visible loop and clip.
     set.box([.22, .04, .20], [0, .02, -.10], "steel", [0, 0, 0], .025);
     set.rod([0, .04, -.10], [0, 1.02, -.10], .017, "gold");
@@ -37,7 +38,7 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
     }, [{ text: "DIFC", height: .155, center: [0, .223, 0] }], [0, .25, .080]);
   });
 
-  add("alpen-model", 0, ({ set, print }) => {
+  add("alpen-model", "alpen-capital", ({ set, print }) => {
     set.box([.99, .012, .88], [0, .018, 0], "ivory");
     print(.94, .84, (ctx, w, h) => {
       printBase(ctx, w, h);
@@ -50,13 +51,13 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
     }, [], [0, .027, 0], [-Math.PI/2, 0, 0]);
   });
 
-  add("alpen-business-cards", 0, ({ set }) => {
+  add("alpen-business-cards", "alpen-capital", ({ set }) => {
     // Bone stock, a restrained engraved rule and a visible deckled stack.
     for (let layer = 0; layer < 5; layer++) set.box([.36, .012, .22], [layer * .006, .02 + layer * .014, 0], "ivory", [0, -.13, 0]);
     set.box([.24, .003, .009], [.03, .09, 0], "steel", [0, -.13, 0]);
   });
 
-  add("datastealth-dashboard", 1, ({ set, print }) => {
+  add("datastealth-dashboard", "datastealth", ({ set, print }) => {
     set.box([.64, .045, .44], [0, .025, -.09], "steel", [0, 0, 0], .035);
     set.rod([0, .05, -.12], [0, .43, -.12], .055, "steel");
     set.box([1.55, 1.0, .12], [0, .79, -.04], "ink", [0, 0, 0], .055);
@@ -71,7 +72,7 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
     }, [{ text: "SALES", height: .167, center: [0, .299, 0] }], [0, .79, .025], [0, 0, 0], true);
   });
 
-  add("sagard-kyc", 2, ({ set, print }) => {
+  add("sagard-kyc", "sagard", ({ set, print }) => {
     set.box([1.19, .06, .37], [0, .03, -.07], "steel", [0, 0, 0], .025);
     set.box([1.12, .94, .055], [0, .49, .025], "gold", [-.08, 0, 0], .02);
     set.box([.43, .10, .055], [-.29, 1.0, -.015], "gold", [-.08, 0, 0], .015);
@@ -86,7 +87,7 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
     set.box([.25, .055, .15], [.67, .045, .08], "coral", [0, -.12, 0], .016);
   });
 
-  add("openai-devday", 3, ({ set, print }) => {
+  add("openai-devday", "openai", ({ set, print }) => {
     set.box([.20, .035, .20], [0, .02, -.13], "steel", [0, 0, 0], .022);
     set.rod([0, .04, -.13], [0, 1.33, -.13], .015, "gold");
     set.rod([0, 1.33, -.13], [0, 1.33, .01], .015, "gold");
@@ -101,7 +102,7 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
     }, [{ text: "DevDay", height: .150, center: [0, .13, 0] }], [0, .55, .060]);
   });
 
-  add("openai-handheld", 3, ({ set }) => {
+  add("openai-handheld", "openai", ({ set }) => {
     // A generic handheld: no brand, mascot or familiar startup screen.
     set.box([.54, .81, .12], [0, .40, 0], "ivory", [-.12, 0, -.12], .07);
     set.box([.43, .36, .025], [-.007, .57, .081], "ink", [-.12, 0, -.12], .025);
@@ -113,7 +114,10 @@ export function createCounterReferences(palette: FilmMaterialPalette, references
     set.box([.55, .04, .31], [0, .02, -.04], "steel", [0, 0, 0], .025);
   });
 
-  const updateSelection = (index: number) => { selected.forEach(item => { item.root.visible = item.index === index; }); };
+  const updateSelection = (index: number) => {
+    const employer = careerArrivals[index]?.slug;
+    selected.forEach(item => { item.root.visible = item.employer === employer; });
+  };
   updateSelection(0); queueMicrotask(invalidate);
   return { groups: assemblies.map(assembly => assembly.root), update: () => {}, updateSelection, dispose: () => assemblies.forEach(assembly => assembly.dispose()) };
 }

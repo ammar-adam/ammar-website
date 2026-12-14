@@ -337,6 +337,22 @@ export function createFilmArchitecture(materials: FilmArchitectureMaterials, inv
     });
     stroke(doorHead(.015, .43), .040, portal.zone);
     stroke(doorHead(.49, .985), .040, portal.zone);
+
+    // Recessed lights in the jambs and parallel strips in the terrazzo give
+    // the eye a nearby point of reference when walking between rooms.
+    const trace = doorHead(.012, .988).map(([x,y,z]): V3 => [x,y-.083,z+.028]);
+    stroke(trace, .072, portal.zone, "warmLight");
+    for (const side of [-1, 1]) {
+      const jamb = side < 0 ? left - .12 : right + .12;
+      for (let j = 0; j < 3; j++) {
+        block("warmLight", [.044, 1.09, .05], [jamb, .72 + j*1.22, portal.z + .68], false, portal.zone);
+      }
+      const x = (left + right) / 2 + side * 1.38;
+      block("gold", [.046, .008, 4.8], [x,.008,portal.z+1.05], false, portal.zone);
+      for (let j = 0; j < 7; j++) {
+        block("warmLight", [.083,.009,.19], [x-side*.19,.011,portal.z+3.26-j*.74], false, portal.zone);
+      }
+    }
     // A glazed blue-green base course carries through each hall, while the
     // narrow warm-metal cap catches the window key. Stop it at the real doorway.
     for (const [from, to] of [[-14, left - .18], [right + .18, 14]]) {
@@ -351,6 +367,13 @@ export function createFilmArchitecture(materials: FilmArchitectureMaterials, inv
       stroke([[x + .044, .42, portal.z + .449], [x + .049, 1.62, portal.z + .449], [x + .044, 2.62, portal.z + .410]], .023, portal.zone, "steel");
       stroke([[x + .045, 3.04, portal.z + .449], [x + .049, 4.95, portal.z + .410], [x + .043, 6.58, portal.z + .410]], .023, portal.zone, "steel");
     }
+  }
+
+  // Painted lines sweep past the shop counters into the gate corridor.
+  for (const [edge, finish] of [[0,"gold"], [.22,"coral"]] as const) {
+    const route: V3[] = [[-1.6+edge,.009,-55], [-1.4+edge,.009,-62], [.1+edge,.009,-69],
+      [1.8+edge,.009,-75], [6.7+edge,.009,-80.5], [8.1+edge,.009,-83.5]];
+    stroke(route, edge ? .09 : .18, 3, finish, [0,1,0]);
   }
 
   // Oversized painted gate wayfinding gives the turn a visible destination.

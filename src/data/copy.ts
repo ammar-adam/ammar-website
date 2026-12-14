@@ -21,12 +21,12 @@ export interface Arrival {
   /** Image path for bag card and detail panel (e.g. /WATERLOOVG.jpg) */
   image?: string;
   /** Bag tag text (e.g. "Waterloo", "Mississauga", "Dubai") */
-  origin: string;
+  origin?: string;
   title: string;
   detailTitle?: string;
-  impact: string;
+  impact?: string;
   /** Single line or short detail (no bullets) */
-  details: string;
+  details?: string;
   status?: "Bags ready" | "Bags loading";
   artifacts?: ArrivalArtifact[];
   /** Optional extra links shown in the detail panel */
@@ -34,6 +34,11 @@ export interface Arrival {
 }
 
 export const arrivals: Arrival[] = [
+  {
+    slug: "brokerplus",
+    from: "BrokerPlus",
+    title: "Incoming first engineering hire",
+  },
   {
     slug: "alpen-capital",
     from: "Alpen Capital",
@@ -66,9 +71,9 @@ export const arrivals: Arrival[] = [
     origin: "Toronto",
     title: "AI Engineer",
     detailTitle: "AI Engineer (Contract) · prev. AI Engineering Intern",
-    impact: "I build AI tools for the legal and compliance team at Sagard, a $46B AUM asset manager.",
-    details: "I'm leading the rollout of a 6-tool Legal AI Hub and extending Doppel, a computer-use agent powered by a local LLM. As an intern, I cut KYC package prep from weeks to hours.",
-    status: "Bags loading",
+    impact: "I built AI tools for the legal and compliance team at Sagard, a $46B AUM asset manager.",
+    details: "I led the rollout of a 6-tool Legal AI Hub and extended Doppel, a computer-use agent powered by a local LLM. As an intern, I cut KYC package prep from weeks to hours.",
+    status: "Bags ready",
   },
   {
     slug: "waterloo-venture",
@@ -128,9 +133,6 @@ export const arrivals: Arrival[] = [
 export function getArrivalBySlug(slug: string): Arrival | undefined {
   return arrivals.find((a) => a.slug === slug);
 }
-
-/** Career chronology; community-building work is featured under projects. */
-export const careerArrivals = ["alpen-capital", "datastealth", "sagard", "openai", "pear-vc"].map(slug => arrivals.find(item => item.slug === slug)!);
 
 /**
  * Departures = Projects as flights.
@@ -295,7 +297,7 @@ export function getProjectBySlug(slug: string): Project | undefined {
 
 /** The single source for journey narration, card descriptions, details and UI copy. */
 export type IntroCopy = { pre: string; lines: string[]; aside: string };
-export type FilmCardCopy = { slug: string; name: string; role: string; tag: string; desc: string; filmDesc?: string };
+export type FilmCardCopy = { slug: string; name: string; role: string; tag?: string; desc?: string; filmDesc?: string };
 export const INTRO_COPY: readonly IntroCopy[] = [
   {
     "pre": "",
@@ -324,21 +326,25 @@ export const INTRO_COPY: readonly IntroCopy[] = [
 export const INTRO_BEATS = [0, 1.85, 4.15] as const;
 export function introBeatAt(seconds: number) { return Math.max(0, INTRO_BEATS.filter(at => seconds >= at).length - 1); }
 export const EXPERIENCE_COPY: readonly FilmCardCopy[] = [
- {slug:"alpen-capital",name:"Alpen Capital",role:"M&A Summer Analyst, Dubai",tag:"I was sixteen and the youngest intern there.",desc:"Modelled M&A deals in Dubai at sixteen.",filmDesc:"I built financial models for more than $50M in deals."},
- {slug:"datastealth",name:"DataStealth",role:"Product Engineering Intern",tag:"Spreadsheets were cool. Building the thing was cooler.",desc:"Built sales demos and automated competitor research."},
- {slug:"sagard",name:"Sagard",role:"AI Engineer",tag:"The legal team’s first technical hire.",desc:"Built software as first technical hire on the legal team.",filmDesc:"I built tools that cut KYC prep from weeks to hours."},
+ {slug:"brokerplus",name:"BrokerPlus",role:"Incoming first engineering hire"},
  {slug:"openai",name:"OpenAI",role:"Founding Builder Lead",tag:"One of five Builder Leads in North America.",desc:"I help Waterloo students build with OpenAI’s tools."},
+ {slug:"sagard",name:"Sagard",role:"AI Engineer",tag:"The legal team’s first technical hire.",desc:"Built software as first technical hire on the legal team.",filmDesc:"I built tools that cut KYC prep from weeks to hours."},
+ {slug:"datastealth",name:"DataStealth",role:"Product Engineering Intern",tag:"Spreadsheets were cool. Building the thing was cooler.",desc:"Built sales demos and automated competitor research."},
+ {slug:"alpen-capital",name:"Alpen Capital",role:"M&A Summer Analyst, Dubai",tag:"I was sixteen and the youngest intern there.",desc:"Modelled M&A deals in Dubai at sixteen.",filmDesc:"I built financial models for more than $50M in deals."},
  {slug:"pear-vc",name:"Pear VC",role:"Fellow",tag:"Who’s building something new?",desc:"I scout early-stage startups and evaluate their teams."},
 ];
-export const PROJECT_COPY: readonly FilmCardCopy[] = [
+/** The profile, picker and physical counters use this same display order. */
+export const careerArrivals = EXPERIENCE_COPY.map(row => getArrivalBySlug(row.slug)!);
+
+export const PROJECT_COPY: readonly (FilmCardCopy & { desc: string })[] = [
  {slug:"backseat",name:"Backseat",role:"Creator",tag:"Who do you want giving you directions?",desc:"Character voices for Waze in one tap."},
  {slug:"rocketship",name:"RocketShip",role:"Creator",tag:"Could AI beat a simple trading rule?",desc:"Five AI agents debate a stock pick."},
  {slug:"waterloo-venture",name:"Waterloo Venture Group",role:"Managing Director",tag:"But the best things I've built are made of people.",desc:"Running Waterloo's student venture community."},
  {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"Organized Tech Week; helped run Hack the North."},
 ];
 export const SHORT_COPY = {
- bio: "I study CS and Finance at Waterloo. I build AI tools at Sagard and back student founders.",
- personal: "I grew up between Toronto, Dubai, and Karachi. I spent so much time in airports that I built one.",
+ bio: "I study CS and Finance at Waterloo. I’m joining BrokerPlus as their first engineering hire.",
+ personal: "Outside of work, I love cooking, eating, watching soccer, and trying anything once.",
  name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
 export const UI_COPY = {
@@ -400,7 +406,7 @@ export const siteConfig = {
   tickerIdentifiers: [
     "CS & Finance at Waterloo",
     "Toronto, Dubai, Karachi",
-    "AI Engineer at Sagard",
+    "Incoming first engineering hire at BrokerPlus",
     "Founding Builder Lead at OpenAI",
     "Probably eating shawarma",
   ],
@@ -452,14 +458,14 @@ export interface TerminalReference {
  wall?:{position:readonly[number,number,number];rotation:readonly[number,number,number];size:readonly[number,number]};
 }
 export const terminalReferences:readonly TerminalReference[]=[
-{ id: "alpen-difc", stop: "checkin", position: [4.91, 1.20, -25.32], rotation: [0, -.10, 0], scale: [1, 1, 1], priority: "A", note: "DIFC ID card hanging from a physical desk hook.", done: true, label: "DIFC", dwell: .261 },
-  { id: "alpen-model", stop: "checkin", position: [3.92, 1.20, -25.17], rotation: [0, -.06, 0], scale: [1, 1, 1], priority: "A", note: "Printed spreadsheet lying on the Alpen desk.", done: true,  dwell: .261 },
-  { id: "alpen-business-cards", stop: "checkin", position: [4.43, 1.21, -25.03], rotation: [0, -.08, 0], scale: [1, 1, 1], priority: "B", note: "Small stack of bone-coloured business cards.", done: true, dwell: .261 },
-  { id: "datastealth-dashboard", stop: "checkin", position: [5.43, 1.20, -25.67], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "A sales dashboard on a physical customer-facing desk monitor.", done: true, label: "Sales", dwell: .303 },
-  { id: "sagard-kyc", stop: "checkin", position: [5.47, 1.20, -25.51], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "KYC folder with a red rubber stamp and a Doppel sticky note.", done: true, label: "KYC / Doppel", dwell: .345 },
-  { id: "openai-devday", stop: "checkin", position: [5.99, 1.20, -25.79], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "Unbranded DevDay badge hanging at the desk.", done: true, label: "DevDay", dwell: .387 },
-  { id: "openai-handheld", stop: "checkin", position: [6.20, 1.26, -25.63], rotation: [-.72, -.28, 0], scale: [.80, .80, .80], priority: "A", note: "A generic handheld in a small cradle beside the DevDay badge.", done: true, dwell: .387 },
-{ id: "security-bat-flip", stop: "security", position: [4.40, 0, -38.13], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "A", note: "A baseball bat mid-flip above a separate inspection return belt.", done: true, dwell: .525 },
+{ id: "alpen-difc", stop: "checkin", position: [4.91, 1.20, -25.32], rotation: [0, -.10, 0], scale: [1, 1, 1], priority: "A", note: "DIFC ID card hanging from a physical desk hook.", done: true, label: "DIFC", dwell: .3975 },
+  { id: "alpen-model", stop: "checkin", position: [3.92, 1.20, -25.17], rotation: [0, -.06, 0], scale: [1, 1, 1], priority: "A", note: "Printed spreadsheet lying on the Alpen desk.", done: true,  dwell: .3975 },
+  { id: "alpen-business-cards", stop: "checkin", position: [4.43, 1.21, -25.03], rotation: [0, -.08, 0], scale: [1, 1, 1], priority: "B", note: "Small stack of bone-coloured business cards.", done: true, dwell: .3975 },
+  { id: "datastealth-dashboard", stop: "checkin", position: [5.43, 1.20, -25.67], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "A sales dashboard on a physical customer-facing desk monitor.", done: true, label: "Sales", dwell: .3625 },
+  { id: "sagard-kyc", stop: "checkin", position: [5.47, 1.20, -25.51], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "KYC folder with a red rubber stamp and a Doppel sticky note.", done: true, label: "KYC / Doppel", dwell: .3275 },
+  { id: "openai-devday", stop: "checkin", position: [5.99, 1.20, -25.79], rotation: [0, -.12, 0], scale: [1, 1, 1], priority: "A", note: "Unbranded DevDay badge hanging at the desk.", done: true, label: "DevDay", dwell: .2925 },
+  { id: "openai-handheld", stop: "checkin", position: [6.20, 1.26, -25.63], rotation: [-.72, -.28, 0], scale: [.80, .80, .80], priority: "A", note: "A generic handheld in a small cradle beside the DevDay badge.", done: true, dwell: .2925 },
+{ id: "security-bat-flip", stop: "security", position: [8.20, 0, -39.46], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "A", note: "A baseball bat mid-flip above a separate inspection return belt.", done: true, dwell: .525 },
   { id: "security-corner-newspaper", stop: "security", position: [3.86, 0, -39.69], rotation: [0, -.06, 0], scale: [1, 1, 1], priority: "B", note: "One small folded CORNER TAKEN QUICKLY newspaper on the bench; a low leaning corner flag stays below its backrest.", done: true, label: "Corner taken quickly", dwell: .525 },
   { id: "security-cap-wand", stop: "security", position: [4.13, .55, -39.30], rotation: [0, -.10, 0], scale: [.78, .78, .78], priority: "B", note: "Blue baseball cap and a wooden wand in a personal belongings tray.", done: true, dwell: .525 },
   { id: "security-yellow-umbrella", stop: "security", position: [3.02, 0, -40.0], rotation: [0, 0, -.10], scale: [1, 1, 1], priority: "B", note: "A closed yellow umbrella resting beside the lane barrier.", done: true, dwell: .525 },
@@ -504,7 +510,7 @@ export const terminalReferences:readonly TerminalReference[]=[
   { id: "concourse-record-picks", stop: "concourse", position: [-6.50, 3.50, -83.17], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "B", note: "Full staff-picks sleeve mounted on the souvenir back wall, clear of the plush shelf and cinema posters.", text: ["STAFF PICKS", "Drake · The Weeknd", "Dave · Atif Aslam"], wall: { position: [-6.50, 3.50, -83.17], rotation: [0, 0, 0], size: [2.65, 1.55] }, dwell: 0.818, done: true },
   { id: "concourse-cinema-posters", stop: "concourse", position: [-2.50, 3.10, -83.43], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "B", note: "Original painted travel posters with readable movie titles; no copied poster or character designs.", text: ["Yeh Jawaani Hai Deewani", "Zindagi Na Milegi Dobara"], art: ["/art/references/himalayan-friends.webp", "/art/references/coastal-road.webp"], dwell: 0.805, done: true },
  {id:"concourse-cafe-photos",stop:"concourse",position:[-9.35,3.65,-71.85],rotation:[0,0,0],scale:[1,1,1],priority:"A",note:"Four large uncropped personal photos on the café back and return walls, without captions.",dwell:.735,done:true},
- {id:"gate-departures",stop:"gate",position:[3.4,4.7,-98.0],rotation:[0,0,0],scale:[1,1,1],priority:"A",note:"Eleven split-flap routes, cycling a row every three seconds in twelve animation steps per second.",dwell:.94,done:true,text:["DXB → YYZ|Toronto|BOARDING","DXB → KHI|Karachi|ON TIME","YYZ → DXB|Dubai|ON TIME","LHR|London|BOARDING","CDG|Paris|ON TIME","IST|Istanbul|ON TIME","JFK|New York|ON TIME","ICN|Seoul — departed without permission|DEPARTED","YUL|MUN — delegate unaccounted for|DEPARTED","DOH|Qsuite|ON TIME","SIN|The Residence / Changi|ON TIME"]},
+ {id:"gate-departures",stop:"gate",position:[11.5,4.85,-97.0],rotation:[0,-1.12,0],scale:[.46,.46,.46],priority:"A",note:"Eleven split-flap routes, cycling a row every three seconds in twelve animation steps per second.",dwell:.94,done:true,text:["DXB → YYZ|Toronto|BOARDING","DXB → KHI|Karachi|ON TIME","YYZ → DXB|Dubai|ON TIME","LHR|London|BOARDING","CDG|Paris|ON TIME","IST|Istanbul|ON TIME","JFK|New York|ON TIME","ICN|Seoul — departed without permission|DEPARTED","YUL|MUN — delegate unaccounted for|DEPARTED","DOH|Qsuite|ON TIME","SIN|The Residence / Changi|ON TIME"]},
  {id:"gate-nine-three-quarters",stop:"gate",position:[12.75,2.25,-101.8],rotation:[0,0,0],scale:[.105,.105,.105],priority:"B",note:"A tiny Gate 9¾ plaque tucked onto the right window mullion.",dwell:.94,done:true},
 ];
 
@@ -542,7 +548,6 @@ export const PAINTED_COPY = {
   "arrowLabel": "↗",
   "checkIn": "Check-in",
   "experience": "Experience",
-  "label05Stops": "05 Stops",
   "no": "No.",
   "whereWhatIDid": "Where / what I did",
   "counter": "Counter",
@@ -571,9 +576,8 @@ export const PAINTED_COPY = {
   "iM": "I’m",
   "ammarAdamLabel": "Ammar Adam.",
   "iStudyCsAmpFinanceAtWaterloo": "I study CS & Finance at Waterloo.",
-  "iBuildAiToolsAtSagardAndBring": "I build AI tools at Sagard and bring student builders together.",
+  "currentRole": "I’m joining BrokerPlus as their first engineering hire.",
   "hereSTheStorySoFar": "Here’s the story so far",
-  "iMAmmarAdamCsAmpFinanceAt": "I’m Ammar Adam. CS & Finance at Waterloo. I build AI tools at Sagard and bring student builders together.",
   "ammarAdamTake01": "Ammar Adam / take 01",
   "alright": "Alright.",
   "letSDoThis": "Let’s do this",
@@ -690,7 +694,7 @@ export const boardingPassConfig = {
   from: "YYZ",
   to: "My next adventure",
   flight: "Wandering",
-  tagline: "AI Engineer @ Sagard",
+  tagline: "Incoming first engineering hire at BrokerPlus",
 } as const;
 
 /**
@@ -709,7 +713,7 @@ export const loungeRoomContent = {
   bookshelf: {
     title: "What I'm Working On",
     items: [
-      { label: "", text: "Legal AI tooling and computer-use agents at Sagard" },
+      { label: "", text: "Joining BrokerPlus as their first engineering hire" },
       { label: "", text: "Scouting student builders for OpenAI" },
       { label: "", text: "Evals for RocketShip" },
       { label: "", text: "Trying to read more" },
@@ -830,13 +834,13 @@ export const signage: SignItem[] = [
 export const hero = {
   kicker: "AFA International · Arrivals hall",
   name: ["Ammar", "Adam"],
-  voice: "CS & Finance at Waterloo. Building AI tools at Sagard, scouting student builders for OpenAI, shipping things on the side.",
+  voice: "CS & Finance at Waterloo. I’m joining BrokerPlus as their first engineering hire and scouting student builders for OpenAI.",
 };
 
 /** The gate area. Two sentences and what's in the carry-on. */
 export const lounge = {
   intro: [
-    "I grew up between Toronto, Dubai and Karachi, so a lot of my life happened in departure halls. This site lives in one.",
+    "I’ve supported Liverpool since I was ten.",
     "When I'm not building, I'm hunting for the best shawarma in the GTA or talking about airplanes for longer than anyone asked.",
   ],
   carryOn: [
@@ -853,7 +857,7 @@ export const lounge = {
 
 
 export const aboutIntro =
-  "I'm a second-year CS & Finance student at Waterloo. Right now I'm building AI tools for the legal team at Sagard and scouting student builders for OpenAI. On the side I ship things like Backseat and RocketShip.";
+  "I'm a second-year CS & Finance student at Waterloo. I’m joining BrokerPlus as their first engineering hire. I built AI tools at Sagard and scout student builders for OpenAI. On the side I ship things like Backseat and RocketShip.";
 
 export const aboutPhotos = loungeRoomContent.photos.items;
 

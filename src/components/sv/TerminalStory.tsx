@@ -34,14 +34,15 @@ function IntroBeat({ t, beat, reduced }: { t: MotionValue<number>; beat: number;
 
 type StorySelection = { selected: number; onSelect: (item: number) => void; onOpenChange?: (open: boolean) => void };
 type DetailLink = { label: string; url: string };
-type DetailContent = { name: string; role: string; location?: string; dates?: string; result: string; body: string; links: DetailLink[]; image?: string };
+type DetailContent = { name: string; role: string; location?: string; dates?: string; result?: string; body?: string; links: DetailLink[]; image?: string };
 
 function SceneReadout({ kind, role, tag, result, detail, slug, onSelect, onOpenChange }: {
   onSelect: (item: number) => void; onOpenChange?: (open: boolean) => void; kind: "experience" | "project";
-  role: string; tag: string; result: string; detail: DetailContent; slug: string;
+  role: string; tag?: string; result?: string; detail: DetailContent; slug: string;
 }) {
   const [openDetail, setOpenDetail] = useState<DetailContent | null>(null);
   const open = openDetail !== null;
+  const hasDetails = Boolean(detail.result || detail.body || detail.location || detail.dates || detail.image || detail.links.length);
   useEffect(() => { onOpenChange?.(open); return () => onOpenChange?.(false); }, [open, onOpenChange]);
   const entries = kind === "experience" ? EXPERIENCE_COPY : PROJECT_COPY;
   const section = kind === "experience" ? "experience" : "projects";
@@ -53,10 +54,10 @@ function SceneReadout({ kind, role, tag, result, detail, slug, onSelect, onOpenC
       <div className="mf-caption">
         <div className="mf-title-line">
           <h2 id={headingId} className="mf-name">{detail.name}</h2>
-          <button type="button" className="mf-details-button" aria-haspopup="dialog" aria-controls={dialogId} onClick={() => setOpenDetail(detail)}>{UI_COPY.details}<span aria-hidden="true">↗</span></button>
+          {hasDetails && <button type="button" className="mf-details-button" aria-haspopup="dialog" aria-controls={dialogId} onClick={() => setOpenDetail(detail)}>{UI_COPY.details}<span aria-hidden="true">↗</span></button>}
         </div>
         {role && <p className="mf-role">{role}</p>}
-        <p className="mf-result">{result}</p>
+        {result && <p className="mf-result">{result}</p>}
         <nav className="airport-item-picker" aria-label={kind === "experience" ? "Choose an experience" : "Choose a project"}>
           {entries.map((entry, index) => <button type="button" key={entry.slug}
             aria-label={entry.name} aria-pressed={entry.slug === slug} onClick={() => onSelect(index)}>
@@ -66,7 +67,7 @@ function SceneReadout({ kind, role, tag, result, detail, slug, onSelect, onOpenC
         </nav>
       </div>
     </div>
-    <StoryDetails id={dialogId} open={open} onClose={() => setOpenDetail(null)} item={openDetail ?? detail} section={section} />
+    {hasDetails && <StoryDetails id={dialogId} open={open} onClose={() => setOpenDetail(null)} item={openDetail ?? detail} section={section} />}
   </section>;
 }
 
@@ -110,7 +111,7 @@ function StoryDetails({ id, open, onClose, item, section }: { id: string; open: 
     <div className="mf-dialog-panel">
       <header className="mf-dialog-header"><span>{section === "experience" ? UI_COPY.experience : UI_COPY.projects}</span><button ref={closeButton} type="button" onClick={onClose} aria-label="Close details">{UI_COPY.close} <span aria-hidden="true">{PAINTED_COPY.arrowLabelLabelLabelLabelLabelLabel}</span></button></header>
       <div className="mf-dialog-scroll">
-        <article className="mf-dialog-copy"><h2 id={titleId}>{item.name}</h2><p className="mf-dialog-role">{item.role}{item.dates && <span>{item.dates}</span>}{item.location && <span>{item.location}</span>}</p><p className="mf-dialog-result">{item.result}</p><p className="mf-dialog-description">{item.body}</p>{item.image && <img className="mf-dialog-image" src={item.image} alt="Backseat website landing page" />}<nav className="mf-dialog-links" aria-label={item.name + " links"}>{item.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</nav></article>
+        <article className="mf-dialog-copy"><h2 id={titleId}>{item.name}</h2><p className="mf-dialog-role">{item.role}{item.dates && <span>{item.dates}</span>}{item.location && <span>{item.location}</span>}</p>{item.result && <p className="mf-dialog-result">{item.result}</p>}{item.body && <p className="mf-dialog-description">{item.body}</p>}{item.image && <img className="mf-dialog-image" src={item.image} alt="Backseat website landing page" />}<nav className="mf-dialog-links" aria-label={item.name + " links"}>{item.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</nav></article>
       </div>
     </div>
   </dialog>;

@@ -2,7 +2,7 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Expand a role or project for details, or enter the airport to take the tour. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
+The homepage opens on my short profile. An inked plane flies over the Toronto skyline, with the original graffiti mural at the edges. Switch between Experience and Projects, expand a row for details, or enter the airport to take the tour. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.” [Short profile](https://ammaradam.com/short)
 
 ## The experience
 
@@ -10,7 +10,7 @@ The first trip from the profile plays the original six-second film. Finishing or
 
 From check-in, three presses of **Next** take you to **Projects**, **About me**, then **Contact** with the boarding pass. Tap a name on the bottom route to go straight there. A wheel gesture, vertical swipe or up/down arrow moves one room. Browsing the companies and projects inside a room is optional.
 
-- At **Experience**, choose any of the five roles at the check-in counter. Each role has a short summary and a Details dialog.
+- At **Experience**, choose any of the six roles at the check-in counter. The first shows my incoming role at BrokerPlus. The others open a Details dialog.
 - At **Projects**, the security trays hold four projects and community activities. Pick one for its details or continue to the concourse.
 - At **About me**, drag horizontally to look around the concourse or open the photo album. Swipe, use the arrow keys or select a thumbnail to browse the photos.
 - At **Boarding pass**, scan the barcode to trigger the ticket tear and takeoff. The résumé PDF opens in the same tab. With reduced motion, it opens immediately.

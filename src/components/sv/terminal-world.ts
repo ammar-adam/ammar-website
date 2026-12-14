@@ -188,17 +188,17 @@ export function createTerminalModel(invalidate:()=>void):TerminalModel {
  sign(PAINTED_COPY.gate05Label,PAINTED_COPY.boarding,9.5,3.75,-83.5,4.1,.95);
  sign(PAINTED_COPY.gates0406Label,PAINTED_COPY.departuresLabel,.5,4.6,-83.5,8,1.25);
 
- // Five actual check-in stations: plinth, front fascia, countertop, luggage
+ // Individual check-in stations: plinth, front fascia, countertop, luggage
  // scale and a desk monitor, backed by distinct airline-style display boards.
  const deskLights:THREE.Mesh[]=[];
  careerArrivals.forEach((entry,i)=>{
-  const x=-10.7+i*2.85,z=-27;
+  const x=.7-(careerArrivals.length-1-i)*2.85,z=-27;
   block(2.5,.92,1.1,x,.48,z,concrete,[0,0,0],true);block(2.65,.14,1.42,x,1.02,z+.05,ink,[0,0,0],true);
   block(2.38,.68,.055,x,.5,z+.59,i%2?magenta:coral);block(2.4,.065,.08,x,.91,z+.65,lightCyan);
   block(.6,.3,.5,x+.77,.17,z+1.0,dark,[0,0,0],true);block(.63,.05,1.4,x+.77,.35,z+1.0,steel);
   for(let n=0;n<9;n++)rod([x+.48,.4,z+.4+n*.13],[x+1.04,.4,z+.4+n*.13],.035,ink);
   block(.12,.45,.12,x-.45,1.28,z,steel);block(.68,.45,.08,x-.45,1.57,z+.02,ink,[0,0,0],true);
-  const screen=plane(.59,.34,label("0"+(i+1),entry.origin.toUpperCase(),"#5de1e7",512,256));screen.position.set(x-.45,1.57,z+.07);
+  const screen=plane(.59,.34,label("0"+(i+1),(entry.origin ?? entry.from).toUpperCase(),"#5de1e7",512,256));screen.position.set(x-.45,1.57,z+.07);
   const board=plane(2.55,1.1,label(entry.from.toUpperCase(),entry.title.toUpperCase(),i===2?"#ff6d7c":"#69d9e2"));board.position.set(x,3.45,z-.75);
   block(2.72,1.23,.18,x,3.45,z-.89,ink,[0,0,0],true);
   const indicator=new THREE.Mesh(unitBox,lightWarm);indicator.scale.set(2.38,.08,.09);indicator.position.set(x,1.13,z+.8);scene.add(indicator);deskLights.push(indicator);
