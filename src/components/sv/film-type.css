@@ -15,9 +15,7 @@
 .tj .tj-intro-2 h2,.tj .tj-intro-3 h2{font-size:clamp(76px,8.2vw,138px)}
 .opening-film .of-caption{animation:film-caption-cut 150ms steps(2,end) both}
 @keyframes film-caption-cut{from{clip-path:inset(0 0 8% 0)}to{clip-path:inset(-12px -20px -16px -20px)}}
-.bp-scene .bp-eyebrow{display:table;background:#efd28a;color:#1b1728;padding:6px 10px 3px;font:700 14px/1.3 FilmHand,cursive;letter-spacing:0;transform:rotate(-1deg);box-shadow:2px 2px 0 #1b1728}
-.bp-scene .bp-title{font:700 clamp(35px,3.3vw,52px)/1.12 FilmHand,cursive;letter-spacing:-.035em;text-shadow:2px 2px 0 #151623;transform:rotate(-1deg)}
-@media(max-width:720px){.tj .tj-voice-aside,.opening-film .of-caption>p:last-child{font-size:15px;max-width:28ch;padding:7px 10px 4px}.tj .tj-voice-lead,.opening-film .of-caption>p:first-child{font-size:16px;margin-bottom:15px}.tj .tj-intro-0 h2,.opening-film .of-caption:not(.of-named) h2{font-size:23vw}.tj .tj-intro h2,.opening-film .of-named h2{font-size:21vw;line-height:1.04}.tj .tj-intro-2 h2,.tj .tj-intro-3 h2{font-size:20vw}.tj .tj-intro-0,.opening-film .of-caption:not(.of-named){top:29%}.bp-scene .bp-eyebrow{font-size:12px}}
+@media(max-width:720px){.tj .tj-voice-aside,.opening-film .of-caption>p:last-child{font-size:15px;max-width:28ch;padding:7px 10px 4px}.tj .tj-voice-lead,.opening-film .of-caption>p:first-child{font-size:16px;margin-bottom:15px}.tj .tj-intro-0 h2,.opening-film .of-caption:not(.of-named) h2{font-size:23vw}.tj .tj-intro h2,.opening-film .of-named h2{font-size:21vw;line-height:1.04}.tj .tj-intro-2 h2,.tj .tj-intro-3 h2{font-size:20vw}.tj .tj-intro-0,.opening-film .of-caption:not(.of-named){top:29%}}
 @media(max-width:359px){.tj .tj-voice-aside,.opening-film .of-caption>p:last-child{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.film-title-word,.opening-film .of-caption{animation:none!important}.film-title-word>span{transform:none}.film-title-word{transform:none}}
 .opening-film .of-caption h2 .film-title-word>span{color:inherit}

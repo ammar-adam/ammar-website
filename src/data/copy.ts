@@ -38,7 +38,8 @@ export const arrivals: Arrival[] = [
     slug: "brokerplus",
     from: "BrokerPlus",
     fromUrl: "https://brokerplus.ca/",
-    title: "Incoming first engineering hire",
+    title: "Engineering Intern",
+    details: "I’m joining BrokerPlus this winter.",
   },
   {
     slug: "alpen-capital",
@@ -327,11 +328,11 @@ export const INTRO_COPY: readonly IntroCopy[] = [
 export const INTRO_BEATS = [0, 1.85, 4.15] as const;
 export function introBeatAt(seconds: number) { return Math.max(0, INTRO_BEATS.filter(at => seconds >= at).length - 1); }
 export const EXPERIENCE_COPY: readonly FilmCardCopy[] = [
- {slug:"brokerplus",name:"BrokerPlus",role:"Incoming first engineering hire"},
+ {slug:"brokerplus",name:"BrokerPlus",role:"Engineering Intern",desc:"I’m joining the team this winter."},
  {slug:"openai",name:"OpenAI",role:"Founding Builder Lead",tag:"One of five Builder Leads in North America.",desc:"I help Waterloo students build with OpenAI’s tools."},
  {slug:"sagard",name:"Sagard",role:"AI Engineer",tag:"The legal team’s first technical hire.",desc:"Built software as first technical hire on the legal team.",filmDesc:"I built tools that cut KYC prep from weeks to hours."},
  {slug:"datastealth",name:"DataStealth",role:"Product Engineering Intern",tag:"Spreadsheets were cool. Building the thing was cooler.",desc:"Built sales demos and automated competitor research."},
- {slug:"alpen-capital",name:"Alpen Capital",role:"M&A Summer Analyst, Dubai",tag:"I was sixteen and the youngest intern there.",desc:"Modelled M&A deals in Dubai at sixteen.",filmDesc:"I built financial models for more than $50M in deals."},
+ {slug:"alpen-capital",name:"Alpen Capital",role:"M&A Summer Analyst",tag:"I was sixteen and the youngest intern there.",desc:"Modelled M&A deals in Dubai at sixteen.",filmDesc:"I built financial models for more than $50M in deals."},
  {slug:"pear-vc",name:"Pear VC",role:"Fellow",tag:"Who’s building something new?",desc:"I scout early-stage startups and evaluate their teams."},
 ];
 /** The profile, picker and physical counters use this same display order. */
@@ -344,7 +345,7 @@ export const PROJECT_COPY: readonly (FilmCardCopy & { desc: string })[] = [
  {slug:"waterloo-tech-week",name:"Waterloo Tech Week / Hack the North",role:"Organizer",tag:"Give Waterloo's builders a week and the whole city shows up.",desc:"I helped run 70 events across Waterloo."},
 ];
 export const SHORT_COPY = {
- bio: "I’m a 19-year-old CS and Finance student at Waterloo. This winter, I’m joining BrokerPlus as their first engineering hire.",
+ bio: "I’m a 19-year-old CS and Finance student at Waterloo. This winter, I’m joining BrokerPlus as an Engineering Intern.",
  personal: "I love trying new food, playing soccer, and trying new things!",
  name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
@@ -407,7 +408,7 @@ export const siteConfig = {
   tickerIdentifiers: [
     "CS & Finance at Waterloo",
     "Toronto, Dubai, Karachi",
-    "Incoming first engineering hire at BrokerPlus",
+    "Incoming Engineering Intern at BrokerPlus",
     "Founding Builder Lead at OpenAI",
     "Probably eating shawarma",
   ],
@@ -495,7 +496,7 @@ export const terminalReferences:readonly TerminalReference[]=[
   { id: "concourse-football-screen", stop: "concourse", position: [10.2, 3.8, -63.2], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Liverpool screen print of the Alisson header.", text: ["LIVERPOOL", "ALISSON · 90+5′"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
   { id: "concourse-baseball-screen", stop: "concourse", position: [10.2, 3.8, -67], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Blue Jays bat flip print.", text: ["BLUE JAYS", "THE BAT FLIP"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
   { id: "concourse-basketball-screen", stop: "concourse", position: [10.2, 3.8, -70.8], rotation: [0, -Math.PI/2, 0], scale: [1, 1, 1], priority: "A", note: "Raptors four bounces print.", text: ["RAPTORS", "FOUR BOUNCES"], dwell: .735, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
-  { id: "concourse-paper-bear-tv", stop: "concourse", position: [4.55, 3.55, -83.05], rotation: [0, 0, 0], scale: [.86, .86, .86], priority: "A", note: "An original, abstract paper-cut bear allusion in blue and red, playing on the gate TV; no film still or copied character face.", text: ["Paddington 2"], dwell: .821, done: true },
+  { id: "concourse-paper-bear-tv", stop: "concourse", position: [4.55, 3.55, -83.05], rotation: [0, 0, 0], scale: [.86, .86, .86], priority: "A", note: "An illustrated railway clock and red suitcase above the film title.", text: ["Paddington 2"], dwell: .821, done: true },
   { id: "traveller-66", stop: "concourse", position: [6.00, 0, -62.2], rotation: [0, -.72, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "A traveller in an uncrested red 66 jersey pushing a luggage cart.", text: ["ALEXANDER-", "ARNOLD", "66"], dwell: .665, done: true, lookDwell: .705, lookYaw: -1.409, lookPitch: -.14 },
   { id: "traveller-4", stop: "concourse", position: [7.70, 0, -91.0], rotation: [0, 0, 0], scale: [1.10, 1.10, 1.10], priority: "A", note: "Uncrested red VAN DIJK 4 jersey.", text: ["VAN DIJK", "4"], dwell: .854, done: true },
   { id: "concourse-wings-flyer", stop: "concourse", position: [-13.20, 3.55, -55.20], rotation: [0, Math.PI / 2, 0], scale: [1, 1, 1], priority: "B", note: "Sultan's, Burlington flyer mounted on the kitchen side wall, separate from the food still lifes.", text: ["Sultan's,", "Burlington"], wall: { position: [-13.20, 3.55, -55.20], rotation: [0, Math.PI / 2, 0], size: [2.05, 1.10] }, dwell: .698, done: true },
@@ -569,7 +570,7 @@ export const PAINTED_COPY = {
   "iM": "I’m",
   "ammarAdamLabel": "Ammar Adam.",
   "iStudyCsAmpFinanceAtWaterloo": "I study CS & Finance at Waterloo.",
-  "currentRole": "I’m joining BrokerPlus as their first engineering hire.",
+  "currentRole": "I’m joining BrokerPlus as an Engineering Intern.",
   "hereSTheStorySoFar": "Here’s the story so far",
   "ammarAdamTake01": "Ammar Adam / take 01",
   "alright": "Alright.",
@@ -687,7 +688,7 @@ export const boardingPassConfig = {
   from: "YYZ",
   to: "My next adventure",
   flight: "Wandering",
-  tagline: "Incoming first engineering hire at BrokerPlus",
+  tagline: "Incoming Engineering Intern at BrokerPlus",
 } as const;
 
 /**
@@ -706,7 +707,7 @@ export const loungeRoomContent = {
   bookshelf: {
     title: "What I'm Working On",
     items: [
-      { label: "", text: "Joining BrokerPlus as their first engineering hire" },
+      { label: "", text: "Joining BrokerPlus as an Engineering Intern" },
       { label: "", text: "Scouting student builders for OpenAI" },
       { label: "", text: "Evals for RocketShip" },
       { label: "", text: "Trying to read more" },
@@ -827,7 +828,7 @@ export const signage: SignItem[] = [
 export const hero = {
   kicker: "AFA International · Arrivals hall",
   name: ["Ammar", "Adam"],
-  voice: "CS & Finance at Waterloo. I’m joining BrokerPlus as their first engineering hire and scouting student builders for OpenAI.",
+  voice: "CS & Finance at Waterloo. I’m joining BrokerPlus as an Engineering Intern and scouting student builders for OpenAI.",
 };
 
 /** The gate area. Two sentences and what's in the carry-on. */
@@ -850,7 +851,7 @@ export const lounge = {
 
 
 export const aboutIntro =
-  "I'm a second-year CS & Finance student at Waterloo. I’m joining BrokerPlus as their first engineering hire. I built AI tools at Sagard and scout student builders for OpenAI. On the side I ship things like Backseat and RocketShip.";
+  "I'm a second-year CS & Finance student at Waterloo. I’m joining BrokerPlus as an Engineering Intern. I built AI tools at Sagard and scout student builders for OpenAI. On the side I ship things like Backseat and RocketShip.";
 
 export const aboutPhotos = loungeRoomContent.photos.items;
 

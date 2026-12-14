@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { terminalFont } from "./film-signs";
 import { paintSportsPrint, type Sport } from "./film-sports-prints";
 import type { FilmMaterialPalette } from "./film-materials";
 import { createSetBuilder, type FilmSet, type SetMaterial, type SetVector } from "./film-set-builder";
@@ -86,10 +87,11 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     const material = palette.ivory.clone(); material.name = "reference-paper"; material.color.set("#ffffff"); material.map = texture;
     // A translucent layer of ink on backlit paper keeps the dark tones of the
     // print when the concourse faces away from the windows.
-    if (id.endsWith("-screen")) {
+    const cinema = id === "concourse-paper-bear-tv" || id === "concourse-cinema-posters";
+    if (cinema || id.endsWith("-screen")) {
       material.emissive.set("#ffffff");
       material.emissiveMap = texture;
-      material.emissiveIntensity = .58;
+      material.emissiveIntensity = cinema ? .22 : .58;
     }
     material.roughness = .88; material.metalness = 0; material.side = THREE.DoubleSide;
     material.onBeforeCompile = palette.ivory.onBeforeCompile; material.customProgramCacheKey = () => `${palette.ivory.customProgramCacheKey()}-reference-map`;
@@ -423,26 +425,33 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
   make("concourse-paper-bear-tv", (b, r) => {
     b.box([3.5, 2.20, .16], [0, 0, -.08], "ink", [0, 0, 0], .04); b.rod([0, 1.10, -.06], [0, 2.70, -.06], .035, "steel");
     artwork(b.root, r.id, 3.32, 2.02, [0, 0, .01], (ctx, w, h) => {
-      ctx.fillStyle = C.gold; ctx.fillRect(0, 0, w, h); ctx.fillStyle = C.cream;
-      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.roundRect(24 + i * 260, 30, 225, 440, [110, 110, 0, 0]); ctx.fill(); }
-      ctx.fillStyle = C.shadow; ctx.fillRect(0, 490, w, 150); ctx.fillStyle = C.cream; ctx.font = "700 105px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(r.text?.[0] ?? "", w / 2, 565, w - 50);
-    }, [{ text: r.text?.[0] ?? "", pixels: 105, y: 565 }]);
-    // An intentionally anonymous paper puppet: plain shapes, no copied face,
-    // branded hat, film image or character-specific proportions.
-    const puppet = new THREE.Group(); puppet.position.set(0, .12, .075); b.root.add(puppet);
-    mesh(puppet, sphere, "gold", [0, .37, 0], [.26, .23, .025]);
-    for (const side of [-1, 1]) mesh(puppet, sphere, "gold", [side * .23, .52, 0], [.075, .075, .025]);
-    const coat = keep(new THREE.CylinderGeometry(.20, .32, .62, 8)); mesh(puppet, coat, "cyan", [0, -.06, 0], [1, 1, .12]);
-    const hat = keep(new THREE.CylinderGeometry(.19, .25, .18, 8)); mesh(puppet, hat, "coral", [0, .65, .01], [1, 1, .15]);
-    mesh(puppet, cylinder, "coral", [0, .55, .02], [.32, .045, .035]);
-    const feet = new THREE.InstancedMesh(sphere, palette.gold, 2); instances.push(feet); puppet.add(feet); feet.castShadow = true; feet.receiveShadow = true;
-    const foot = new THREE.Object3D(); foot.scale.set(.11, .08, .025);
-    combineShared(puppet); moving(puppet);
-    animated.push(time => { const pose = Math.floor(time * 12) / 12; puppet.rotation.z = Math.sin(pose * .8) * .018;
-      for (let index = 0; index < 2; index++) { foot.position.set((index ? 1 : -1) * .14, -.42 + Math.max(0, Math.sin(pose * 2 + index * Math.PI)) * .055, .015); foot.updateMatrix(); feet.setMatrixAt(index, foot.matrix); }
-      feet.instanceMatrix.needsUpdate = true; feet.computeBoundingSphere();
-    });
-    animated[animated.length - 1](0);
+      // The traveller’s case under a station clock, in the same dusk palette
+      // as the two cinema prints beside it.
+      const dusk = ctx.createLinearGradient(0, 0, 0, 441);
+      dusk.addColorStop(0, "#263357"); dusk.addColorStop(.7, "#d06151"); dusk.addColorStop(1, "#ffcf79");
+      ctx.fillStyle = dusk; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = C.gold;
+      ctx.beginPath(); ctx.arc(823, 292, 94, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = C.shadow;
+      for (let i = 0; i < 32; i++) {
+        const top = 305 + 53 * Math.sin(i * i * .7);
+        ctx.fillRect(i * 32, top, 33, 420 - top);
+        ctx.fillStyle = C.gold; ctx.fillRect(i * 32 + 9, top + 10, 8, 12);
+        ctx.fillStyle = C.shadow;
+      }
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 25;
+      ctx.stroke(new Path2D("M-18 434V275a268 232 0 0 1 536 0v159 M518 275a268 232 0 0 1 536 0v159 M250 40V104"));
+      ctx.beginPath(); ctx.arc(250, 196, 97, 0, 2 * Math.PI); ctx.fillStyle = C.cream; ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 12;
+      ctx.stroke(new Path2D("M205 167L250 196 306 146 M600 328V254H668V328"));
+      ctx.fillStyle = C.ink; ctx.fillRect(0, 422, w, h - 422);
+      ctx.beginPath(); ctx.roundRect(560, 308, 151, 115, 19);
+      ctx.fillStyle = "#ef363d"; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#852438"; ctx.fillRect(580, 314, 15, 104); ctx.fillRect(676, 314, 15, 104);
+      ctx.fillStyle = C.cream; ctx.fillRect(612, 316, 46, 14);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `670 104px ${terminalFont()}`;
+      ctx.fillText(r.text?.[0] ?? "", w / 2, 535, w - 56);
+    }, [{ text: r.text?.[0] ?? "", pixels: 104, y: 535 }]);
   });
 
   function traveller(parent: THREE.Object3D, seated: boolean) {
@@ -598,7 +607,7 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
         if (illustration.complete && illustration.naturalWidth) ctx.drawImage(illustration, 0, 0, w, h);
         const fade=ctx.createLinearGradient(0,h*.68,0,h); fade.addColorStop(0,"#0d0f1f00"); fade.addColorStop(.4,"#0d0f1fcc"); fade.addColorStop(1,C.ink);
         ctx.fillStyle=fade; ctx.fillRect(0,h*.68,w,h*.32);
-        ctx.fillStyle=C.cream; ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="700 72px Arial, sans-serif";
+        ctx.fillStyle = C.cream; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `650 72px ${terminalFont()}`;
         lines.forEach((line,i)=>ctx.fillText(line,w/2,h*.85+i*80,w-58));
       }, lines.map((text,i)=>({text,pixels:72,y:1228*.85+i*80})), [0,0,0], [864,1228]);
       const paint = repaint.at(-1)!;

@@ -13,9 +13,9 @@ type ProfileEntry = {
 
 const entries: Record<string, ProfileEntry> = {
   brokerplus: {
-    role: "First engineering hire",
+    role: "Engineering Intern",
     alt: "A Toronto sunset",
-    story: ["This winter, I’m joining BrokerPlus as their first engineering hire."],
+    story: ["I’m joining the engineering team at BrokerPlus this winter."],
   },
   openai: {
     role: "Founding Builder Lead",
@@ -65,73 +65,94 @@ const jobs = careerArrivals.map(({ slug, from, image }) => ({
 
 type Job = (typeof jobs)[number];
 
-function Mark({ slug }: { slug: string }) {
-  const file = slug === "openai" ? "openai-mark" : slug;
-  return <Image className="job-icon" src={`/art/employers/${file}.png`} alt="" width={32} height={32} unoptimized />;
-}
+type RowProps = {
+  job: Job;
+  preview: boolean;
+  onPreview: (show: boolean) => void;
+};
 
-function ExperienceDialog({ job, dismiss }: { job: Job; dismiss: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+function ExperienceRow({ job, preview, onPreview }: RowProps) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const row = useRef<HTMLLIElement>(null);
+  const file = job.slug === "openai" ? "openai-mark" : job.slug;
+  const id = "job-" + job.slug;
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   useEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    return () => element.close();
-  }, []);
+    if (!open || !row.current) return;
+    // On a phone the last row can be right against the bottom edge.
+    // Scroll only if opening it would put the story outside the viewport.
+    const element = row.current;
+    const reveal = () => {
+      if (element.getBoundingClientRect().bottom > window.innerHeight) {
+        element.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }
+    };
+    const timer = window.setTimeout(reveal, 310);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
+  function endPreview() {
+    window.clearTimeout(timer.current);
+    onPreview(false);
+  }
+
+  // A passing pointer shouldn't rearrange the list. Only preview a row
+  // after a deliberate pause, and keep its own button stationary.
   return (
-    <dialog
-      ref={dialog}
-      className="experience-dialog"
-      data-company={job.slug}
-      aria-labelledby="experience-heading"
-      onClose={event => { if (!event.currentTarget.open) dismiss(); }}
-      onClick={event => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}
-    >
-      <div className="experience-body">
-        <button type="button" aria-label="Close experience" className="experience-close" onClick={() => dialog.current?.close()}>
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="m5 5 10 10m0-10L5 15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-        <div className="experience-photo">
-          <Image src={job.photo} fill alt={job.alt} sizes="(max-width: 620px) 92vw, 260px" loading="eager" />
-        </div>
-        <div className="experience-copy">
-          <h2 id="experience-heading"><Mark slug={job.slug} />{job.company}</h2>
-          <p className="experience-role">{job.role}</p>
-          {job.story.map(line => <p key={line}>{line}</p>)}
+    <li ref={row} data-company={job.slug} data-short-role={job.slug}
+      onPointerLeave={() => window.clearTimeout(timer.current)}
+      onKeyDown={event => {
+        if (event.key === "Escape") { endPreview(); setOpen(false); }
+      }}>
+      <button type="button" className="profile-job" aria-expanded={open} aria-controls={id}
+        onPointerEnter={event => {
+          if (event.pointerType !== "mouse" || open) return;
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => onPreview(true), 175);
+        }}
+        onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !open) onPreview(true); }}
+        onBlur={event => { if (!event.currentTarget.matches(":hover")) endPreview(); }}
+        onClick={() => { endPreview(); setOpen(!open); }}>
+        <Image className="job-icon" src={`/art/employers/${file}.png`} alt="" width={32} height={32} unoptimized />
+        <span className="job-company">{job.company}</span>
+        <span className="job-role">{job.role}</span>
+        {job.slug === "brokerplus" && <span className="job-incoming">This winter</span>}
+        <svg className="job-arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div className="inline-reveal job-reveal" data-show={open || preview} id={id} aria-hidden={!open}>
+        <div>
+          <div className="job-body">
+            <div className="experience-photo">
+              <Image src={job.photo} alt={job.alt} fill sizes="(max-width: 600px) 90vw, 320px" />
+            </div>
+            {open && <div className="experience-copy">{job.story.map(line => <p key={line}>{line}</p>)}</div>}
+          </div>
         </div>
       </div>
-    </dialog>
+    </li>
   );
 }
 
 export function ExperienceList() {
-  const [selected, setSelected] = useState<Job | null>(null);
+  const [previews, setPreviews] = useState<number[]>([]);
+
+  // A photo above the cursor must not collapse under a visitor moving down
+  // the list. Fold previews away on the way back up or when leaving the list.
   return (
-    <>
-      <ul className="experience-list">
-        {jobs.map(job => (
-          <li key={job.slug} data-short-role={job.slug} data-company={job.slug}>
-            <button type="button" className="profile-job" aria-haspopup="dialog" onClick={() => setSelected(job)}>
-              <Mark slug={job.slug} />
-              <span className="job-company">{job.company}</span>
-              <span className="job-role">{job.role}</span>
-              {job.slug === "brokerplus" && <span className="job-incoming">This winter</span>}
-              <svg className="job-arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <span className="experience-preview" aria-hidden="true">
-              <Image src={job.photo} alt="" fill sizes="180px" />
-            </span>
-          </li>
-        ))}
-      </ul>
-      {selected && <ExperienceDialog job={selected} dismiss={() => setSelected(null)} />}
-    </>
+    <ul className="experience-list" onPointerLeave={() => setPreviews([])}>
+      {jobs.map((job, index) => (
+        <ExperienceRow key={job.slug} job={job} preview={previews.includes(index)}
+          onPreview={show => setPreviews(previous => show
+            ? [...previous.filter(item => item < index), index]
+            : previous.filter(item => item !== index)
+          )}
+        />
+      ))}
+    </ul>
   );
 }

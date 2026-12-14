@@ -2,6 +2,7 @@
 import { PAINTED_COPY } from "@/data/copy";
 import * as THREE from "three";
 import { ensurePaintUV } from "./film-paint-uv";
+import { terminalFont } from "./film-signs";
 
 export type FilmArchitectureMaterials = Record<
   "ink" | "steel" | "ivory" | "coral" | "cyan" | "gold" | "floor" | "wall" |
@@ -376,21 +377,23 @@ export function createFilmArchitecture(materials: FilmArchitectureMaterials, inv
     stroke(route, edge ? .09 : .18, 3, finish, [0,1,0]);
   }
 
-  // Oversized painted gate wayfinding gives the turn a visible destination.
-  // It belongs to the existing wall and shares its cast shadows, rather than
-  // becoming another UI caption or a new object in the walking lane.
+  // Paint a matching number and arrow across the front of the ribbed screen.
+  // Offset inks pick up the same registration as the city murals.
   const gateCanvas = document.createElement("canvas");
   gateCanvas.width = 1536; gateCanvas.height = 640;
   const gatePaint = gateCanvas.getContext("2d");
   if (gatePaint) {
-    gatePaint.fillStyle = "#587a83";
-    gatePaint.beginPath(); gatePaint.moveTo(28, 135); gatePaint.lineTo(1410, 81);
-    gatePaint.lineTo(1506, 494); gatePaint.lineTo(50, 561); gatePaint.closePath(); gatePaint.fill();
-    gatePaint.fillStyle = "#f4dfb0"; gatePaint.font = "700 370px Arial";
-    gatePaint.fillText(PAINTED_COPY.label05, 115, 465);
-    gatePaint.lineWidth = 41; gatePaint.lineCap = "square"; gatePaint.strokeStyle = "#f4dfb0";
-    gatePaint.beginPath(); gatePaint.moveTo(769, 328); gatePaint.lineTo(1310, 328);
-    gatePaint.moveTo(1150, 178); gatePaint.lineTo(1310, 328); gatePaint.lineTo(1150, 478); gatePaint.stroke();
+    const banner = new Path2D("M47 96L1463 59 1495 544 41 578Z");
+    for (const [offset, color] of [[-15, "#71d7db"], [20, "#eb3859"], [0, "#101a30"]] as const) {
+      gatePaint.save();
+      gatePaint.translate(offset, offset);
+      gatePaint.fillStyle = color; gatePaint.fill(banner);
+      gatePaint.restore();
+    }
+    gatePaint.fillStyle = "#fff1d2"; gatePaint.font = `675 435px ${terminalFont()}`;
+    gatePaint.fillText(PAINTED_COPY.label05, 135, 492);
+    gatePaint.lineWidth = 49; gatePaint.strokeStyle = "#ffcf67";
+    gatePaint.stroke(new Path2D("M787 319H1332M1175 155L1339 319 1175 483"));
     // Short dragged-brush gaps follow the painted shapes; no large scratch grid.
     gatePaint.globalCompositeOperation = "destination-out";
     let seed = 1405;
@@ -401,7 +404,7 @@ export function createFilmArchitecture(materials: FilmArchitectureMaterials, inv
   const gateMaterial = new THREE.MeshStandardMaterial({ map: gateTexture, transparent: true, alphaTest: .06, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   finishTextures.push(gateTexture); finishMaterials.push(gateMaterial);
   const paintedGate = new THREE.Mesh(owned(new THREE.PlaneGeometry(2.8, 1.2)), gateMaterial);
-  paintedGate.name = "painted-gate-05-wayfinding"; paintedGate.position.set(1.5, 3.8, -83.50);
+  paintedGate.name = "painted-gate-05-wayfinding"; paintedGate.position.set(1.44, 3.56, -83.19);
   paintedGate.receiveShadow = true; rooms[3].group.add(paintedGate);
 
   // A deep, curved shopfront soffit gives the concourse a human-scaled left edge.

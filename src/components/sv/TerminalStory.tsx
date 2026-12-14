@@ -1,11 +1,8 @@
 "use client";
 
-import { PAINTED_COPY } from "@/data/copy";
-
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useId, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import { FilmTitle } from "./FilmTitle";
-import { CityMuralBackground } from "./CityMuralBackground";
 import { careerArrivals, getArrivalBySlug } from "@/data/arrivals";
 import { projects } from "@/data/departures";
 import { INTRO_COPY, EXPERIENCE_COPY, PROJECT_COPY, UI_COPY } from "@/data/copy";
@@ -32,100 +29,105 @@ function IntroBeat({ t, beat, reduced }: { t: MotionValue<number>; beat: number;
   </motion.section>;
 }
 
-type StorySelection = { selected: number; onSelect: (item: number) => void; onOpenChange?: (open: boolean) => void };
-type DetailLink = { label: string; url: string };
-type DetailContent = { name: string; role: string; location?: string; dates?: string; result?: string; body?: string; links: DetailLink[]; image?: string };
+type StorySelection = { selected: number; onSelect: (item: number) => void };
+type DetailContent = {
+  name: string;
+  location?: string;
+  fullRole?: string;
+  dates?: string;
+  result?: string;
+  body?: string;
+  links: { label: string; url: string }[];
+};
 
-function SceneReadout({ kind, role, tag, result, detail, slug, onSelect, onOpenChange }: {
-  onSelect: (item: number) => void; onOpenChange?: (open: boolean) => void; kind: "experience" | "project";
-  role: string; tag?: string; result?: string; detail: DetailContent; slug: string;
+function SceneReadout({ kind, role, result, detail, slug, onSelect }: {
+  onSelect: (item: number) => void; kind: "experience" | "project";
+  role: string; result?: string; detail: DetailContent; slug: string;
 }) {
-  const [openDetail, setOpenDetail] = useState<DetailContent | null>(null);
-  const open = openDetail !== null;
-  const hasDetails = Boolean(detail.result || detail.body || detail.location || detail.dates || detail.image || detail.links.length);
-  useEffect(() => { onOpenChange?.(open); return () => onOpenChange?.(false); }, [open, onOpenChange]);
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   const entries = kind === "experience" ? EXPERIENCE_COPY : PROJECT_COPY;
   const section = kind === "experience" ? "experience" : "projects";
-  const dialogId = useId();
+  const detailId = useId();
   const headingId = useId();
+
   return <section className={`mf-scene mf-${section}`} aria-labelledby={headingId}>
-    <div className="mf-panel" data-experience-detail={kind === "experience" ? slug : undefined} data-project-detail={kind === "project" ? slug : undefined}>
-      {tag && <p className="mf-readout-label">{tag}</p>}
+    <div className="mf-panel" data-experience-detail={kind === "experience" ? slug : undefined} data-project-detail={kind === "project" ? slug : undefined}
+      onKeyDown={event => {
+        if (event.key !== "Escape" || !open) return;
+        setOpen(false);
+        button.current?.focus({ preventScroll: true });
+      }}>
       <div className="mf-caption">
         <div className="mf-title-line">
           <h2 id={headingId} className="mf-name">{detail.name}</h2>
-          {hasDetails && <button type="button" className="mf-details-button" aria-haspopup="dialog" aria-controls={dialogId} onClick={() => setOpenDetail(detail)}>{UI_COPY.details}<span aria-hidden="true">↗</span></button>}
+          <button type="button" ref={button} className="mf-details-button" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen(!open)}>
+            {open ? UI_COPY.close : UI_COPY.details}
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
         </div>
-        {role && <p className="mf-role">{role}</p>}
-        {result && <p className="mf-result">{result}</p>}
-        <nav className="airport-item-picker" aria-label={kind === "experience" ? "Choose an experience" : "Choose a project"}>
-          {entries.map((entry, index) => <button type="button" key={entry.slug}
-            aria-label={entry.name} aria-pressed={entry.slug === slug} onClick={() => onSelect(index)}>
-            {entry.slug === "waterloo-tech-week" ? "Tech Week" : entry.slug === "waterloo-venture" ? "WVG" :
-              entry.slug === "alpen-capital" ? "Alpen" : entry.name}
-          </button>)}
-        </nav>
+        <p className="mf-role">{[open && detail.fullRole ? detail.fullRole : role, detail.dates, detail.location].filter(Boolean).join(" · ")}</p>
+        {!open && result && <p className="mf-result">{result}</p>}
+        <div id={detailId} hidden={!open} className="mf-more">
+          {detail.result && <p>{detail.result}</p>}
+          {detail.body && <p>{detail.body}</p>}
+          <div className="mf-links">
+            {detail.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+          </div>
+        </div>
       </div>
+      <nav className="airport-item-picker" aria-label={kind === "experience" ? "Choose an experience" : "Choose a project"}>
+        {entries.map((entry, index) => <button type="button" key={entry.slug}
+          aria-label={entry.name} aria-pressed={entry.slug === slug} onClick={() => {
+            if (entry.slug === slug) return;
+            setOpen(false);
+            onSelect(index);
+          }}>
+          {entry.slug === "waterloo-tech-week" ? "Tech Week" : entry.slug === "waterloo-venture" ? "WVG" :
+            entry.slug === "alpen-capital" ? "Alpen" : entry.name}
+        </button>)}
+      </nav>
     </div>
-    {hasDetails && <StoryDetails id={dialogId} open={open} onClose={() => setOpenDetail(null)} item={openDetail ?? detail} section={section} />}
   </section>;
 }
 
-function StoryDetails({ id, open, onClose, item, section }: { id: string; open: boolean; onClose: () => void; item: DetailContent; section: "experience" | "projects" }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (!open) { if (element.open) element.close(); return; }
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    element.showModal();
-    element.querySelector(".mf-dialog-scroll")?.scrollTo({ top: 0, behavior: "instant" });
-    document.body.style.overflow = "hidden";
-    closeButton.current?.focus({ preventScroll: true });
-    return () => {
-      if (element.open) element.close();
-      document.body.style.overflow = previousOverflow;
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-    };
-  }, [open]);
-  return <dialog ref={dialog} id={id} className="mf-dialog" aria-labelledby={titleId}
-    onCancel={event => { event.preventDefault(); onClose(); }}
-    onClose={onClose}
-    onClick={event => {
-      if (event.target !== event.currentTarget) return;
-      const bounds = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
-    }}
-    onKeyDown={event => {
-      if (event.key !== "Tab") return;
-      const targets = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]')).filter(element => element.getClientRects().length > 0);
-      const first = targets[0];
-      const last = targets.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    }}>
-    {open && <CityMuralBackground className="mf-dialog-mural" />}
-    <div className="mf-dialog-panel">
-      <header className="mf-dialog-header"><span>{section === "experience" ? UI_COPY.experience : UI_COPY.projects}</span><button ref={closeButton} type="button" onClick={onClose} aria-label="Close details">{UI_COPY.close} <span aria-hidden="true">{PAINTED_COPY.arrowLabelLabelLabelLabelLabelLabel}</span></button></header>
-      <div className="mf-dialog-scroll">
-        <article className="mf-dialog-copy"><h2 id={titleId}>{item.name}</h2><p className="mf-dialog-role">{item.role}{item.dates && <span>{item.dates}</span>}{item.location && <span>{item.location}</span>}</p>{item.result && <p className="mf-dialog-result">{item.result}</p>}{item.body && <p className="mf-dialog-description">{item.body}</p>}{item.image && <img className="mf-dialog-image" src={item.image} alt="Backseat website landing page" />}<nav className="mf-dialog-links" aria-label={item.name + " links"}>{item.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</nav></article>
-      </div>
-    </div>
-  </dialog>;
-}
-
-export function ExperienceStory({ selected, onSelect, onOpenChange }: StorySelection) {
+export function ExperienceStory({ selected, onSelect }: StorySelection) {
   const current = careerArrivals[selected];
   const copy = EXPERIENCE_COPY.find(item => item.slug === current.slug)!;
-  return <SceneReadout onSelect={onSelect} onOpenChange={onOpenChange} kind="experience" role={copy.role} tag={copy.tag} result={copy.filmDesc ?? copy.desc} slug={current.slug} detail={{ name: copy.name, role: current.detailTitle ?? current.title, location: current.origin, result: current.impact, body: current.details, links: [...(current.fromUrl ? [{ label: UI_COPY.company, url: current.fromUrl }] : []), ...(current.links ?? [])] }} />;
+  return <SceneReadout
+    onSelect={onSelect}
+    kind="experience"
+    role={copy.role}
+    result={copy.filmDesc ?? copy.desc}
+    slug={current.slug}
+    detail={{
+      name: copy.name,
+      location: current.origin,
+      fullRole: current.detailTitle,
+      result: current.impact,
+      body: current.details,
+      links: [...(current.fromUrl ? [{ label: UI_COPY.company, url: current.fromUrl }] : []), ...(current.links ?? [])],
+    }}
+  />;
 }
 
-export function ProjectStory({ selected, onSelect, onOpenChange }: StorySelection) {
+export function ProjectStory({ selected, onSelect }: StorySelection) {
   const current = projects[selected];
   const copy = PROJECT_COPY.find(item => item.slug === current.slug)!;
   const community = getArrivalBySlug(current.slug === "waterloo-tech-week" ? "hack-the-north" : current.slug);
-  return <SceneReadout onSelect={onSelect} onOpenChange={onOpenChange} kind="project" role={copy.role} tag={copy.tag} result={copy.filmDesc ?? copy.desc} slug={current.slug} detail={{ name: copy.name, image: current.slug === "backseat" ? current.screenshot : undefined, role: community?.detailTitle ?? UI_COPY.creator, location: community?.origin, result: community?.impact ?? current.routeName, body: community?.details ?? current.shortDesc, dates: current.year || undefined, links: current.seats.flatMap(seat => seat.links ?? []) }} />;
+  return <SceneReadout
+    onSelect={onSelect}
+    kind="project"
+    role={copy.role}
+    result={copy.filmDesc ?? copy.desc}
+    slug={current.slug}
+    detail={{
+      name: current.slug === "waterloo-tech-week" ? "Waterloo Tech Week" : copy.name,
+      location: community?.origin,
+      result: community?.impact ?? current.routeName,
+      body: community?.details ?? current.shortDesc,
+      dates: current.year || undefined,
+      links: current.seats.flatMap(seat => seat.links ?? []),
+    }}
+  />;
 }

@@ -313,8 +313,8 @@ export function SpiderVerse() {
         {mountWorld && <TerminalWorld t={t} sportsMix={sportsMix} sportsWall={sportsWall} reduced={reduced} preparing={view === "film"} active={view === "room" && !detailsOpen} experienceIndex={desk} projectIndex={chapter === 2 ? selection.item : 0} departure={departure} onReady={onReady} allowLook={view === "room" && chapter < 4 && hasCanvas && !travelling} onLook={() => setShowLookHint(false)} />}
         <div className="tj-screen-shade" aria-hidden="true" />
         {view === "room" && !travelling && <div className="tj-story-layer">
-          {chapter === 1 && <ExperienceStory onSelect={selectItem} selected={selection.item} onOpenChange={setDetailsOpen} />}
-          {chapter === 2 && <ProjectStory onSelect={selectItem} selected={selection.item} onOpenChange={setDetailsOpen} />}
+          {chapter === 1 && <ExperienceStory onSelect={selectItem} selected={selection.item} />}
+          {chapter === 2 && <ProjectStory onSelect={selectItem} selected={selection.item} />}
           {chapter === 3 && <ConcourseJournal selected={selection.item} onOpenChange={setDetailsOpen} sportsWall={sportsWall} onTurn={hasCanvas ? () => { setShowLookHint(false); faceWall(!sportsWall); } : undefined} />}
           {chapter === 4 && <BoardingPass p={boardingProgress} reduced={reduced} onDeparture={launchDeparture} onReset={resetDeparture} />}
         </div>}

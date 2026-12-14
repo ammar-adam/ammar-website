@@ -1,11 +1,14 @@
 .experience-list {
   --mark-size: 32px;
 }
-.experience-list > li {
-  position: relative;
-  --tilt: -5deg;
+.experience-list > li { position: relative; }
+/* Make the preview part of the same click target as its row. */
+.profile-job[aria-expanded=false]:has(+ .job-reveal[data-show=true])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
-.experience-list > li:nth-child(even) { --tilt: 4deg; }
 .experience-list > li + li { border-top: 1px solid #fff8de1a; }
 
 .profile-job {
@@ -42,26 +45,24 @@
   color: var(--accent);
   transform: rotate(-3deg);
 }
-.profile-job:focus-visible :is(.job-company, .job-arrow) { color: var(--accent); }
+.profile-job:is(:hover,:focus-visible,[aria-expanded=true]) :is(.job-company,.job-arrow) { color: var(--accent); }
+.profile-job[aria-expanded=true] .job-arrow { transform: rotate(180deg); }
 
-.experience-preview {
-  display: none;
-  visibility: hidden;
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  right: 7%;
-  width: min(24%, 164px);
-  aspect-ratio: 1.22;
-  pointer-events: none;
-  background: var(--cream);
-  border: 4px solid var(--cream);
-  border-radius: 3px;
-  overflow: hidden;
-  box-shadow: 0 7px 21px #0008;
-  transform: translateY(-50%) rotate(var(--tilt));
+.job-body {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  align-items: center;
+  gap: 25px;
+  padding: 4px 0 22px calc(var(--mark-size) + 15px);
 }
-.experience-preview img, .experience-photo img {
+.experience-photo {
+  position: relative;
+  aspect-ratio: 1.5;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #16192b;
+}
+.experience-photo img {
   object-fit: cover;
   object-position: center var(--crop, 50%);
 }
@@ -69,96 +70,15 @@
 [data-company="openai"] { --crop: 73%; }
 [data-company="alpen-capital"] { --crop: 58%; }
 [data-company="pear-vc"] { --crop: 79%; }
-
+.experience-copy { color: #dddde6; font-size: 15px; line-height: 1.58; text-wrap: pretty; }
+.experience-copy p + p { margin-top: 10px; }
 @media (min-width: 761px) {
   .short-page .experience-list { margin-top: -15px; }
-  .experience-list > li:last-child .experience-preview { top: 18%; }
 }
-@media (min-width: 761px), (hover: hover) and (pointer: fine) and (min-width: 430px) {
-  .experience-preview { display: block; }
-  .profile-job:focus-visible + .experience-preview { visibility: visible; }
-  .experience-list:has(li:nth-child(-n+2) .profile-job:is(:hover, :focus-visible)) .job-incoming { visibility: hidden; }
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 430px) {
-  .profile-job:hover :is(.job-company, .job-arrow) { color: var(--accent); }
-  .experience-list:has(.profile-job:hover) .profile-job:not(:hover) + .experience-preview { visibility: hidden; }
-  .profile-job:hover + .experience-preview { visibility: visible; }
-}
-.short-work:has(dialog[open]) .experience-list .profile-job + .experience-preview { visibility: hidden; }
-
-html:has(.experience-dialog[open]) { overflow: hidden; }
-.experience-dialog {
-  --mark-size: 30px;
-  position: fixed;
-  inset: 0;
-  padding: 0;
-  margin: auto;
-  border: 0;
-  border-radius: 14px;
-  width: min(620px, 100vw - 40px);
-  max-width: none;
-  max-height: calc(100dvh - 44px);
-  background: #151624;
-  color: var(--cream);
-  overscroll-behavior: contain;
-  box-shadow: 0 20px 110px #0009;
-}
-.experience-dialog::backdrop {
-  background: #03040bb8;
-  backdrop-filter: blur(6px);
-}
-.experience-body {
-  position: relative;
-  display: grid;
-  grid-template-columns: 41% 1fr;
-}
-.experience-photo {
-  position: relative;
-  min-height: 326px;
-  background: #0d0f1a;
-}
-.experience-close {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  z-index: 1;
-  border-radius: 50%;
-  color: var(--cream);
-  background: #0b0d1abe;
-}
-.experience-close:hover { color: var(--accent); }
-.experience-copy {
-  padding: 38px 30px 30px;
-  align-self: center;
-}
-.experience-copy h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 25px;
-  font-weight: 635;
-  letter-spacing: -.045em;
-  line-height: 1.25;
-}
-.experience-copy p { color: #dddde6; font-size: 15px; line-height: 1.58; text-wrap: pretty; }
-.experience-copy p + p { margin-top: 13px; }
-.experience-copy .experience-role { color: var(--accent); margin: 8px 0 19px; font-weight: 550; font-size: 14px; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .job-company, .job-arrow { transition: color .16s, transform .2s; }
-  .profile-job:is(:hover, :focus-visible) .job-arrow { transform: translateX(3px); }
-  .experience-preview { opacity: 0; transform: translateY(-44%) scale(.95) rotate(0); }
-  .profile-job:is(:hover, :focus-visible) + .experience-preview {
-    opacity: 1;
-    transform: translateY(-50%) rotate(var(--tilt));
-    transition: opacity .13s, transform .21s cubic-bezier(.18,.75,.31,1.18);
-  }
-  .experience-dialog[open] { animation: open-experience .2s cubic-bezier(.16,.8,.22,1); }
-  @keyframes open-experience { from { opacity: 0; transform: translateY(7px) scale(.98); } }
+  .job-company, .job-arrow { transition: color .16s, transform .25s; }
+  .experience-copy { animation: unfold-story .26s ease-out; }
+  @keyframes unfold-story { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (max-width: 860px) {
   .profile-job { column-gap: 12px; }
@@ -174,14 +94,14 @@ html:has(.experience-dialog[open]) { overflow: hidden; }
   .job-role { grid-area: 2 / 2; align-self: start; font-size: 13.5px; }
   .job-incoming { grid-column: 3; font-size: 17px; }
 }
-@media (max-width: 620px) {
-  .experience-dialog { width: min(390px, 100vw - 32px); max-height: calc(100dvh - 32px); }
-  .experience-body { grid-template-columns: 1fr; }
-  .experience-photo { min-height: 0; height: min(32dvh, 64vw, 277px); }
-  .experience-copy { padding: 23px; }
-  .experience-copy h2 { font-size: 23px; }
-  .experience-copy .experience-role { margin-bottom: 14px; }
-  .experience-close { width: 42px; height: 42px; }
+@media (max-width: 860px) {
+  .job-body { padding-left: 0; gap: 16px; }
+  .experience-copy { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .job-body { grid-template-columns: 1fr; gap: 14px; }
+  .experience-photo { aspect-ratio: 1.8; }
+  .experience-copy { font-size: 15px; }
 }
 @media (max-width: 365px) {
   .job-incoming { display: none; }

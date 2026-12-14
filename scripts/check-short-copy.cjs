@@ -11,43 +11,46 @@ async function checkExperiences(page, mobile) {
   assert.ok(await marks.evaluateAll(images => images.every(img => img.src.endsWith('.png') && img.naturalWidth > 0)));
   assert.equal(await page.locator('[data-short-role] > a[href]').count(), 0);
   const brokerplus = page.locator('[data-short-role="brokerplus"] button.profile-job');
-  assert.match(await brokerplus.innerText(), /First engineering hire/);
+  assert.match(await brokerplus.innerText(), /Engineering Intern/);
 
   const sagard = page.locator('[data-short-role="sagard"]');
   const trigger = sagard.getByRole('button', { name: /Sagard/ });
+  const following = page.locator('[data-short-role="datastealth"]');
+  const originalTop = await following.evaluate(row => row.offsetTop);
   if (mobile) {
     await trigger.tap();
   } else {
-    const preview = '[data-short-role="sagard"] .experience-preview';
-    // Playwright considers an element with opacity zero visible.
-    const previewVisible = selector => !!document.querySelector(selector)?.checkVisibility({
-      opacityProperty: true, visibilityProperty: true,
-    });
-    assert.equal(await page.evaluate(previewVisible, preview), false);
     await trigger.hover();
-    await page.waitForFunction(previewVisible, preview);
-    await page.locator(preview).evaluate(el => (el.querySelector('img') ?? el).decode());
+    await page.waitForFunction(top => document.querySelector('[data-short-role="datastealth"]').offsetTop > top + 100, originalTop);
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(await sagard.locator('.experience-copy').count(), 0);
+    // Moving directly down to the next role must keep it under the pointer.
+    const next = following.locator('.profile-job');
+    await next.hover();
+    await following.locator('.job-reveal[data-show=true]').waitFor();
+    assert.ok(await next.evaluate(button => button.matches(':hover')));
+    await trigger.hover();
     await trigger.press('Enter');
   }
 
-  const dialog = page.getByRole('dialog', { name: /Sagard/ });
-  await dialog.waitFor();
-  assert.match(await dialog.innerText(), /\bKYC\b/);
-  const photo = dialog.locator('.experience-photo img');
-  await photo.waitFor();
-  await photo.evaluate(image => image.decode());
+  await sagard.locator('.experience-copy').waitFor();
+  assert.match(await sagard.innerText(), /\bKYC\b/);
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  await sagard.locator('.experience-photo img').evaluate(image => image.decode());
   assert.equal(page.context().pages().length, 1, 'Opening an experience should stay in the same tab');
-  if (mobile) await dialog.getByRole('button', { name: 'Close experience' }).tap();
+  if (mobile) await trigger.tap();
   else await page.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'hidden' });
+  await sagard.locator('.experience-copy').waitFor({ state: 'detached' });
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
   if (!mobile) await sagard.locator('button.profile-job:focus').waitFor();
 }
 
 async function checkProfile(page, mobile) {
-  const airport = page.getByRole('link', { name: 'Walk through my airport', exact: true });
+  const airport = page.getByRole('link', { name: /Follow me to the airport/ });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
-  const writing = page.locator('.short-writing');
-  assert.equal(await writing.getAttribute('href'), '/writing');
+  const writing = page.getByRole('tab', { name: 'Writing' });
+  assert.ok(await page.locator('footer .city-clocks').evaluate(el => el.getBoundingClientRect().top > document.querySelector('.short-portfolio').getBoundingClientRect().bottom));
 
   await page.getByRole('tab', {name: 'Experience'}).press('ArrowRight');
   await page.getByRole('tab', {name: 'Projects', selected: true}).waitFor();
@@ -57,19 +60,23 @@ async function checkProfile(page, mobile) {
   assert.equal(covers[0].top, covers[1].top);
   assert.ok(covers.every(cover => Math.abs(cover.ratio - 1.6) < .02), 'Expected 16:10 project covers');
   const project = page.locator('[data-short-project="backseat"]');
-  assert.equal(await project.getByRole('link', { name: 'Backseat' }).getAttribute('href'), 'https://backseatnav.com/');
+  const projectButton = project.getByRole('button', { name: /Backseat/ });
+  await projectButton.click();
+  assert.equal(await projectButton.getAttribute('aria-expanded'), 'true');
+  assert.equal(await project.getByRole('link', { name: /View Project/ }).getAttribute('href'), 'https://backseatnav.com/');
   await project.getByRole('link', { name: /GitHub/ }).waitFor();
   await page.getByRole('tab', {name: 'Projects'}).press('ArrowUp');
   await page.getByRole('tab', {name: 'Experience', selected: true}).waitFor();
   await checkExperiences(page, mobile);
   assert.equal(await page.locator('.short-portfolio summary').count(), 0);
   await page.locator('.bio-brokerplus img').evaluate(image => image.decode());
-  await page.locator('.profile-sections .short-writing').waitFor();
+  await writing.waitFor();
   await writing.click();
   await page.waitForURL('**/writing');
-  await page.getByRole('heading', { name: 'Writing', exact: true }).waitFor();
+  await page.getByRole('tab', { name: 'Writing', selected: true }).waitFor();
+  await page.getByRole('heading', { name: 'Ammar Adam', exact: true }).waitFor();
   await page.getByText('Coming soon', { exact: true }).waitFor();
-  await page.getByRole('link', { name: 'Ammar Adam' }).click();
+  await writing.press('Home');
   await page.waitForURL('**/short');
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -82,7 +89,7 @@ async function checkProfile(page, mobile) {
   await page.waitForURL(atCheckIn);
   await firstRoom.waitFor();
   await page.locator('.opening-film').waitFor({ state: 'detached' });
-  await page.getByRole('link', { name: 'Short profile', exact: true }).click();
+  await page.getByRole('link', { name: /Back to Ammar’s profile/ }).click();
   await page.waitForURL('**/short');
 
   await airport.click();

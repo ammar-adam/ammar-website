@@ -14,26 +14,8 @@ export function createTerminalDressing(palette: FilmMaterialPalette, invalidate:
   const a=createReferenceAssembly(palette,{id,stop:"background",position,rotation,scale:[1,1,1],priority:"B",note:id});
   build(a);a.finish();owned.push(a);groups.push(a.root);return a;
  };
- // Painted travel lightboxes: silhouetted landmarks, restrained reflected light.
- TERMINAL_COPY.cities.forEach((city,i)=>{
-  const zone=Math.floor(i/2), z=[-30.65,-48.65,-83.65][zone],x=i%2?9:-8;
-  fixture(`travel-${city}`,[x,5.15,z],({set,print})=>{
-   set.box([2.46,2.7,.16],[0,0,-.08],"ink");
-   set.box([2.34,2.58,.06],[0,0,.015],"gold");
-   print(2.22,2.46,(ctx,w,h)=>{
-    printBase(ctx,w,h);ctx.fillStyle=["#6c839b","#bd9164","#6b8e91"][zone];ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#f0d6a2";ctx.beginPath();ctx.arc(w*.73,h*.28,w*.16,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#303a57";
-    for(let n=0;n<9;n++){const height=h*(.12+((n*7+i*3)%9)*.035);ctx.fillRect(w*(n*.12-.03),h*.73-height,w*.10,height);}
-    // A simple local landmark silhouette belongs to each painted skyline.
-    const cx=w*.45, base=h*.74;ctx.beginPath();
-    if(i===1){ctx.moveTo(cx-w*.16,base);ctx.lineTo(cx,base-h*.43);ctx.lineTo(cx+w*.16,base);}
-    else if(i===2||i===5){ctx.arc(cx,base-h*.12,w*.18,Math.PI,0);ctx.lineTo(cx+w*.18,base);ctx.lineTo(cx-w*.18,base);}
-    else {ctx.moveTo(cx-w*.045,base);ctx.lineTo(cx-w*.025,base-h*.47);ctx.lineTo(cx,base-h*.55);ctx.lineTo(cx+w*.025,base-h*.47);ctx.lineTo(cx+w*.045,base);}
-    ctx.fill();ctx.fillStyle="#f4ecd8";ctx.fillRect(0,h*.80,w,h*.20);printText(ctx,city,h*.075,w*.08,h*.90);
-   },[{text:city,height:.18}],[0,0,.055]);
-  });
- });
+ // Keep the archways clear. The city murals and airmail panels in film-room-art
+ // occupy the solid walls on either side of the passenger flow.
  // Small wayfinding boards high on the back/transition walls.
  TERMINAL_COPY.wayfinding.forEach((line,i)=>{
   const zone=Math.floor(i/2),z=[-30.5,-48.5,-83.5][zone];
@@ -43,7 +25,7 @@ export function createTerminalDressing(palette: FilmMaterialPalette, invalidate:
   });
  });
  // A single real-time clock strip; no date or clock state depends on animation time.
- fixture("world-clocks",[5.6,6.3,-30.65],({set,print})=>{
+ fixture("world-clocks",[-5.3,5.75,13.78],({set,print})=>{
   set.box([5.5,1.05,.14],[0,0,-.08],"dark");
   const canvas=document.createElement("canvas");canvas.width=1536;canvas.height=288;const ctx=canvas.getContext("2d")!;
   const draw=()=>{printBase(ctx,1536,288,true);TERMINAL_COPY.clocks.forEach((clock,i)=>{
@@ -53,9 +35,10 @@ export function createTerminalDressing(palette: FilmMaterialPalette, invalidate:
   draw();const face=print(5.3,.98,c=>c.drawImage(canvas,0,0,c.canvas.width,c.canvas.height),[],[0,0,.015],undefined,true);
   const tx=(face.material as THREE.MeshBasicMaterial).map!;let minute=-1;
   animated.push(()=>{const next=Math.floor(Date.now()/60000);if(next===minute)return;minute=next;draw();tx.image=canvas;tx.needsUpdate=true;invalidate();});
- });
- // Reuse the mechanical split-flap assembly, including its tick animation.
- const board=createGateReferences(palette,[{id:"gate-departures",stop:"security",position:[8.4,5.8,-48.5],rotation:[0,0,0],scale:[.33,.33,.33],priority:"B",note:"Background connections board",done:true,dwell:.55,text:BACKGROUND_ROUTES}],invalidate);
+ },[0,Math.PI,0]);
+ // Put the connections board beside the return-wall Dubai print, clear of
+ // the Toronto mural on the other side of security.
+ const board=createGateReferences(palette,[{id:"gate-departures",stop:"security",position:[-4.55,3.65,-31.62],rotation:[0,Math.PI,0],scale:[.5,.5,.5],priority:"B",note:"Background connections board",done:true,dwell:.55,text:BACKGROUND_ROUTES}],invalidate);
  groups.push(...board.groups);
  // The added lettering stays below the persistent header at every camera angle.
  for(const root of groups.filter(group=>/^(reference-wayfinding-|reference-world-clocks)/.test(group.name))){

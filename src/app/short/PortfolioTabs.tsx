@@ -1,15 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CityClocks } from "./CityClocks";
 
-const tabs = ["Experience", "Projects"];
+const tabs = ["Experience", "Projects", "Writing"];
 
-export function PortfolioTabs({ work, projects }: { work: ReactNode; projects: ReactNode }) {
-  const [active, setActive] = useState(0);
-
+export function PortfolioTabs({ work, projects, writing }: { work: ReactNode; projects: ReactNode; writing: ReactNode }) {
+  const pathname = usePathname();
+  const [section, setSection] = useState(0);
+  const active = pathname === "/writing" ? 2 : section;
   const [horizontal, setHorizontal] = useState(false);
+
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
     const sync = () => setHorizontal(media.matches);
@@ -18,11 +19,18 @@ export function PortfolioTabs({ work, projects }: { work: ReactNode; projects: R
     return () => media.removeEventListener("change", sync);
   }, []);
 
+  function select(index: number) {
+    const path = index === 2 ? "/writing" : "/short";
+    if (path !== pathname) window.history.replaceState(null, "", path);
+    if (index !== 2) setSection(index);
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["Home", "End", "ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
     event.preventDefault();
-    const index = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - active;
-    setActive(index);
+    const step = event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 1;
+    const index = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (active + step + tabs.length) % tabs.length;
+    select(index);
     document.getElementById("profile-tab-" + index)?.focus();
   }
 
@@ -33,17 +41,15 @@ export function PortfolioTabs({ work, projects }: { work: ReactNode; projects: R
           {tabs.map((name, index) => (
             <button type="button" role="tab" key={name} id={`profile-tab-${index}`} tabIndex={active === index ? 0 : -1}
               aria-selected={active === index} aria-controls={`profile-section-${index}`}
-              onKeyDown={onKeyDown} onClick={() => setActive(index)}>
+              onKeyDown={onKeyDown} onClick={() => select(index)}>
               {name}
             </button>
           ))}
         </div>
-        <Link className="short-writing" href="/writing">Writing</Link>
       </nav>
-      <CityClocks />
-      {[work, projects].map((content, index) => (
+      {[work, projects, writing].map((content, index) => (
         <div key={tabs[index]} id={`profile-section-${index}`} role="tabpanel" aria-labelledby={`profile-tab-${index}`}
-          className={index === 0 ? "short-work" : "short-projects"} hidden={active !== index}>
+          className={["short-work", "short-projects", "short-writing"][index]} hidden={active !== index}>
           {content}
         </div>
       ))}

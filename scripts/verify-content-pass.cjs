@@ -99,9 +99,13 @@ async function checkRooms(page, origin, label, mobile) {
   await page.locator('[data-experience-detail="sagard"]').waitFor();
   await checkGesture(page, mobile);
   await page.getByRole('button', { name: 'Details', exact: true }).click();
-  await page.getByRole('dialog').waitFor();
-  if (!mobile) await screenshot(page, 'backseat-drawer.webp');
-  await page.getByRole('button', { name: 'Close details' }).click();
+  const details = page.locator('[data-project-detail="backseat"] .mf-more');
+  await details.waitFor();
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.match(await details.innerText(), /Waze/);
+  if (!mobile) await screenshot(page, 'backseat-details.webp');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await details.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'RocketShip', exact: true }).click();
   await page.locator('[data-project-detail="rocketship"]').waitFor();
   await stops.filter({ hasText: 'About me' }).click();

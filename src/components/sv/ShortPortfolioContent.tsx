@@ -2,50 +2,48 @@ import Image from "next/image";
 import { PortfolioTabs } from "@/app/short/PortfolioTabs";
 import { TorontoFlight } from "@/app/short/TorontoFlight";
 import { ExperienceList } from "@/app/short/ExperienceList";
-import { PROJECT_COPY, SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
-import { getProjectBySlug } from "@/data/departures";
+import { SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
+import { CityClocks } from "@/app/short/CityClocks";
+import { ProjectGrid } from "@/app/short/ProjectGrid";
+import { PaperPlane } from "./PaperPlane";
 import { SocialLinks } from "./SocialLinks";
 
 function AirportInvitation() {
   return (
-    <a className="short-airport" href="/airport?from=short#top" aria-label="Walk through my airport">
+    <a className="short-airport" href="/airport?from=short#top" aria-label="Follow me to the airport, a 3D tour">
       <TorontoFlight />
       <span className="airport-invite">
-        Walk through my airport
+        Follow me to the airport
         <svg viewBox="0 0 210 14" aria-hidden="true">
           <path d="M3 10Q87 0 206 6M132 8q23-2 54 2" />
         </svg>
       </span>
       <svg className="flight-trail" viewBox="0 0 110 242" aria-hidden="true">
         <path d="M6 231C56 225 88 196 83 161C78 124 43 142 57 162C81 195 126 120 57 44" strokeDasharray="5 7" />
-        <path d="m59 65-5-25 23 9" />
       </svg>
+      <span className="paper-flight"><PaperPlane /></span>
     </a>
   );
 }
 
-function ProjectGrid() {
+function Writing() {
   return (
-    <ul className="short-entries">
-      {PROJECT_COPY.map(({ slug, name, desc }) => {
-        const { screenshot, seats } = getProjectBySlug(slug)!;
-        const [primary, ...links] = seats.flatMap(seat => seat.links ?? []);
-        return (
-          <li key={slug} data-short-project={slug}>
-            <a className="project-site" href={primary.url} target="_blank" rel="noreferrer">
-              <div className="portfolio-photo">
-                <Image src={screenshot} alt="" fill sizes="(max-width: 760px) 45vw, 360px" />
-              </div>
-              <h2>{slug === "waterloo-tech-week" ? "Waterloo Tech Week" : name}<span aria-hidden="true">&nbsp;↗</span></h2>
-            </a>
-            <p>{desc}</p>
-            {links.length > 0 && <div className="project-links">
-              {links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
-            </div>}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="writing-note">
+      <svg viewBox="0 0 132 85" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 32 77 25 M3 50l51-5 M1 68l44-4" stroke="#9edce3" strokeWidth="2" opacity=".6" />
+        <g transform="translate(61 60) rotate(-41)" stroke="#101528" strokeWidth="1.6">
+          <path d="M0 0 16 -8H71Q80 -8 80 0T71 8H16Z" stroke="#f7385a" fill="#f7385a" transform="translate(0 3)" />
+          <path d="M0 0 16 -8H71Q80 -8 80 0T71 8H16Z" fill="#fff2d6" />
+          <path d="M16-8H70V8H16L19 2 15-2Z" fill="#ffda4d" />
+          <path d="M18 2H65V7H16" fill="#ff9935" stroke="none"/>
+          <path d="M66-8H73Q81-8 81 0T73 8H66Z" fill="#fa465d" />
+          <path d="M61-8H67V8H61Z" fill="#8bd3df" />
+          <path d="M0 0 6-3 7 3Z" fill="#16162c" />
+        </g>
+        <path d="M10 82Q17 73 40 72T61 60M99 5 100 1M90 8l-6-4M119 35l7 2" stroke="#ffda4d" strokeWidth="2.6" />
+      </svg>
+      <p>Coming soon</p>
+    </div>
   );
 }
 
@@ -80,7 +78,8 @@ export function ShortPortfolioContent() {
         </div>
         <AirportInvitation />
       </header>
-      <PortfolioTabs work={<ExperienceList />} projects={<ProjectGrid />} />
+      <PortfolioTabs work={<ExperienceList />} projects={<ProjectGrid />} writing={<Writing />} />
+      <footer className="profile-footer"><CityClocks /></footer>
     </>
   );
 }

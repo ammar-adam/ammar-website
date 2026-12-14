@@ -17,6 +17,7 @@ import { terminalReferences } from "@/data/references";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createFilmAircraft } from "./film-aircraft";
 import { createTerminalDressing } from "./terminal-dressing";
+import { paintSign, terminalFont } from "./film-signs";
 import { createFilmCheckin } from "./film-checkin";
 
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -164,8 +165,10 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  const rod=(a:V3,b:V3,r:number,mat:THREE.Material=steel)=>{const from=new THREE.Vector3(...a),to=new THREE.Vector3(...b),center=from.clone().add(to).multiplyScalar(.5),length=from.distanceTo(to),rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),to.sub(from).normalize());const batch=staticRods.get(mat)??[];batch.push(new THREE.Matrix4().compose(center,rotation,new THREE.Vector3(r,length,r)));staticRods.set(mat,batch);};
  const planeGeometry=keepGeometry(new THREE.PlaneGeometry(1,1));
  const plane=(w:number,h:number,tx:THREE.Texture,parent:THREE.Object3D=scene,transparent=false)=>{const mat=keepMaterial(new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide,transparent,alphaTest:transparent?.04:0,depthWrite:!transparent}));const mesh=new THREE.Mesh(planeGeometry,mat);mesh.scale.set(w,h,1);parent.add(mesh);return mesh;};
- const label=(title:string,subtitle:string,color="#ffc66f",w=1024,h=256)=>canvasTexture((ctx,W,H)=>{ctx.fillStyle="#081929";ctx.fillRect(0,0,W,H);ctx.fillStyle=color;ctx.fillRect(0,0,W,9);ctx.font=`700 ${H*.12}px Arial`;ctx.fillStyle="#a8d5d6";ctx.fillText(subtitle,35,H*.28);ctx.fillStyle="#fff1d6";ctx.font=`900 ${H*.32}px Arial`;ctx.fillText(title,32,H*.72,W-65);ctx.fillStyle=color;ctx.font=`900 ${H*.32}px Arial`;},w,h);
- const sign=(title:string,subtitle:string,x:number,y:number,z:number,w=7,h=1.5)=>{block(w+.18,h+.18,.2,x,y,z-.12,ink,[0,0,0],true);const p=plane(w,h,label(title,subtitle));p.position.set(x,y,z);rod([x-w*.35,y+h*.5,z],[x-w*.35,8.7,z],.035);rod([x+w*.35,y+h*.5,z],[x+w*.35,8.7,z],.035);return p;};
+ const signFont=terminalFont();
+ const label=(width:number,height:number,title:string,subtitle:string,resolution=1024,desk?:number)=>
+  canvasTexture((ctx,w,h)=>paintSign(ctx,w,h,signFont,title,subtitle,desk),resolution,Math.round(resolution*height/width));
+ const sign=(title:string,subtitle:string,x:number,y:number,z:number,w=7,h=1.5)=>{block(w+.18,h+.18,.2,x,y,z-.12,ink,[0,0,0],true);const p=plane(w,h,label(w,h,title,subtitle));p.position.set(x,y,z);rod([x-w*.35,y+h*.5,z],[x-w*.35,8.7,z],.035);rod([x+w*.35,y+h*.5,z],[x+w*.35,8.7,z],.035);return p;};
 
  // Distant painted city lives outside the 3D glazing; all interior spaces are meshes.
  const outside=plane(620,348.75,texture("/art/terminal-city-v3.webp"));outside.position.set(220,88,-75);outside.rotation.y=-Math.PI/2;
@@ -181,12 +184,12 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  block(280,.20,175,20,-.55,-191,concrete);
  for(let z=-115;z>-220;z-=12){block(.16,.015,6,-12,-.435,z,gold);block(.13,.015,6,-11.4,-.434,z,cream);}
  sign(PAINTED_COPY.departures,PAINTED_COPY.terminalA,-7,7.7,5,7.2,1.1);
- sign(PAINTED_COPY.checkIn,"01—05",-4,5.6,-24,10,1.35);
- sign(PAINTED_COPY.security,PAINTED_COPY.allGates,10.4,4.7,-30.5,4.5,1.05);
- sign(PAINTED_COPY.a1A12,PAINTED_COPY.departuresLabel,-8.7,3.65,-48.55,6,1);
+ sign(PAINTED_COPY.checkIn,`01—${String(careerArrivals.length).padStart(2,"0")}`,-4,5.6,-24,10,1.35);
+ sign(PAINTED_COPY.security,PAINTED_COPY.allGates,10.4,5.35,-30.5,4.5,1.05);
+ sign(PAINTED_COPY.a1A12,PAINTED_COPY.departuresLabel,-8.7,5.35,-48.55,6,1);
  sign(PAINTED_COPY.gates0406,PAINTED_COPY.departures,9.4,5.6,-83.4,4.7,.95);
  block(58,.3,38,0,-.28,32,concrete);
- const entrance=plane(10.6,1.3,label(PAINTED_COPY.terminalA,PAINTED_COPY.departuresLabel,"#f6d6a2"));entrance.position.set(-5.3,9.3,14.3);
+ const entrance=plane(10.6,1.3,label(10.6,1.3,PAINTED_COPY.terminalA,PAINTED_COPY.departuresLabel));entrance.position.set(-5.3,9.3,14.3);
  // Entry frontage is real glazing and steel. The full-height x4.0–10.5 span
  // stays open for the authored flight. These additions never cast shadows.
  const entryRoof=(x:number)=>8+3.6*(1-(x/14)**2);
@@ -212,7 +215,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   for(const y of [.07,2.95])block(1.53,.055,.075,x,y,13.89,steel);
   block(.038,.43,.10,x+(x<4?.59:-.59),1.40,13.83,steel);
  }
- const entryReverse=plane(10.6,1.3,label(PAINTED_COPY.entry,"","#f6d6a2"));
+ const entryReverse=plane(10.6,1.3,label(10.6,1.3,PAINTED_COPY.entry,""));
  entryReverse.name="arrival-entry-interior-sign";entryReverse.position.set(-5.3,9.3,14.285);entryReverse.rotation.y=Math.PI;
 
  // Staffed check-in stations: plinth, front fascia, countertop, luggage
@@ -227,17 +230,17 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   block(.6,.3,.5,x+.77,.17,z+1.0,dark,[0,0,0],true);block(.63,.05,1.4,x+.77,.35,z+1.0,steel);
   for(let n=0;n<9;n++)rod([x+.48,.4,z+.4+n*.13],[x+1.04,.4,z+.4+n*.13],.035,ink);
   block(.12,.45,.12,x-.45,1.28,z,steel);block(.68,.45,.08,x-.45,1.57,z+.02,ink,[0,0,0],true);
-  const screen=plane(.59,.34,label("0"+(i+1),entry.origin||entry.from,"#5de1e7",512,256));screen.position.set(x-.45,1.57,z+.07);
-  const board=plane(1.3,.55,label(String(i+1).padStart(2,"0"),entry.origin||entry.from,"#d4c2a0"));board.position.set(x,3.45,z-.75);
+  const screen=plane(.59,.34,label(.59,.34,"0"+(i+1),entry.origin||entry.from,384));screen.position.set(x-.45,1.57,z+.07);
+  const board=plane(1.3,.55,label(1.3,.55,String(i+1).padStart(2,"0"),entry.origin||entry.from,512));board.position.set(x,3.45,z-.75);
   block(1.45,.66,.14,x,3.45,z-.89,ink,[0,0,0],true);
   const indicator=new THREE.Mesh(unitBox,lightWarm);indicator.scale.set(2.38,.08,.09);indicator.position.set(x,1.13,z+.8);scene.add(indicator);deskLights.push(indicator);
-  const number=plane(.56,.35,label("0"+(i+1),"", "#ffc66f",256,128));number.position.set(x,.53,z+.63);
+  const number=plane(.56,.35,label(.56,.35,"0"+(i+1),"",256));number.position.set(x,.53,z+.63);
  });
  // A close service island makes the selected destination unmistakable. Its
  // large board and counter monitor change together with the directory choice.
  const checkinIsland=createFilmCheckin(palette.materials);checkinIsland.root.position.set(3.45,0,-26.1);scene.add(checkinIsland.root);
- const activeCompanyBoards=careerArrivals.map((entry,i)=>{const image=plane(3.52,.94,label(entry.from,[String(i+1).padStart(2,"0"),entry.origin].filter(Boolean).join("  /  "),"#76e2e6",1536,384),checkinIsland.boardAnchor);image.position.z=.01;return image;});
- const counterScreens=careerArrivals.map((entry,i)=>{const image=plane(.94,.54,label(String(i+1).padStart(2,"0"),entry.from,"#65dbed",512,256),checkinIsland.monitorAnchor);image.position.z=.01;return image;});
+ const activeCompanyBoards=careerArrivals.map((entry,i)=>{const image=plane(3.52,.94,label(3.52,.94,entry.from,entry.origin ?? "",1024,i+1),checkinIsland.boardAnchor);image.position.z=.01;return image;});
+ const counterScreens=careerArrivals.map((entry,i)=>{const image=plane(.94,.54,label(.94,.54,String(i+1).padStart(2,"0"),entry.from,512),checkinIsland.monitorAnchor);image.position.z=.01;return image;});
  // An oval luggage carousel turns continuously while this room is visible.
  const carouselBase=new THREE.Mesh(cylinderGeometry,ink);carouselBase.scale.set(1.9,.65,2.7);carouselBase.position.set(10.5,.35,-26.2);scene.add(carouselBase);
  const carouselCore=new THREE.Mesh(cylinderGeometry,steel);carouselCore.scale.set(1.05,.68,1.7);carouselCore.position.set(10.5,.8,-26.2);scene.add(carouselCore);
@@ -322,7 +325,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   }else{
    meshBlock(.8,.08,.84,cream,group,0,.17,0);meshBlock(.65,.025,.33,coral,group,0,.225,-.17);for(const x of [-.28,.28])meshBlock(.045,.045,.42,cyan,group,x,.24,.37);
   }
-  const tag=plane(1.32,.28,label(project.flightCode,project.name,"#ffe89c",768,160),group);tag.position.set(0,.18,.54);trays.push(group);
+  const tag=plane(1.32,.28,label(1.32,.28,project.flightCode,project.name,768),group);tag.position.set(0,.18,.54);trays.push(group);
  });
  const scanMaterial=keepMaterial(new THREE.MeshBasicMaterial({color:"#60e9f0",transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false}));
  const scanPlane=new THREE.Mesh(planeGeometry,scanMaterial);scanPlane.scale.set(2.5,2.72,1);scene.add(scanPlane);
@@ -356,7 +359,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   const fascia=plane(6.2,.86,canvasTexture((ctx,W,H)=>{
    ctx.fillStyle=["#702235","#123334","#142844"][i];ctx.fillRect(0,0,W,H);
    ctx.fillStyle="#ffd98f";ctx.fillRect(0,7,W,4);ctx.fillRect(0,H-11,W,4);
-   ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 104px Georgia,serif";
+   ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`640 114px ${signFont}`;
    ctx.fillStyle="#ffedcf";ctx.fillText(shop.name,W/2,H*.52,W*.66);
    ctx.fillStyle="#ffcd80";
    for(const x of [W*.18,W*.82]){
@@ -389,7 +392,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    const gateX=9.15;
    block(.22,4.0,.22,gateX,2,z,steel);
    block(2.72,1.1,.19,gateX,3.5,z,ink);
-   const face=label(shop.code,PAINTED_COPY.gate,"#7bdce9",768,256);
+   const face=label(2.6,1,shop.code,PAINTED_COPY.gate,768);
    for(const side of [-1,1]){
     const gate=plane(2.6,1,face);
     gate.position.set(gateX,3.5,z+side*.105);
@@ -485,12 +488,12 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
 
  // Final gate desk, glazing, and an actual jetway leading out to the aircraft.
  const gateWayfinding=new THREE.Group();gateWayfinding.name="retracting-gate-wayfinding";gateWayfinding.position.set(3.2,4.8,-102);scene.add(gateWayfinding);
- meshBlock(7.58,1.38,.2,ink,gateWayfinding,0,0,-.12);plane(7.4,1.2,label(PAINTED_COPY.gate05,PAINTED_COPY.boarding),gateWayfinding);
+ meshBlock(7.58,1.38,.2,ink,gateWayfinding,0,0,-.12);plane(7.4,1.2,label(7.4,1.2,PAINTED_COPY.gate05,PAINTED_COPY.boarding),gateWayfinding);
  for(const x of [-2.59,2.59]){const mount=new THREE.Mesh(cylinderGeometry,steel);mount.scale.set(.035,3.3,.035);mount.position.set(x,2.25,0);gateWayfinding.add(mount);}
  block(3.4,1.1,1.1,-5,.56,-95,concrete,[0,0,0],true);block(3.6,.14,1.4,-5,1.17,-95,ink,[0,0,0],true);block(3.2,.6,.08,-5,.7,-94.42,cyan);
  for(let fin=0;fin<15;fin++)block(.035,.63,.04,-6.48+fin*.212,.62,-94.36,walnut);
  block(3.25,.04,.10,-5,.32,-94.34,gold);block(3.25,.04,.10,-5,1.02,-94.34,cream);
- const gateLogo=plane(2.9,.5,label(PAINTED_COPY.ammarAdam,"", "#ffc978",1024,128));gateLogo.position.set(-5,.73,-94.29);
+ const gateLogo=plane(2.9,.5,label(2.9,.5,PAINTED_COPY.ammarAdam,""));gateLogo.position.set(-5,.73,-94.29);
  for(let x=-14;x<=14;x+=3.5){block(.18,9.5,.2,x,4.75,-104,steel);if(Math.abs(x)>1)block(3.3,8.4,.04,x+1.75,4.8,-104.02,glass);}
  for(const y of [3,6,9])block(28,.14,.14,0,y,-104,steel);
  block(3.1,.35,21,0,.15,-113,concrete);for(const x of [-1.7,1.7]){block(.18,3,21,x,1.6,-113,steel);for(let z=-104;z>-124;z-=2.7){block(.14,3.2,.12,x,1.7,z,ink);block(.04,2.4,2.5,x,1.65,z-1.35,glass);}}block(3.7,.2,21,0,3.3,-113,dark);
@@ -683,7 +686,13 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
    projectScreens.forEach((mesh,i)=>{mesh.visible=i===state.projectIndex;const image=(mesh.material as THREE.MeshBasicMaterial).map?.image as {width?:number;height?:number}|undefined;if(image?.width&&image?.height){const aspect=image.width/image.height;mesh.scale.set(Math.min(2.8,1.8*aspect),Math.min(1.8,2.8/aspect),1);}});
    laptop.visible=state.projectIndex===0&&shared.chapter===2;monitorCase.visible=state.projectIndex!==0;projectScreens[0].visible=false;
    projectMonitor.rotation.y=state.reduced?0:Math.sin(security*Math.PI*2)*.07;
-   trays.forEach((group,i)=>{const travel=state.reduced?i*1.7:((state.time??0)*.34+i*1.9+security*2.2)%7.5;group.visible=p>=.43&&p<.65;group.position.z=-37.9-travel;group.rotation.y=0;});
+   // Keep the return trays on the rollers, behind the match programme on the bench.
+   trays.forEach((group,i)=>{
+    const spacing=1.6;
+    const travel=state.reduced?i*spacing:((state.time??0)*.34+i*spacing+security*2.2)%(trays.length*spacing);
+    group.visible=p>=.43&&p<.65;
+    group.position.z=-38.95-travel;
+   });
    const scan=state.reduced?.5:(security*4)%1;scanPlane.position.set(archX,1.65,-42.55-scan*.9);scanBar.position.set(archX,3,-42.55-scan*.9);scanPlane.visible=scanBar.visible=p>=.45&&p<.64;
    animateAirport(state.time??0,state.reduced);
    setTime=state.time??0;setReduced=state.reduced;

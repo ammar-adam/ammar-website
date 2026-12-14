@@ -1,10 +1,8 @@
 "use client";
 
-import { PAINTED_COPY } from "@/data/copy";
-
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { SCAN_CLEARANCE, UI_COPY } from "@/data/copy";
+import { PAINTED_COPY, SCAN_CLEARANCE, UI_COPY } from "@/data/copy";
 import { SocialLinks } from "./SocialLinks";
 import { siteConfig } from "@/data/site";
 import "./boarding-pass.css";
@@ -21,8 +19,7 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
   const [scanNumber, setScanNumber] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const busy = useRef(false);
-  const y = useTransform(p, [0, .3, 1], [reduced ? 0 : 24, 0, reduced ? 0 : -8]);
-  const rotate = useTransform(p, [0, .5, 1], [reduced ? 0 : -3, reduced ? 0 : -1.5, reduced ? 0 : -.75]);
+  const rotate = useTransform(p, [0, .5, 1], reduced ? [0, 0, 0] : [-2, -1.25, -.8]);
 
   useEffect(() => {
     const cancel = () => {
@@ -73,7 +70,7 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
   }
 
   const detached = status === "tearing" || status === "departing" || status === "opening";
-  const label = status === "scanning" ? "Scanning pass" : status === "tearing" ? SCAN_CLEARANCE[1] : status === "departing" ? "Departing" : status === "opening" ? "Opening résumé" : reduced ? "Open resume" : "Scan & open resume";
+  const label = status === "scanning" ? "Scanning pass" : status === "tearing" ? SCAN_CLEARANCE[1] : status === "departing" ? "Departing" : status === "opening" ? "Opening résumé" : "Open résumé";
   const announcement = status === "scanning" ? "Scanning boarding pass." : status === "tearing" ? "Pass accepted. Tearing ticket stub." : status === "departing" ? "Cleared for departure. Opening the résumé next." : status === "opening" ? "Opening résumé PDF." : reduced ? "Open the résumé PDF." : UI_COPY.boardingHelper;
 
   return <div className={`bp-scene${reduced ? " bp-reduced" : ""}`} data-scan-status={status} data-scan-duration={SCAN_MS} data-departure-delay={DEPARTURE_MS} data-animation-duration={OPEN_MS}>
@@ -83,29 +80,42 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
         <h2 className="bp-title">{UI_COPY.endingTitle[0]}<br /> {UI_COPY.endingTitle[1]}</h2>
       </div>
 
-      <motion.article className="bp-ticket" aria-label="Ammar Adam’s resume boarding pass" data-scan-status={status} data-stub-detached={detached} style={{ y, rotate }}>
+      <motion.article className="bp-ticket" aria-label="Ammar Adam’s résumé boarding pass" data-scan-status={status} data-stub-detached={detached} style={{ rotate }}>
         <div className="bp-main">
           <div className="bp-airline"><strong><i className="bp-monogram" aria-hidden="true">a<span>/</span>a</i> {PAINTED_COPY.ammarAdam}</strong><span>{PAINTED_COPY.boardingPass}</span></div>
           <div className="bp-main-content">
             <div className="bp-passenger"><span>{PAINTED_COPY.passenger}</span><strong>{PAINTED_COPY.adamAmmar}</strong><small>{PAINTED_COPY.computerScienceAmpFinanceWaterloo}</small></div>
-            <div className="bp-route"><div><span>{PAINTED_COPY.from}</span><strong>YKF</strong><small>{PAINTED_COPY.waterloo}</small></div><div className="bp-route-line" aria-hidden="true"><i /><svg viewBox="0 0 24 24"><path d="M21 12 3 3l2 7 10 2-10 2-2 7z" fill="currentColor" /></svg><i /></div><div><span>{PAINTED_COPY.to}</span><strong>{PAINTED_COPY.next}</strong><small>{PAINTED_COPY.whatSNext}</small></div></div>
-            <dl className="bp-details"><div><dt>{PAINTED_COPY.flight}</dt><dd>AMM01</dd></div><div><dt>{PAINTED_COPY.gate}</dt><dd>{PAINTED_COPY.label05}</dd></div><div><dt>{PAINTED_COPY.seat}</dt><dd>01A</dd></div><div><dt>{PAINTED_COPY.document}</dt><dd>{PAINTED_COPY.resume}</dd></div></dl>
-            <div className="bp-paper-footer"><span>{PAINTED_COPY.ammaradamCom}</span><span>{PAINTED_COPY.keepThisPart}</span></div>
+            <div className="bp-route">
+              <div><span>{PAINTED_COPY.from}</span><strong>YKF</strong><small>{PAINTED_COPY.waterloo}</small></div>
+              <div className="bp-route-line" aria-hidden="true">
+                <svg viewBox="0 0 36 30" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5">
+                  <path d="M2 10 34 3 17 27 13 17Z" fill="currentColor" />
+                  <path d="M13 17 34 3 17 20 17 27Z" fill="var(--bp-paper)" />
+                </svg>
+              </div>
+              <div><span>{PAINTED_COPY.to}</span><strong>{PAINTED_COPY.next}</strong><small>{PAINTED_COPY.whatSNext}</small></div>
+            </div>
+            <dl className="bp-details">
+              <div><dt>{PAINTED_COPY.flight}</dt><dd>AMM01</dd></div>
+              <div><dt>{PAINTED_COPY.gate}</dt><dd>{PAINTED_COPY.label05}</dd></div>
+              <div><dt>{PAINTED_COPY.seat}</dt><dd>01A</dd></div>
+              <div><dt>{PAINTED_COPY.document}</dt><dd>Résumé</dd></div>
+            </dl>
           </div>
         </div>
         <div className="bp-stub">
-          <div className="bp-stub-header"><span>{PAINTED_COPY.resumePdf}</span><strong>AMM01</strong></div>
+          <div className="bp-stub-header"><span>Résumé / PDF</span><strong>AMM01</strong></div>
           <div className="bp-stub-passenger"><span>{PAINTED_COPY.adamAmmar}</span><strong>YKF <i aria-hidden="true">{PAINTED_COPY.arrow}</i> {PAINTED_COPY.next}</strong></div>
           <a className="bp-scanner" data-scan-trigger="true" data-scan-status={status} href={RESUME} aria-label={reduced ? "Open Ammar Adam’s résumé PDF" : "Scan boarding pass and open Ammar Adam’s résumé PDF after a two-second departure"} aria-busy={status !== "ready"} onClick={scan}>
             <span className="bp-barcode" aria-hidden="true"><span className="bp-code-bars" />{status === "scanning" && <span key={scanNumber} className="bp-scan-line" style={{ animationDuration: `${SCAN_MS}ms` }} />}<span className="bp-code-number">{PAINTED_COPY.amm01AmmarAdam01a}</span></span>
             <span className="bp-scan-label">{label}<b aria-hidden="true">{PAINTED_COPY.arrow}</b></span>
           </a>
-          <div className="bp-clearance" aria-hidden="true"><i /><span>{status === "scanning" ? SCAN_CLEARANCE[0] : status === "tearing" ? SCAN_CLEARANCE[1] : status === "departing" || status === "opening" ? SCAN_CLEARANCE[2] : SCAN_CLEARANCE[3]}</span></div>
+          {!reduced && <div className="bp-clearance" aria-hidden="true"><i /><span>{status === "scanning" ? SCAN_CLEARANCE[0] : status === "tearing" ? SCAN_CLEARANCE[1] : status === "departing" || status === "opening" ? SCAN_CLEARANCE[2] : SCAN_CLEARANCE[3]}</span></div>}
         </div>
       </motion.article>
 
       <div className="bp-contact">
-        <a className="bp-hello" href={siteConfig.socialLinks.email}>{UI_COPY.hello}</a>
+        <a className="bp-hello" href={siteConfig.socialLinks.email}>{UI_COPY.hello} <span aria-hidden="true">↗</span></a>
         <nav className="bp-socials" aria-label="Find Ammar online"><SocialLinks /></nav>
       </div>
     </div>

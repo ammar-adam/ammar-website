@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { paperPlane, terminalFont } from "./film-signs";
 import type { FilmArtRoom } from "./film-room-art";
 import type { SetVector } from "./film-set-builder";
 
@@ -20,10 +21,9 @@ function postmark(city: string): Draw {
     ctx.fillStyle = "#fff0cc";
     ctx.fillText(city, -2, -2, 530);
     ctx.fillStyle = "#ffd577";
-    // Two quick brush strokes below the lettering turn into a climbing jet trail.
     ctx.fill(new Path2D("M-310 85Q4 36 247 57L129 66Q291 57 399 -49Q308 81 61 79L-180 96L-89 72Z"));
+    paperPlane(ctx, 410, -49, 170);
     ctx.fillStyle = "#fff5d3";
-    ctx.fill(new Path2D("M356 -31L410 -81L379 -93L386 -100L429 -96L459 -120Q481 -134 466 -112L438 -83L439 -38L432 -32L422 -70L386 -40L385 -26L379 -21L371 -34Z"));
     for (const [x, y, size] of [[-289,-80,26],[-317,-35,13],[316,35,22]]) {
       ctx.save(); ctx.translate(x, y); ctx.scale(size, size);
       ctx.fill(new Path2D("M-1 0Q0 0 0 -1.4Q0 0 1 0Q0 0 0 1.4Q0 0 -1 0"));
@@ -81,11 +81,11 @@ export const airmailPanels = {
 // flat ink, offset registration and outlined landmarks like the profile sketch.
 function airmail(city: "YYZ" | "DXB" | "KHI"): Draw {
   return ctx => {
-    const ink = "#112238", paper = "#f7e1b6";
+    const ink = "#111c35", paper = "#ffedce";
     const [sky, shadow, sunset, place] = {
-      YYZ: ["#618c9d", "#395474", "#fa8663", "Toronto"],
-      DXB: ["#eeb879", "#995055", "#ffe6ae", "Dubai"],
-      KHI: ["#58ada7", "#2c6177", "#ff9966", "Karachi"],
+      YYZ: ["#37628b", "#293e65", "#ff755b", "Toronto"],
+      DXB: ["#a34c5e", "#553454", "#ffd887", "Dubai"],
+      KHI: ["#266f80", "#21445f", "#ff9555", "Karachi"],
     }[city];
     const path = (d: string, fill: string) => { ctx.fillStyle = fill; ctx.fill(new Path2D(d)); };
     ctx.fillStyle = paper;
@@ -98,14 +98,21 @@ function airmail(city: "YYZ" | "DXB" | "KHI"): Draw {
       }
     }
     ctx.save();ctx.beginPath();ctx.rect(18, 28, 1500, 456);ctx.clip();
-    ctx.fillStyle = sky;ctx.fillRect(0, 0, 1536, 512);
-    ctx.fillStyle = sunset;ctx.beginPath();ctx.arc(1172, 249, 179, 0, Math.PI*2);ctx.fill();
-    ctx.fillStyle = ink;ctx.globalAlpha = .22;
-    for(let i=0;i<174;i++)for(let j=0;j<12;j++) {
-      ctx.beginPath();ctx.arc(9*i+4*(j%2),32+j*9,3.4-j*.26,0,Math.PI*2);ctx.fill();
+    const dusk = ctx.createLinearGradient(0, 0, 0, 420);
+    dusk.addColorStop(0, ink); dusk.addColorStop(.65, sky); dusk.addColorStop(1, "#fa9b64");
+    ctx.fillStyle = dusk; ctx.fillRect(0, 0, 1536, 512);
+    ctx.fillStyle = sunset; ctx.beginPath(); ctx.arc(1172, 249, 179, 0, Math.PI * 2); ctx.fill();
+    for (let y = 206; y < 358; y += 15) {
+      ctx.fillStyle = sky; ctx.fillRect(986, y, 380, 1 + (y - 206) / 18);
     }
-    ctx.globalAlpha = 1;
-    path("M50 203L697 101 567 136 720 119 361 193ZM1054 191L1580 82 1501 125 1600 125Z",paper);
+    ctx.fillStyle = paper; ctx.globalAlpha = .24;
+    ctx.beginPath();
+    for (let i = 0; i < 174; i++) for (let j = 0; j < 12; j++) {
+      const x = 9 * i + 4 * (j % 2), y = 32 + j * 9, r = 3.4 - j * .26;
+      ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    ctx.fill(); ctx.globalAlpha = 1;
+    path("M966 195L1580 82 1310 150 1620 104ZM505 332L1520 116 1210 190Z", "#ffeccead");
     for (let i=0;i<53;i++) {
       const h = 38+Math.round(93*Math.sin(i*83)**2);
       ctx.fillStyle = shadow;ctx.fillRect(30*i, 411-h, 36, h);
@@ -117,8 +124,11 @@ function airmail(city: "YYZ" | "DXB" | "KHI"): Draw {
       path("M990 177H1058V182H990ZM1015 395L1025 231 1027 395ZM1103 367Q1204 336 1344 367Z",paper);
     } else if (city==="DXB") {
       path("M954 411L967 249H983V172H998V102H1007L1010 38 1015 131H1023V197H1033V281H1050L1064 411ZM1157 404Q1196 286 1300 185L1325 402Z",ink);
-      path("M1294 211L1294 368H1184Q1224 275 1294 211Z",paper);
-      for(let i=0;i<13;i++){ctx.fillStyle=shadow;ctx.fillRect(1190,359-i*10,107,3);}
+      const sail = new Path2D("M1294 211L1294 368H1184Q1224 275 1294 211Z");
+      ctx.save(); ctx.clip(sail); ctx.fillStyle = paper; ctx.fill(sail);
+      ctx.fillStyle = shadow;
+      for (let i = 0; i < 13; i++) ctx.fillRect(1190, 359 - i * 10, 107, 3);
+      ctx.restore();
     } else {
       path("M885 406V364H901V211H961C966 111 1178 111 1182 211H1243V364H1261V406Z",ink);
       path("M1020 370V291Q1072 193 1125 291V370ZM941 365V249H952V365ZM1190 365V249H1201V365Z",paper);
@@ -133,16 +143,17 @@ function airmail(city: "YYZ" | "DXB" | "KHI"): Draw {
       ctx.fillStyle = i%3===0 ? sunset : shadow;
       ctx.fillRect(698+(i*173)%845,406+(i*37)%77,20+i%47,4);
     }
-    ctx.font="900 284px Arial, sans-serif";
-    ctx.fillStyle=ink;ctx.fillText(city,68,318);
-    ctx.fillStyle=paper;ctx.fillText(city,61,311);
-    ctx.font="700 116px FilmHand, cursive";
-    ctx.save();ctx.translate(153,451);ctx.rotate(-.09);ctx.fillText(place,0,0);ctx.restore();
-    ctx.strokeStyle=paper;ctx.lineWidth=5;ctx.setLineDash([14,14]);
-    ctx.stroke(new Path2D("M560 419 Q762 380 784 188"));ctx.setLineDash([]);
-    ctx.save();ctx.translate(795,133);ctx.rotate(.45);
-    path("M0 -76Q10 -67 10 -48L10 -16 83 21V34L10 9 6 56 29 73V80L0 73 -29 80V73L-6 56 -10 9 -83 34V21L-10 -16 -10 -48Q-10 -68 0 -76Z",ink);
-    ctx.restore();ctx.restore();
+    ctx.font = `750 282px ${terminalFont()}`;
+    ctx.fillStyle = ink; ctx.fillText(city, 69, 318, 586);
+    ctx.fillStyle = "#e64156"; ctx.fillText(city, 66, 315, 586);
+    ctx.fillStyle = paper; ctx.fillText(city, 61, 309, 586);
+    ctx.font = "700 116px FilmHand, cursive";
+    ctx.save(); ctx.translate(133, 452); ctx.rotate(-.09); ctx.fillText(place, 0, 0); ctx.restore();
+    ctx.strokeStyle = paper; ctx.lineWidth = 5; ctx.setLineDash([14, 14]);
+    ctx.stroke(new Path2D("M560 419 Q657 394 691 254 Q725 119 756 159 Q784 203 708 186 Q663 176 763 128"));
+    ctx.setLineDash([]);
+    paperPlane(ctx, 814, 110, 225);
+    ctx.restore();
   };
 }
 

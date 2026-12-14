@@ -77,7 +77,7 @@
 }
 .tj-map-label { position:absolute; top:21%; left:53%; color:#ffefd4; }
 .tj-map-label span { display:block; color:#ffda78; font:600 12px/1.5 var(--font-jb),monospace; text-transform:uppercase; letter-spacing:.18em; }
-.tj-map-label strong { display:block; margin-top:5px; font:400 clamp(64px,8vw,120px)/1 var(--font-anton),Impact,sans-serif; letter-spacing:-.025em; }
+.tj-map-label strong { display:block; margin-top:5px; font:670 clamp(42px,6vw,95px)/1 var(--font-inter),sans-serif; letter-spacing:-.055em; }
 .tj .terminal-world canvas { transition:opacity .24s ease-out; }
 .tj-stage:has(.terminal-world[data-fallback="0"]) .tj-terminal-map { visibility:hidden; transition:visibility 0s .25s; }
 @media(max-width:720px) {
@@ -90,7 +90,4 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .tj .terminal-world canvas,.tj-stage:has(.terminal-world[data-fallback="0"]) .tj-terminal-map { transition:none; }
-}
-@media (min-width:721px) and (min-height:501px) {
-  .tj .mf-panel { bottom:96px; }
 }

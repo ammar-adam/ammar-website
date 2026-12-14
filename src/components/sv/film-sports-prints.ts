@@ -1,3 +1,5 @@
+import { terminalFont } from "./film-signs";
+
 type Canvas = CanvasRenderingContext2D;
 export type Sport = "football" | "baseball" | "basketball";
 
@@ -141,8 +143,12 @@ export function paintSportsPrint(ctx: Canvas, width: number, height: number, spo
   ctx.textAlign = "right";
   ctx.fillText(sport === "football" ? "THE HAWTHORNS" : "TORONTO", 744, 66);
   ctx.textAlign = "left";
-  ctx.font = "900 117px Impact, 'Arial Black', sans-serif";
-  ctx.fillText(title, 20, 186, 724);
+  const family = terminalFont();
+  ctx.font = `815 117px ${family}`;
+  ctx.fillStyle = accent;
+  ctx.fillText(title, 24, 181, 716);
+  ctx.fillStyle = ink;
+  ctx.fillText(title, 20, 177, 716);
   ctx.save();
   ctx.translate(24, 207);
   ctx.beginPath();
@@ -153,7 +159,7 @@ export function paintSportsPrint(ctx: Canvas, width: number, height: number, spo
   else header(ctx, ink, accent);
   ctx.restore();
   ctx.fillStyle = ink;
-  ctx.font = "900 74px Impact, 'Arial Black', sans-serif";
+  ctx.font = `775 74px ${family}`;
   ctx.fillText(caption, 24, 801, 720);
   ctx.font = "bold 25px monospace";
   ctx.fillText(footer, 26, 850, 706);
@@ -175,7 +181,7 @@ export function paintCornerPage(ctx: Canvas, width: number, height: number) {
   ctx.fillText("07 MAY 2019", 866, 48);
   ctx.textAlign = "left";
   ctx.fillRect(34, 65, 832, 5);
-  ctx.font = "900 117px Impact, 'Arial Black', sans-serif";
+  ctx.font = `815 117px ${terminalFont()}`;
   ctx.fillText("CORNER", 29, 193, 490);
   ctx.fillText("TAKEN", 29, 316, 490);
   ctx.fillStyle = red;

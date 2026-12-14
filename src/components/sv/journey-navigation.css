@@ -1,20 +1,26 @@
 .journey-header {
   position:fixed; inset:0 0 auto; z-index:20; pointer-events:none;
-  padding:max(10px,env(safe-area-inset-top)) clamp(16px,3.5vw,48px) 22px;
+  padding:max(10px,env(safe-area-inset-top)) max(var(--tour-inset),env(safe-area-inset-right)) 26px max(var(--tour-inset),env(safe-area-inset-left));
   background:linear-gradient(#0b1127d9,transparent);
-  color:#fff5db; font:600 13px/1.3 var(--font-inter),sans-serif;
+  color:#fff5db; font:550 14px/1.3 var(--font-inter),sans-serif;
 }
 .journey-header-inner { display:flex; align-items:center; justify-content:space-between; }
 .journey-header :is(a,button) {
-  display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 3px;
+  display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0;
   font:inherit; color:inherit; border:0; background:none; cursor:pointer;
   pointer-events:auto; text-shadow:0 1px 4px #080a1e;
 }
-.journey-monogram { font:italic 900 27px/.8 var(--font-inter),sans-serif; letter-spacing:-.14em; color:#fff0bb; text-shadow:2px 1px #e73765,-1px -1px #47d2df; }
-.journey-monogram > span { color:#ff5472; }
-.journey-film-button span { color:#ffe16a; }
+.journey-brand .paper-plane { width: 30px; transform: scaleX(-1); overflow:visible; }
+.journey-film-button svg { color: #ffda65; }
+@media(prefers-reduced-motion:no-preference) {
+  .journey-brand .paper-plane { transition: transform .35s ease-out; }
+  .journey-brand:hover .paper-plane { transform: translate(-4px,-3px) scaleX(-1) rotate(-14deg); }
+}
+@media(max-height:500px) {
+  .journey-header { padding-top:env(safe-area-inset-top); padding-bottom:10px; }
+}
 .journey-header :is(a,button):hover { color:#ffe16a; }
 .journey-header :is(a,button):focus-visible { outline:2px solid #5de7eb; outline-offset:2px; }
-.tj .tj-look-hint { position:absolute; z-index:5; left:50%; top:max(68px,env(safe-area-inset-top)); transform:translateX(-50%); margin:0; padding:4px 9px; color:#fff5db; background:#0e1730e8; font:13px/1.4 var(--font-inter),sans-serif; pointer-events:none; }
+.tj .tj-look-hint { position:absolute; z-index:5; left:50%; top:max(68px,env(safe-area-inset-top)); transform:translateX(-50%); margin:0; padding:4px 9px; color:#fff5db; text-shadow: 0 1px 4px #02091c, 0 0 14px #000; font:13px/1.4 var(--font-inter),sans-serif; pointer-events:none; }
 .tj .tj-progress { height:2px; background:#0d182c; }
 .tj-progress > i { position:absolute; bottom:0; width:1px; height:4px; background:#fff0c7a6; }
