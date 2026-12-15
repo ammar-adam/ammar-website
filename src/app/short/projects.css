@@ -1,6 +1,6 @@
 /* A contact sheet on the left, one story on the right. */
 .short-entries {
-  --tile: min(25%, clamp(148px, 22svh - 12px, 185px));
+  --tile: min(26%, clamp(154px, 23svh - 13px, 192px));
   display: grid;
   grid-template-columns: var(--tile) var(--tile) minmax(0, 1fr);
   gap: clamp(14px, 2.5svh, 24px) 18px;
@@ -111,10 +111,10 @@
 }
 @media (max-width: 640px) {
   .short-entries {
-    width: min(100%, clamp(270px, 46svh - 38px, 395px));
+    width: min(100%, clamp(268px, 48svh - 44px, 410px));
     margin: 0 auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 16px;
+    gap: 0 12px;
   }
   .project-entry:nth-child(n+3) .project-site { margin-top: 18px; grid-row: 3; }
   .project-entry:nth-child(-n+2) .project-site { grid-row: 1; }
