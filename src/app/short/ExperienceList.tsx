@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
-import { useInlineStory, usePreviewRows, type PreviewItem } from "./useInlineStory";
+import { useState } from "react";
+import { useCompactLayout, useInlineStory, usePreviewRows, type PreviewItem } from "./useInlineStory";
 import { careerArrivals, EXPERIENCE_COPY } from "@/data/copy";
 import "./experience.css";
 
@@ -120,14 +120,6 @@ function ExperienceGallery() {
   );
 }
 
-const compactLayout = "(max-width: 640px)";
-function subscribe(resize: () => void) {
-  const query = window.matchMedia(compactLayout);
-  query.addEventListener("change", resize);
-  return () => query.removeEventListener("change", resize);
-}
-
 export function ExperienceList() {
-  const compact = useSyncExternalStore(subscribe, () => window.matchMedia(compactLayout).matches, () => false);
-  return compact ? <CompactExperience /> : <ExperienceGallery />;
+  return useCompactLayout() ? <CompactExperience /> : <ExperienceGallery />;
 }

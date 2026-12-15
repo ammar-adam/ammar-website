@@ -1,4 +1,15 @@
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
+
+const compactLayout = "(max-width: 640px)";
+function subscribe(resize: () => void) {
+  const query = window.matchMedia(compactLayout);
+  query.addEventListener("change", resize);
+  return () => query.removeEventListener("change", resize);
+}
+
+export function useCompactLayout() {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(compactLayout).matches, () => false);
+}
 
 // Don't collapse a row above the pointer while it moves down the page.
 // Changing columns replaces just that row's preview. Clicks stay pinned.

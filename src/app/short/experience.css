@@ -100,10 +100,10 @@
   .story-page[aria-hidden=false] .job-body { animation: show-memory .19s ease-out; }
   @keyframes show-memory { from { opacity: .35; transform: translateY(4px); } }
 }
-@media (min-width: 890px) and (max-height: 930px) {
-  .experience-gallery .profile-job { min-height: 65px; }
-  .experience-gallery .experience-photo { width: min(61%, 185px); }
-  .experience-gallery .job-body { gap: 15px; }
+@media (min-width: 641px) and (max-height: 930px) {
+  .experience-gallery .profile-job { min-height: clamp(54px, 8svh - 5px, 65px); padding-block: 4px; }
+  .experience-gallery .experience-photo { width: min(61%, clamp(143px, 22svh - 11px, 185px)); }
+  .experience-gallery .job-body { gap: 13px; }
 }
 @media (min-width: 641px) and (max-width: 889px) {
   .experience-list { --mark-size: 30px; }
@@ -120,7 +120,8 @@
   .experience-story, .job-pointer { display: none; }
   .short-page .experience-list { --mark-size: 31px; margin-top: -7px; }
   .experience-list > li + li { border-top: 1px solid #fff8de1a; }
-  .profile-job { gap: 13px; }
+  .profile-job { gap: 13px; min-height: clamp(51px, 8svh - 12px, 64px); padding-block: 4px; }
+  .job-role { line-height: 1.32; }
   .job-company { font-size: 16px; }
   .job-toggle { color: var(--muted); }
   .profile-job[aria-expanded=true] .job-toggle { color: var(--accent); transform: rotate(180deg); }
@@ -139,4 +140,10 @@
   .job-body { gap: 12px; }
   .job-role, .experience-copy { font-size: 13.5px; }
   .job-incoming { margin-left: 8px; font-size: 15px; }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .profile-job { min-height: 46px; padding-block: 2px; }
+  .job-company { font-size: 15px; }
+  .job-role { font-size: 13px; }
 }

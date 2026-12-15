@@ -54,9 +54,11 @@ body:has(.short-page) { background: #090916; }
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  padding-block: clamp(80px, 45svh - 268px, 210px) max(26px, env(safe-area-inset-bottom));
+  --headroom: clamp(54px, 50svh - 320px, 180px);
+  padding-block: var(--headroom) max(18px, env(safe-area-inset-bottom));
 }
 .short-header {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 37%;
   align-items: center;
@@ -91,7 +93,8 @@ body:has(.short-page) { background: #090916; }
 
 
 .bio-brokerplus img { height: 1.44em; vertical-align: -.38em; }
-.short-airport {
+.short-airport { position: relative; color: var(--accent); }
+.airport-art {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -130,13 +133,45 @@ body:has(.short-page) { background: #090916; }
 .paper-flight .paper-plane { transform: rotate(-68deg); }
 .paper-speed { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .short-header { container-type: inline-size; }
-  .paper-flight .paper-speed { animation: ink-trail 21s 1s linear infinite; }
-  @keyframes ink-trail {
-    0%, 3%, 18%, 100% { opacity: 0; }
-    6%, 13% { opacity: .9; }
+  .paper-flight {
+    animation: drift 3s ease-in-out infinite;
   }
-  .paper-flight { animation: fly-home 21s 1s cubic-bezier(.36,0,.28,1) infinite; }
+  @keyframes drift {
+    50% { transform: translate(-18px, -20px) rotate(-20deg); }
+  }
+  /* Follow the tangent as the paper plane turns. Keep the crossing in the
+     space above the heading, even on a short laptop display. */
+  @supports (offset-path: shape(from 0 0, line to 100% 0)) {
+    .short-airport { position: static; }
+    .paper-flight {
+      --sky: calc(var(--headroom) * -.5);
+      --turn: clamp(7px, var(--headroom) * .18, 26px);
+      inset: 0 auto auto 0;
+      width: clamp(36px, 5vw, 46px);
+      offset-path: shape(from 98% 18%,
+        curve to 75% var(--sky) with 97% var(--sky) / 85% var(--sky),
+        curve to 11% calc(var(--sky) - var(--turn)) with 52% var(--sky) / 35% calc(var(--sky) - var(--turn)),
+        curve to 11% calc(var(--sky) + var(--turn)) with -2% calc(var(--sky) - var(--turn)) / -2% calc(var(--sky) + var(--turn)),
+        curve to 92% var(--sky) with 37% calc(var(--sky) + var(--turn)) / 65% calc(var(--sky) - var(--turn)),
+        curve to 99% 49% with 100% var(--sky) / 101% 41%,
+        curve to 98% 18% with 95% 56% / 99% 34%);
+      offset-rotate: auto 103deg;
+      animation: fly-route 12s linear infinite;
+    }
+    @keyframes fly-route {
+      0% { offset-distance: 0%; }
+      12% { offset-distance: 11%; }
+      38% { offset-distance: 40%; }
+      48% { offset-distance: 48%; }
+      79% { offset-distance: 84%; }
+      100% { offset-distance: 100%; }
+    }
+    .paper-flight .paper-speed { animation: ink-trail 12s linear infinite; }
+    @keyframes ink-trail {
+      0%, 8%, 38%, 48%, 80%, 100% { opacity: 0; }
+      14%, 33%, 56%, 74% { opacity: .8; }
+    }
+  }
   /* The folds and jet break into offset ink plates for just a few frames. */
   .short-airport :is(.paper-red, .paper-cyan, .ink-break) {
     animation: ink-skip 7s .7s steps(1) infinite;
@@ -149,17 +184,6 @@ body:has(.short-page) { background: #090916; }
   }
   .short-airport:is(:hover,:focus-visible) .ink-break { animation-name: ink-hover; }
   .short-airport:is(:hover,:focus-visible) .paper-plane { animation: bank .75s ease-out both; }
-  @keyframes fly-home {
-    0% { transform: none; opacity: 1; }
-    3% { transform: translate(-6cqw,-99px) rotate(38deg) scale(.7); opacity: 0; }
-    3.1% { transform: translate(-108cqw,-52px) rotate(86deg) scale(.74); opacity: 0; animation-timing-function: linear; }
-    5% { transform: translate(-92cqw,-80px) rotate(100deg) scale(.86); opacity: 1; animation-timing-function: linear; }
-    9% { transform: translate(-58cqw,-66px) rotate(120deg); animation-timing-function: linear; }
-    14% { transform: translate(-20cqw,-99px) rotate(109deg) scale(.85); animation-timing-function: ease-out; }
-    18% { transform: translate(5cqw,-56px) rotate(160deg); }
-    20% { transform: translate(3cqw,4px) rotate(292deg); }
-    22%, 100% { transform: rotate(360deg); }
-  }
   @keyframes ink-skip {
     0%, 3%, 6.8%, 11%, 32%, 35.5%, 100% { translate: none; }
     1.2%, 7.6%, 33% { translate: calc(var(--split, 1) * 12px) -4px; }
@@ -186,7 +210,12 @@ body:has(.short-page) { background: #090916; }
   .flight-jet, .airport-invite { transition: transform .5s cubic-bezier(.25,.8,.25,1); }
   .short-airport:is(:hover,:focus-visible) .flight-jet { transform: translateX(14px); }
   .short-airport:is(:hover,:focus-visible) .airport-invite { transform: translateY(-2px) rotate(-1deg); }
-  .short-airport:is(:hover,:focus-visible) .flight-trail path:first-child { animation: trace-route .65s linear infinite; }
+  .flight-jet { animation: cruise 4.8s ease-in-out infinite; }
+  @keyframes cruise {
+    0%,100% { translate: -18px 2px; }
+    50% { translate: 21px -5px; }
+  }
+  .flight-trail path { animation: trace-route 1.7s linear infinite; }
   @keyframes trace-route { to { stroke-dashoffset: -24; } }
 }
 
@@ -196,8 +225,8 @@ body:has(.short-page) { background: #090916; }
   align-items: start;
   column-gap: 3%;
   border-top: 1px solid var(--rule);
-  margin-top: 39px;
-  padding-top: 30px;
+  margin-top: clamp(22px, 10svh - 51px, 39px);
+  padding-top: clamp(21px, 5svh - 15px, 30px);
 }
 .profile-sections, .profile-sections [role="tablist"] {
   display: flex;
@@ -238,79 +267,11 @@ body:has(.short-page) { background: #090916; }
   grid-template-rows: 1fr;
   opacity: 1;
 }
-.short-entries {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 24px;
-  align-items: start;
-}
-.project-site { display: block; width: 100%; text-align: left; }
-.portfolio-photo {
-  display: block;
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 10px;
-}
-.portfolio-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-[data-short-project="backseat"] .portfolio-photo { background: #ffd23f; }
-[data-short-project="rocketship"] .portfolio-photo { background: #fdfdfb; }
-:is([data-short-project="backseat"], [data-short-project="rocketship"]) .portfolio-photo img {
-  object-fit: contain;
-}
-[data-short-project="waterloo-venture"] .portfolio-photo img { object-position: 50% 23%; }
-.portfolio-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px #fff5de1f;
-}
-.project-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 13px;
-  font-size: 17px;
-  font-weight: 610;
-  line-height: 1.35;
-  letter-spacing: -.025em;
-}
-.project-name svg { flex: none; color: #bcbfcf; }
-.project-site[data-pinned=true] svg { transform: rotate(180deg); }
-.project-site:is(:hover,:focus-visible,[aria-expanded=true]) .project-name,
-.project-site:is(:hover,:focus-visible,[aria-expanded=true]) svg { color: var(--accent); }
-.project-desc {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-  letter-spacing: -.012em;
-  margin-top: 4px;
-  text-wrap: pretty;
-}
-.project-more p {
-  padding-top: 12px;
-  color: #e3e2e4;
-  font-size: 15px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-.project-links { display: flex; gap: 0 18px; flex-wrap: wrap; margin-top: 4px; font-size: 14px; color: #edce84; }
-.project-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.short-page .project-links a:focus-visible { outline-offset: -1px; }
 @media(prefers-reduced-motion:no-preference) {
   .inline-reveal { transition: grid-template-rows .3s cubic-bezier(.25,.7,.28,1), opacity .18s; }
   .inline-reveal[data-show=true] { transition-delay: 0s,.08s; }
-  .project-name, .project-name svg { transition: color .16s, transform .25s; }
 }
-.profile-footer { margin-top: auto; padding-top: 34px; }
+.profile-footer { margin-top: auto; padding-top: clamp(16px, 9svh - 51px, 34px); }
 .city-clocks {
   display: flex;
   align-items: center;
@@ -325,49 +286,107 @@ body:has(.short-page) { background: #090916; }
 .writing-note svg { width: min(22%, 98px); }
 .writing-note p { font: 700 clamp(26px, 4vw, 36px)/1.15 FilmHand, cursive; transform: rotate(-3deg); }
 
-@media(min-width: 761px) and (max-height: 800px) {
-  .short-portfolio { margin-top: 31px; padding-top: 26px; }
-  .profile-footer { padding-top: 27px; }
+@media (min-width: 761px) and (max-height: 780px) {
+  .short-header h1 { font-size: 38px; }
+  .short-introduction { line-height: 1.5; margin-top: 10px; }
+  .short-introduction p + p { margin-top: 7px; }
+  .short-socials { margin-top: 6px; }
 }
 @media(max-width: 870px) {
   .short-content { width: calc(100% - 56px); }
   .short-introduction { font-size: 15.5px; }
-  .short-entries { column-gap: 18px; }
-  .project-name { font-size: 16px; }
   .airport-invite { font-size: 22px; }
 }
-@media(max-width: 760px) {
-  .short-content { width: min(100% - 44px, 570px); padding-block: max(60px,8svh,env(safe-area-inset-top)) max(32px,env(safe-area-inset-bottom)); }
+@media (min-width: 641px) and (max-width: 760px) {
+  .short-header { grid-template-columns: minmax(0, 1fr) 36%; gap: 3%; }
+  .short-header h1 { font-size: 36px; }
+  .short-introduction { font-size: 15px; line-height: 1.5; }
+  .airport-invite { font-size: 18px; }
+}
+@media(max-width: 640px) {
+  .short-content {
+    width: min(100% - 40px, 570px);
+    padding-block: max(clamp(26px, 25svh - 170px, 80px), env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom));
+  }
   .short-header { grid-template-columns: 1fr; }
-  .short-header h1 { font-size: clamp(35px, 10vw, 42px); }
-  .short-introduction { line-height: 1.6; }
-  .short-socials { margin-top: 9px; }
+  .short-header h1 { font-size: clamp(32px, 9vw, 38px); }
+  .short-introduction { margin-top: 9px; font-size: 15px; line-height: 1.48; }
+  .short-introduction p + p { margin-top: 6px; }
+  .short-socials { margin-top: 5px; }
   .short-socials .social-icons a { width: 43px; }
-  .short-airport { margin: 23px auto 0; width: min(78%, 268px); padding-right: min(8%, 28px); }
-  .airport-invite { margin-top: 6px; font-size: clamp(17px, 5.2vw, 21px); }
-  .short-portfolio { grid-template-columns: 100%; margin-top: 36px; padding-top: 14px; }
+  .short-airport {
+    position: relative;
+    margin: 19px auto 0;
+    width: min(65vw, clamp(162px, 36svh - 104px, 244px));
+  }
+  .airport-invite { margin-top: 3px; font-size: clamp(16px, 2.15svh, 20px); }
+}
+@media(max-width: 760px) {
+  .short-portfolio { grid-template-columns: 100%; margin-top: 23px; padding-top: 4px; }
   .profile-sections, .profile-sections [role="tablist"] { flex-direction: row; align-items: center; gap: clamp(18px, 6vw, 32px); }
-  .profile-sections { margin-top: 0; margin-bottom: 19px; }
+  .profile-sections { margin-top: 0; margin-bottom: 11px; }
   .profile-sections :is(a, button) { font-size: 15.5px; }
   .short-portfolio [role="tabpanel"] { grid-area: 2 / 1; }
   .city-clocks { font-size: 11px; gap: clamp(15px, 6vw, 27px); }
-  .paper-flight { animation-name: fly-mobile; }
-  @keyframes fly-mobile {
-    0% { transform: none; opacity: 1; }
-    3% { transform: translate(-12vw,-43px) scale(.65); opacity: 0; }
-    3.1% { transform: translate(-86vw,35px) rotate(82deg); opacity: 0; }
-    6% { transform: translate(-66vw,9px) rotate(97deg); opacity: 1; animation-timing-function: linear; }
-    11% { transform: translate(-25vw,-32px) rotate(112deg); animation-timing-function: ease-out; }
-    15% { transform: translate(7vw,-14px) rotate(165deg); }
-    19%, 100% { transform: rotate(360deg); }
-  }
+  .profile-footer { padding-top: 13px; }
   .city-clocks li { gap: 6px; }
 }
-@media(max-width: 590px) {
-  .short-entries { grid-template-columns: 1fr; gap: 28px; }
-  .project-name { font-size: 17px; margin-top: 12px; }
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: shape(from 0 0, line to 100% 0)) {
+    .short-airport { position: relative; }
+    .paper-flight {
+      width: 31px;
+      animation-duration: 7s;
+      offset-path: shape(from 96% 19%,
+        curve to 27% -5% with 94% -10% / 60% -12%,
+        curve to -17% 41% with 5% 1% / -17% 14%,
+        curve to 1% 31% with -17% 69% / -1% 48%,
+        curve to 104% -5% with 7% -8% / 72% -10%,
+        curve to 96% 19% with 141% 4% / 101% 77%);
+    }
+    .paper-flight .paper-speed { animation-duration: 7s; }
+  }
 }
 @media(max-width: 380px) {
   .short-socials .social-icons a { width: 40px; }
   .profile-sections :is(a, button) { font-size: 14px; }
+}
+
+/* On short phones the skyline shares the title row. */
+@media (max-width: 640px) and (max-height: 799px) {
+  .short-content { padding-top: max(22px, env(safe-area-inset-top)); }
+  .short-header { grid-template-columns: 1fr 45%; gap: 0; }
+  .short-header > div { display: contents; }
+  .short-header h1 { grid-area: 1 / 1; line-height: 1; }
+  .short-introduction { grid-area: 2 / 1 / 3 / 3; margin-top: 18px; }
+  .short-socials { grid-area: 3 / 1 / 4 / 3; }
+  .short-airport { grid-area: 1 / 2; margin: 0; width: min(100%, 174px); }
+  .airport-invite { font-size: clamp(13px, 4.1vw, 17px); }
+  .paper-flight { width: 24px; }
+  .short-portfolio { margin-top: 16px; }
+}
+@media (max-width: 640px) and (max-height: 799px) and (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: shape(from 0 0, line to 100% 0)) {
+    .paper-flight {
+      offset-path: shape(from 96% 23%,
+        curve to 27% 0% with 94% 0% / 60% -3%,
+        curve to -12% 40% with 5% 3% / -12% 14%,
+        curve to 1% 31% with -12% 65% / -1% 48%,
+        curve to 90% 2% with 7% -4% / 72% 0%,
+        curve to 96% 23% with 106% 6% / 100% 64%);
+    }
+  }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .short-content { padding-block: max(16px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom)); }
+  .short-introduction { font-size: 14px; line-height: 1.4; margin-top: 14px; }
+  .short-header h1 { font-size: 31px; }
+  .short-airport { width: min(100%, 138px); }
+  .profile-sections { margin-bottom: 7px; }
+  .profile-footer { padding-top: 9px; }
+}
+@media (max-width: 350px) and (max-height: 740px) {
+  .short-airport { width: 118px; justify-self: end; }
+  .short-portfolio { margin-top: 10px; }
+  .short-introduction { font-size: 14px; line-height: 1.4; }
 }

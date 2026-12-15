@@ -181,7 +181,7 @@ const softwareProjects: Project[] = [
     routeName: "I built an AI equity research tool, then put its results to the test.",
     gate: "A",
     status: "Boarding",
-    shortDesc: "I gave five AI agents live news and stock data and let them argue over a portfolio. When I tested their picks, a simple momentum strategy beat them.",
+    shortDesc: "I gave five agents live news and market data, let them argue over a portfolio, then tested their picks. A simple momentum strategy beat them.",
     screenshot: "/ROCKETSHIP-current.webp",
     seats: [
       {
@@ -253,7 +253,7 @@ const softwareProjects: Project[] = [
     routeName: "I made character voices you can install in one tap.",
     gate: "E",
     status: "Boarding",
-    shortDesc: "I wanted to pick who gave me directions, so I figured out how Waze stores voice packs. I made an open-source SDK that turns a character’s voice into all 43 prompts.",
+    shortDesc: "I figured out how Waze stores voice packs and built an open-source SDK to generate all 43 prompts. Pick a character and install their voice in one tap.",
     screenshot: "/plates/backseat-landing.webp",
     seats: [
       {
@@ -275,14 +275,14 @@ export const projects: Project[] = [
   {
     slug: "waterloo-venture", name: "Waterloo Venture Group", year: "", destination: "Student founders",
     flightCode: "WVG01", routeName: "I bring student founders together.", gate: "C", status: "Boarding",
-    shortDesc: "I introduce student founders to potential partners. Our group has helped founders raise $13.9M and over 30 students land jobs at startups.",
+    shortDesc: "I run Waterloo Venture Group and introduce founders to potential partners. We’ve helped 30+ students join startups and founders raise $13.9M.",
     screenshot: "/WATERLOOVG.jpg", stackTag: "Community / venture",
     seats: [{ id: "main", label: "Links", content: "", links: [{ label: "Visit WVG", url: "https://www.waterloovg.com/" }] }],
   },
   {
     slug: "waterloo-tech-week", name: "Waterloo Tech Week / Hack the North", year: "", destination: "A week of builders",
     flightCode: "WTW70", routeName: "I helped get a whole city building.", gate: "D", status: "Boarding",
-    shortDesc: "I helped organize the week, raised over $6,000 in sponsorships and moderated conversations with founders.",
+    shortDesc: "I reached out to 60+ companies for Waterloo Tech Week, raised over $6,000 in sponsorships and moderated a founder panel.",
     screenshot: "/HTN_ORGANIZER.jpg", stackTag: "Community / events",
     seats: [{ id: "main", label: "Links", content: "", links: [{ label: "Tech Week", url: "https://waterlootechweek.ca/" }, { label: "Hack the North", url: "https://hackthenorth.com/" }, { label: "Techyon", url: "https://techyon.org/" }] }],
   },
@@ -328,20 +328,20 @@ export const INTRO_BEATS = [0, 1.85, 4.15] as const;
 export function introBeatAt(seconds: number) { return Math.max(0, INTRO_BEATS.filter(at => seconds >= at).length - 1); }
 export const EXPERIENCE_COPY: readonly (FilmCardCopy & { alt: string })[] = [
   { slug: "brokerplus", name: "BrokerPlus", role: "Engineering Intern", desc: "I’m joining the engineering team at BrokerPlus this winter.", alt: "A Toronto sunset" },
-  { slug: "openai", name: "OpenAI", role: "Founding Builder Lead", desc: "I’m one of five Founding Builder Leads in North America. At Waterloo, I help students build their first projects with OpenAI’s tools.", alt: "Our group at OpenAI DevDay" },
-  { slug: "sagard", name: "Sagard", role: "AI Engineer", desc: "As the first engineer on Sagard’s legal team, I helped cut KYC prep from weeks to hours. I also rolled out six AI tools for the team.", alt: "Looking up at the office towers in downtown Toronto" },
-  { slug: "datastealth", name: "DataStealth", role: "Product Engineering Intern", desc: "I built a way for the sales team to demo eight features in one place. Setup went from months to hours.", alt: "Inside the DataStealth office" },
-  { slug: "alpen-capital", name: "Alpen Capital", role: "M&A Summer Analyst", desc: "I was 16 when I joined the team in Dubai. That summer, I researched companies and built financial models for over $50M in deals.", alt: "At Alpen Capital in Dubai" },
-  { slug: "pear-vc", name: "Pear VC", role: "Fellow", desc: "I scout early-stage startups for Pear, looking at what the founders are building and why they’re the ones to do it.", alt: "A group photo at Pear VC" },
+  { slug: "openai", name: "OpenAI", role: "Founding Builder Lead", desc: "I help Waterloo students build their first projects with OpenAI’s tools. I’m one of five Founding Builder Leads in North America.", alt: "Our group at OpenAI DevDay" },
+  { slug: "sagard", name: "Sagard", role: "AI Engineer", desc: "I was the first engineer on Sagard’s legal team. I rolled out six AI tools and cut KYC prep from weeks to hours.", alt: "Looking up at the office towers in downtown Toronto" },
+  { slug: "datastealth", name: "DataStealth", role: "Product Engineering Intern", desc: "I built a single demo for eight product features. The sales team could set it up in hours instead of months.", alt: "Inside the DataStealth office" },
+  { slug: "alpen-capital", name: "Alpen Capital", role: "M&A Summer Analyst", desc: "At 16, I spent a summer in Dubai as Alpen’s youngest intern. I researched companies and built financial models for over $50M in deals.", alt: "At Alpen Capital in Dubai" },
+  { slug: "pear-vc", name: "Pear VC", role: "Fellow", desc: "I scout early-stage startups for Pear. I look at what the founders are building and why they’re the right team to build it.", alt: "A group photo at Pear VC" },
 ];
 /** The profile, picker and physical counters use this same display order. */
 export const careerArrivals = EXPERIENCE_COPY.map(row => getArrivalBySlug(row.slug)!);
 
 export const PROJECT_COPY: readonly FilmCardCopy[] = [
-  { slug: "backseat", name: "Backseat", role: "Creator", desc: "Custom voices for Waze, in one tap." },
-  { slug: "rocketship", name: "RocketShip", role: "Creator", desc: "Five AI agents debate stock picks." },
-  { slug: "waterloo-venture", name: "Waterloo Venture Group", role: "Managing Director", desc: "A startup community for 1,300+ students." },
-  { slug: "waterloo-tech-week", name: "Waterloo Tech Week", role: "Organizer", desc: "70 events across Waterloo in one week." },
+  { slug: "backseat", name: "Backseat", role: "Creator", desc: "Who’s giving directions?" },
+  { slug: "rocketship", name: "RocketShip", role: "Creator", desc: "Can five AI agents pick stocks?" },
+  { slug: "waterloo-venture", name: "Waterloo Venture Group", role: "Managing Director", desc: "A startup club for 1,300+ students" },
+  { slug: "waterloo-tech-week", name: "Waterloo Tech Week", role: "Organizer", desc: "70 events in seven days" },
 ];
 export const SHORT_COPY = {
  bio: "I’m a 19-year-old studying CS and Finance at Waterloo. This\u00a0winter, I’m joining BrokerPlus as an Engineering Intern.",

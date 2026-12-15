@@ -52,6 +52,34 @@ async function checkExperiences(page, mobile) {
   }
 }
 
+async function checkFlight(page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const planes = page.locator('.paper-flight, .flight-jet');
+  const samples = await planes.evaluateAll(elements => elements.map(plane => {
+    // Sample a complete lap, including the stretch that used to sit still.
+    const [flight] = plane.getAnimations();
+    flight.pause();
+    const { duration } = flight.effect.getTiming();
+    const positions = Array.from({ length: 12 }, (_, index) => {
+      flight.currentTime = duration * index / 12;
+      const { x, y } = plane.getBoundingClientRect();
+      return [x, y];
+    });
+    flight.play();
+    return positions;
+  }));
+  assert.equal(samples.length, 2);
+  for (const positions of samples) {
+    for (const [index, [x, y]] of positions.entries()) {
+      const next = positions[(index + 1) % positions.length];
+      assert.ok(Math.hypot(x - next[0], y - next[1]) > .2, 'A plane stopped mid-flight');
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.ok(await planes.evaluateAll(elements => elements.every(el => getComputedStyle(el).animationName === 'none')));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 async function checkProfile(page, mobile) {
   assert.match(await page.locator('.short-introduction').innerText(), /I’m a 19-year-old studying CS and Finance at Waterloo/);
   const airport = page.getByRole('link', { name: /Take the scenic route/ });
@@ -75,19 +103,32 @@ async function checkProfile(page, mobile) {
     assert.ok(['contain', 'cover'].includes(cover.fit), 'No image stretching');
   }
   for (const i of [0, 2]) {
-    if (mobile) assert.ok(covers[i + 1].top > covers[i].bottom);
-    else {
-      assert.equal(covers[i].top, covers[i + 1].top);
-      assert.ok(Math.abs(covers[i].bottom - covers[i + 1].bottom) < 1);
-    }
+    assert.equal(covers[i].top, covers[i + 1].top);
+    assert.ok(Math.abs(covers[i].bottom - covers[i + 1].bottom) < 1);
   }
+  assert.ok(covers[2].top > covers[0].bottom);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'Projects should fit the viewport');
   const project = page.locator('[data-short-project="backseat"]');
   const projectButton = project.getByRole('button', { name: /Backseat/ });
+  const rocket = page.locator('[data-short-project="rocketship"] button');
   if (mobile) {
+    await rocket.tap();
+    const detail = page.locator('#project-more-rocketship');
+    await detail.waitFor();
+    assert.ok(await detail.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1));
+    await rocket.tap();
+    await detail.waitFor({ state: 'hidden' });
     await projectButton.tap();
   } else {
-    await projectButton.hover();
     const link = project.getByRole('link', { name: /Try Backseat/ });
+    await rocket.hover();
+    await page.locator('#project-more-rocketship').waitFor();
+    await page.mouse.move(1, 1);
+    await link.waitFor();
+    await rocket.click();
+    await page.mouse.move(1, 1);
+    await page.locator('#project-more-rocketship').waitFor();
+    await projectButton.hover();
     await link.hover();
     assert.equal(await projectButton.getAttribute('data-pinned'), 'false');
     assert.match(await project.locator('.project-more p').innerText(), /Waze/);
@@ -173,7 +214,8 @@ async function checkShortPage(browser, origin) {
     assert.equal(await page.locator('[data-short-role]').count(), 6);
     assert.equal(await page.locator('[data-short-project]').count(), 4);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Unexpected horizontal overflow');
-    if (!mobile) assert.ok(result.scrollHeight <= 1020, 'Desktop profile exceeds 1020 pixels');
+    assert.ok(result.scrollHeight <= result.viewport, 'Experience should fit the viewport');
+    await checkFlight(page);
     await screenshot(page, label + '/short.webp', { fullPage: true });
     await checkProfile(page, mobile);
     results.short[label] = result;

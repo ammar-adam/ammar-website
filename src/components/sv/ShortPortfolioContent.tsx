@@ -11,16 +11,18 @@ import { SocialLinks } from "./SocialLinks";
 function AirportInvitation() {
   return (
     <a className="short-airport" href="/airport?from=short#top" aria-label="Take the scenic route through my 3D airport" title="Explore my 3D airport">
-      <TorontoFlight />
-      <span className="airport-invite">
-        Take the scenic route
-        <svg viewBox="0 0 210 14" aria-hidden="true">
-          <path d="M3 10Q87 0 206 6M132 8q23-2 54 2" />
+      <span className="airport-art">
+        <TorontoFlight />
+        <span className="airport-invite">
+          Take the scenic route
+          <svg viewBox="0 0 210 14" aria-hidden="true">
+            <path d="M3 10Q87 0 206 6M132 8q23-2 54 2" />
+          </svg>
+        </span>
+        <svg className="flight-trail" viewBox="0 0 110 242" aria-hidden="true">
+          <path d="M6 231C56 225 88 196 83 161C78 124 43 142 57 162C81 195 126 120 57 44" strokeDasharray="5 7" />
         </svg>
       </span>
-      <svg className="flight-trail" viewBox="0 0 110 242" aria-hidden="true">
-        <path d="M6 231C56 225 88 196 83 161C78 124 43 142 57 162C81 195 126 120 57 44" strokeDasharray="5 7" />
-      </svg>
       <span className="paper-flight"><PaperPlane /></span>
     </a>
   );
