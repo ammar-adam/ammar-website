@@ -3,6 +3,38 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { devices, output, runBrowserCheck, screenshot } = require('./verify-content-pass.cjs');
 
+async function swipe(page, x, y, dx, dy) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    for (let i = 0; i <= 5; i++) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: i === 0 ? 'touchStart' : i === 5 ? 'touchEnd' : 'touchMove',
+        touchPoints: i === 5 ? [] : [{ x: x + dx * i / 4, y: y + dy * i / 4 }],
+      });
+    }
+  } finally {
+    await client.detach();
+  }
+}
+
+async function checkPhoneSections(page) {
+  const tabs = page.getByRole('tab');
+  const widths = await tabs.evaluateAll(nodes => nodes.map(node => node.clientWidth));
+  assert.ok(Math.min(...widths) >= 100, 'Every tab should have a full touch target');
+  const company = page.locator('[data-short-role="openai"] button');
+  await company.tap();
+  await page.locator('[data-short-role="sagard"] button').tap();
+  assert.equal(await company.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('.profile-job[aria-expanded=true]').count(), 1);
+  const nav = await page.locator('.profile-sections').boundingBox();
+  assert.ok(nav.y >= 0);
+  await swipe(page, 265, nav.y + 21, -140, 4);
+  await page.getByRole('tab', { name: 'Projects', selected: true }).waitFor();
+  await swipe(page, 82, nav.y + 21, 150, -2);
+  await page.getByRole('tab', { name: 'Experience', selected: true }).waitFor();
+  assert.equal(await page.locator('.profile-job[aria-expanded=true]').count(), 0);
+}
+
 async function checkExperiences(page, mobile) {
   const rows = page.locator('li[data-short-role]');
   const marks = rows.locator('button.profile-job img.job-icon');
@@ -85,6 +117,7 @@ async function checkProfile(page, mobile) {
   const airport = page.getByRole('link', { name: /Take the scenic route/ });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
   const writing = page.getByRole('tab', { name: 'Writing' });
+  if (mobile) await checkPhoneSections(page);
   assert.ok(await page.locator('footer .city-clocks').evaluate(el => el.getBoundingClientRect().top > document.querySelector('.short-portfolio').getBoundingClientRect().bottom));
 
   await page.getByRole('tab', {name: 'Experience'}).press('ArrowRight');
@@ -115,7 +148,7 @@ async function checkProfile(page, mobile) {
     await rocket.tap();
     const detail = page.locator('#project-more-rocketship');
     await detail.waitFor();
-    assert.ok(await detail.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1));
+    await page.waitForFunction(() => document.querySelector('#project-more-rocketship').getBoundingClientRect().bottom <= innerHeight + 1);
     await rocket.tap();
     await detail.waitFor({ state: 'hidden' });
     await projectButton.tap();
@@ -170,6 +203,22 @@ async function checkProfile(page, mobile) {
   await page.waitForURL(atCheckIn);
   await firstRoom.waitFor();
   await page.locator('.opening-film').waitFor({ state: 'detached' });
+  if (mobile) {
+    const cells = page.locator('.airport-item-picker button');
+    await cells.first().waitFor();
+    assert.ok(await cells.evaluateAll(buttons => buttons.length === 6 &&
+      buttons.every(button => button.clientHeight >= 44 && button.clientWidth >= 100)));
+    const cell = await cells.first().boundingBox();
+    await swipe(page, cell.x + 12, cell.y + 22, 0, -97);
+    assert.equal(new URL(page.url()).hash, '#experience', 'Swiping on a control must not change rooms');
+    const next = await page.locator('.tour-next').boundingBox();
+    const go = () => page.touchscreen.tap(next.x + 15, next.y + 22);
+    await go();
+    await go();
+    assert.equal(new URL(page.url()).hash, '#projects', 'A double tap must advance one room');
+    await page.getByRole('button', { name: 'Work', exact: true }).tap();
+    await page.waitForURL(atCheckIn);
+  }
   await page.getByRole('link', { name: /Back to Ammar’s profile/ }).click();
   await page.waitForURL(url => url.pathname === '/');
 
@@ -218,7 +267,6 @@ async function checkShortPage(browser, origin) {
     await page.locator('a[href*="beliapp.com"]').waitFor();
     await page.locator('a[href*="liverpool"]').waitFor();
     assert.equal(await page.locator('[data-short-role]').count(), 6);
-    assert.equal(await page.locator('[data-short-project]').count(), 4);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Unexpected horizontal overflow');
     assert.ok(result.scrollHeight <= result.viewport, 'Experience should fit the viewport');
     await checkFlight(page);

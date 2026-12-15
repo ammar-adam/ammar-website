@@ -245,7 +245,9 @@ body:has(.short-page) { background: #090916; }
   line-height: 1.4;
   min-height: 44px;
 }
-.profile-sections button:hover { color: var(--accent); }
+@media (hover: hover) {
+  .profile-sections button:hover { color: var(--accent); }
+}
 .profile-sections [aria-selected="true"] { color: var(--cream); }
 .profile-sections [aria-selected="true"]::after {
   content: "";
@@ -268,8 +270,8 @@ body:has(.short-page) { background: #090916; }
   opacity: 1;
 }
 @media(prefers-reduced-motion:no-preference) {
-  .inline-reveal { transition: grid-template-rows .3s cubic-bezier(.25,.7,.28,1), opacity .18s; }
-  .inline-reveal[data-show=true] { transition-delay: 0s,.08s; }
+  .inline-reveal { transition: grid-template-rows .21s cubic-bezier(.25,.7,.28,1), opacity .15s; }
+  .inline-reveal[data-show=true] { transition-delay: 0s,.04s; }
 }
 .profile-footer { margin-top: auto; padding-top: clamp(16px, 9svh - 51px, 34px); }
 .city-clocks {
@@ -322,10 +324,43 @@ body:has(.short-page) { background: #090916; }
   .airport-invite { margin-top: 3px; font-size: clamp(16px, 2.15svh, 20px); }
 }
 @media(max-width: 760px) {
-  .short-portfolio { grid-template-columns: 100%; margin-top: 23px; padding-top: 4px; }
-  .profile-sections, .profile-sections [role="tablist"] { flex-direction: row; align-items: center; gap: clamp(18px, 6vw, 32px); }
-  .profile-sections { margin-top: 0; margin-bottom: 11px; }
-  .profile-sections :is(a, button) { font-size: 15.5px; }
+  .short-page { touch-action: pan-y pinch-zoom; }
+  .short-portfolio {
+    grid-template-columns: 100%;
+    margin-top: 23px;
+    padding-top: 4px;
+    overflow-anchor: none;
+  }
+  .profile-sections { margin: 0 0 11px; }
+  .profile-sections [role="tablist"] {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .profile-sections button { font-size: 15.5px; justify-content: center; }
+  .profile-sections button:active { color: var(--accent); }
+  .profile-sections [aria-selected="true"]::after { content: none; }
+  .profile-sections [role="tablist"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 3px;
+    height: 5px;
+    width: calc(100% / 3);
+    background: var(--accent);
+    clip-path: polygon(0 44%, 22% 10%, 96% 0, 100% 55%, 81% 53%, 13% 99%, 2% 85%);
+    transform: translateX(var(--offset, 0%)) scaleX(var(--stroke, .73)) rotate(-1deg);
+    pointer-events: none;
+  }
+  .profile-sections [data-index="1"] { --offset: 100%; --stroke: .55; }
+  .profile-sections [data-index="2"] { --offset: 200%; --stroke: .48; }
+  .job-reveal, .project-more { scroll-margin-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .profile-sections [role="tablist"]::after { transition: transform .22s cubic-bezier(.2,.75,.26,1); }
+    .short-portfolio [role="tabpanel"]:not([hidden]) { animation: profile-panel-in .16s ease-out; }
+    @keyframes profile-panel-in { from { opacity: .5; } }
+  }
   .short-portfolio [role="tabpanel"] { grid-area: 2 / 1; }
   .city-clocks { font-size: 11px; gap: clamp(15px, 6vw, 27px); }
   .profile-footer { padding-top: 13px; }

@@ -53,8 +53,8 @@ function SceneReadout({ kind, selected, onSelect }: StorySelection & { kind: "ex
       <nav className="airport-item-picker" aria-label={isWork ? "Choose an experience" : "Choose a project"}>
         {entries.map((item, index) => <button type="button" key={item.slug}
           aria-label={item.name} aria-pressed={index === selected} onClick={() => onSelect(index)}>
-          {item.slug === "waterloo-tech-week" ? "Tech Week" : item.slug === "waterloo-venture" ? "WVG" :
-            item.slug === "alpen-capital" ? "Alpen" : item.name}
+          <span>{item.slug === "waterloo-tech-week" ? "Tech Week" : item.slug === "waterloo-venture" ? "WVG" :
+            item.slug === "alpen-capital" ? "Alpen" : item.name}</span>
         </button>)}
       </nav>
     </div>

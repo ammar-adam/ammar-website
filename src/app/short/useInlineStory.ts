@@ -11,100 +11,92 @@ export function useCompactLayout() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(compactLayout).matches, () => false);
 }
 
-// Don't collapse a row above the pointer while it moves down the page.
-// Changing columns replaces just that row's preview. Clicks stay pinned.
-export function usePreviewRows() {
-  const [rows, setRows] = useState<{ slug: string; top: number }[]>([]);
-  useEffect(() => {
-    if (!rows.length) return;
-    function escape(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") setRows([]);
-    }
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [rows.length]);
-
-  return {
-    clear: () => setRows([]),
-    item: (slug: string) => ({
-      preview: rows.some(item => item.slug === slug),
-      onPreview: (entry: HTMLElement | null) => {
-        if (!entry) {
-          setRows(old => old.filter(item => item.slug !== slug));
-          return;
-        }
-        // Use the rendered row so this also works when the project grid stacks.
-        const top = entry.offsetTop;
-        setRows(old => [...old.filter(item => item.top < top && item.slug !== slug), { slug, top }]);
-      },
-    }),
-  };
-}
-
-export type PreviewItem = { preview: boolean; onPreview: (entry: HTMLElement | null) => void };
-
-export function useInlineStory({ preview, onPreview }: PreviewItem) {
-  const [pinned, setPinned] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+// One selection per list keeps the tabs within reach while browsing on a phone.
+export function useInlineStory(compact: boolean, initial?: string) {
+  const [pinned, setPinned] = useState<string>();
+  const [preview, setPreview] = useState<string>();
+  const active = preview ?? pinned ?? initial;
   const timer = useRef<number | undefined>(undefined);
-  const open = pinned || preview || focused;
+  const detail = useRef<HTMLDivElement>(null);
 
   function cancelHover() {
     window.clearTimeout(timer.current);
   }
-
   useEffect(() => cancelHover, []);
 
-  useEffect(() => {
-    if (!pinned) return;
-    const timer = window.setTimeout(() => {
-      const entry = button.current?.parentElement;
-      if (entry && entry.getBoundingClientRect().bottom > window.innerHeight) {
-        entry.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-      }
-    }, 310);
-    return () => window.clearTimeout(timer);
-  }, [pinned]);
-
-  function dismiss() {
+  function clearPreview() {
     cancelHover();
-    setFocused(false);
-    onPreview(null);
+    setPreview(undefined);
   }
 
+  useEffect(() => {
+    const story = detail.current;
+    if (!compact || !pinned || !story) return;
+    const reveal = () => {
+      if (story.getBoundingClientRect().bottom > window.innerHeight - 16) {
+        story.scrollIntoView({
+          block: "nearest",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      }
+    };
+    // Wait for the accordion's actual height, and don't pull the page back
+    // if the visitor has already started scrolling or switched sections.
+    const cancel = () => story.removeEventListener("transitionend", onEnd);
+    function onEnd(event: TransitionEvent) {
+      if (event.target !== story || event.propertyName !== "grid-template-rows") return;
+      cancel();
+      reveal();
+    }
+    if (story.getAnimations().some(a => "transitionProperty" in a && a.transitionProperty === "grid-template-rows")) {
+      story.addEventListener("transitionend", onEnd);
+      window.addEventListener("touchstart", cancel, { once: true, passive: true });
+    } else {
+      reveal();
+    }
+    return () => {
+      cancel();
+      window.removeEventListener("touchstart", cancel);
+    };
+  }, [compact, pinned]);
+
   return {
-    open,
     container: {
-      onKeyDown(event: KeyboardEvent<HTMLElement>) {
-        if (event.key !== "Escape") return;
-        button.current?.focus({ preventScroll: true });
-        dismiss();
-        setPinned(false);
-      },
+      onPointerLeave: clearPreview,
       onBlur(event: FocusEvent<HTMLElement>) {
-        // A keyboard visitor can tab from the trigger into the story's links.
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) clearPreview();
       },
     },
-    trigger: {
-      ref: button,
-      "aria-expanded": open,
-      "data-pinned": pinned,
-      onPointerEnter(event: PointerEvent<HTMLButtonElement>) {
-        if (event.pointerType !== "mouse" || pinned || !window.matchMedia("(any-hover: hover)").matches) return;
-        cancelHover();
-        const entry = event.currentTarget.parentElement;
-        timer.current = window.setTimeout(() => onPreview(entry), 175);
-      },
-      onPointerLeave: cancelHover,
-      onFocus(event: FocusEvent<HTMLButtonElement>) {
-        if (event.currentTarget.matches(":focus-visible")) setFocused(true);
-      },
-      onClick() {
-        dismiss();
-        setPinned(!pinned);
-      },
+    item(slug: string) {
+      const open = active === slug;
+      return {
+        open,
+        ref: pinned === slug ? detail : undefined,
+        onKeyDown(event: KeyboardEvent<HTMLElement>) {
+          if (event.key !== "Escape") return;
+          event.currentTarget.querySelector("button")?.focus({ preventScroll: true });
+          clearPreview();
+          if (compact) setPinned(undefined);
+        },
+        trigger: {
+          "aria-expanded": open,
+          "data-pinned": pinned === slug,
+          onPointerEnter(event: PointerEvent<HTMLButtonElement>) {
+            if (event.pointerType !== "mouse") return;
+            // Allow a pointer to pass over another cover on the way to a link.
+            cancelHover();
+            timer.current = window.setTimeout(() => setPreview(slug), 150);
+          },
+          onPointerLeave: cancelHover,
+          onFocus(event: FocusEvent<HTMLButtonElement>) {
+            if (event.currentTarget.matches(":focus-visible")) setPreview(slug);
+          },
+          onClick() {
+            clearPreview();
+            setPinned(compact && pinned === slug ? undefined : slug);
+          },
+        },
+      };
     },
   };
 }

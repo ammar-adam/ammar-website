@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { useCompactLayout, useInlineStory, usePreviewRows, type PreviewItem } from "./useInlineStory";
+import { useCompactLayout, useInlineStory } from "./useInlineStory";
 import { careerArrivals, EXPERIENCE_COPY } from "@/data/copy";
 import "./experience.css";
 
@@ -26,7 +26,7 @@ type Job = (typeof jobs)[number];
 function JobLabel({ job }: { job: Job }) {
   const file = job.slug === "openai" ? "openai-mark" : job.slug;
   return <>
-    <Image className="job-icon" src={`/art/employers/${file}.png`} alt="" width={36} height={36} unoptimized />
+    <Image className="job-icon" src={`/art/employers/${file}.png`} alt="" width={36} height={36} loading="eager" unoptimized />
     <span>
       <span className="job-company">{job.name}</span>
       {job.slug === "brokerplus" && <span className="job-incoming">This winter</span>}
@@ -47,32 +47,27 @@ function JobStory({ job }: { job: Job }) {
   );
 }
 
-function CompactJob({ job, ...preview }: { job: Job } & PreviewItem) {
-  const { open, container, trigger } = useInlineStory(preview);
-  const id = "job-" + job.slug;
-
-  return (
-    <li data-company={job.slug} data-short-role={job.slug} {...container}>
-      <button type="button" className="profile-job" aria-controls={id} {...trigger}>
-        <JobLabel job={job} />
-        <svg className="job-toggle" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      <div className="inline-reveal job-reveal" data-show={open} id={id} aria-hidden={!open}>
-        <div><JobStory job={job} /></div>
-      </div>
-    </li>
-  );
-}
-
 function CompactExperience() {
-  const rows = usePreviewRows();
+  const stories = useInlineStory(true);
   return (
-    <ul className="experience-list" onPointerLeave={rows.clear}>
-      {jobs.map(job => (
-        <CompactJob key={job.slug} job={job} {...rows.item(job.slug)} />
-      ))}
+    <ul className="experience-list" {...stories.container}>
+      {jobs.map(job => {
+        const { open, trigger, onKeyDown, ref } = stories.item(job.slug);
+        const id = "job-" + job.slug;
+        return (
+          <li key={job.slug} data-company={job.slug} data-short-role={job.slug} onKeyDown={onKeyDown}>
+            <button type="button" className="profile-job" aria-controls={id} {...trigger}>
+              <JobLabel job={job} />
+              <svg className="job-toggle" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <div ref={ref} className="inline-reveal job-reveal" data-show={open} id={id} aria-hidden={!open}>
+              <div><JobStory job={job} /></div>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

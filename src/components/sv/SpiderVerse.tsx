@@ -113,6 +113,12 @@ export function SpiderVerse() {
   const [travelling, setTravelling] = useState(false);
   const [showLookHint, setShowLookHint] = useState(false);
   const lookHintSeen = useRef(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onLook = useCallback(() => {
+    // Once a drag turns the camera, lifting the finger can't also change rooms.
+    swipeStart.current = null;
+    setShowLookHint(false);
+  }, []);
   const entryGlide = useRef(false);
   const flight = useRef<AnimationPlaybackControls | null>(null);
   const selection = JOURNEY_STOPS[selected];
@@ -240,7 +246,6 @@ export function SpiderVerse() {
   useEffect(() => {
     if (view !== "room" || detailsOpen) return;
     let wheelSum = 0, lastWheel = -Infinity, usedWheel = false;
-    let start: { x: number; y: number } | undefined;
     const step = (direction: number) => {
       const room = JOURNEY_STOPS[targetStop.current].chapter + direction;
       if (room >= 1 && room <= 4) navigate(room);
@@ -255,16 +260,19 @@ export function SpiderVerse() {
       wheelSum += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
       if (Math.abs(wheelSum) >= 36) { usedWheel = true; step(Math.sign(wheelSum)); }
     };
+    const clearStart = () => { swipeStart.current = null; };
     const touchStart = (event: TouchEvent) => {
-      start = undefined;
-      if (event.touches.length !== 1 || isLocalInput(event.target)) return;
-      start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-    };
-    const clearStart = () => { start = undefined; };
-    const touchEnd = (event: TouchEvent) => {
-      if (!start || event.touches.length || !event.changedTouches.length) { clearStart(); return; }
-      const dx = event.changedTouches[0].clientX - start.x, dy = event.changedTouches[0].clientY - start.y;
       clearStart();
+      if (event.touches.length !== 1 || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest("button, a, [role=button], [role=link]")) return;
+      if (isLocalInput(event.target)) return;
+      swipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    };
+    const touchEnd = (event: TouchEvent) => {
+      const start = swipeStart.current;
+      clearStart();
+      if (!start || event.defaultPrevented || event.touches.length || !event.changedTouches.length) return;
+      const dx = event.changedTouches[0].clientX - start.x, dy = event.changedTouches[0].clientY - start.y;
       if (Math.abs(dy) >= 44 && Math.abs(dy) > Math.abs(dx) * 1.35) {
         if (event.cancelable) event.preventDefault();
         step(-Math.sign(dy));
@@ -283,6 +291,7 @@ export function SpiderVerse() {
     window.addEventListener("touchcancel", clearStart);
     window.addEventListener("keydown", key);
     return () => {
+      clearStart();
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("touchstart", touchStart);
       window.removeEventListener("touchend", touchEnd);
@@ -310,7 +319,7 @@ export function SpiderVerse() {
           <div className="tj-map-concourse"><i /><i /><i /><i /></div>
           <div className="tj-map-label"><span>Gate {CHAPTERS[chapter].gate}</span><strong>{CHAPTERS[chapter].label}</strong></div>
         </div>
-        {mountWorld && <TerminalWorld t={t} sportsMix={sportsMix} sportsWall={sportsWall} reduced={reduced} preparing={view === "film"} active={view === "room" && !detailsOpen} experienceIndex={desk} projectIndex={chapter === 2 ? selection.item : 0} departure={departure} onReady={onReady} allowLook={view === "room" && chapter < 4 && hasCanvas && !travelling} onLook={() => setShowLookHint(false)} />}
+        {mountWorld && <TerminalWorld t={t} sportsMix={sportsMix} sportsWall={sportsWall} reduced={reduced} preparing={view === "film"} active={view === "room" && !detailsOpen} experienceIndex={desk} projectIndex={chapter === 2 ? selection.item : 0} departure={departure} onReady={onReady} allowLook={view === "room" && chapter < 4 && hasCanvas && !travelling} onLook={onLook} />}
         <div className="tj-screen-shade" aria-hidden="true" />
         {view === "room" && !travelling && <div className="tj-story-layer">
           {chapter === 1 && <ExperienceStory onSelect={selectItem} selected={selection.item} />}

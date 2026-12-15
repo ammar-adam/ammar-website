@@ -48,7 +48,7 @@
 .mf-result { max-width: 49ch; margin: 12px 0 0; color: #f6f5fc; text-wrap: pretty; }
 .mf-links { display: flex; gap: 0 24px; flex-wrap: wrap; margin-top: 6px; }
 .mf-links a { display: inline-flex; align-items: center; min-height: 42px; color: var(--tour-yellow); font-size: 15px; font-weight: 550; }
-.mf-links a:hover { color: white; }
+.mf-links a:active { color: white; }
 .airport-item-picker {
   flex: none;
   display: flex;
@@ -71,8 +71,12 @@
   min-height: 44px;
   touch-action: manipulation;
 }
-.airport-item-picker button:is(:hover,[aria-pressed=true]) { color: var(--tour-yellow); }
-.airport-item-picker button[aria-pressed=true]::after {
+.airport-item-picker button:is(:active,[aria-pressed=true]) { color: var(--tour-yellow); }
+@media (hover: hover) {
+  .mf-links a:hover { color: white; }
+  .airport-item-picker button:hover { color: var(--tour-yellow); }
+}
+.airport-item-picker button[aria-pressed=true] span::after {
   content:"";
   position: absolute;
   inset: auto 0 4px;
@@ -95,9 +99,14 @@
   .mf-role { font-size: 14px; margin-top: 1px; }
   .mf-result { margin-top: 7px; }
   .airport-item-picker { margin-top: 11px; }
-  .mf-experience .airport-item-picker { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: start; }
-  .mf-experience .airport-item-picker button { min-height: 38px; font-size: 14px; }
-  .mf-experience .airport-item-picker button[aria-pressed=true]::after { bottom: 2px; }
+  .mf-experience .airport-item-picker { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .mf-experience .airport-item-picker button { font-size: 14px; }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  /* Tap anywhere in the cell, keeping the ink stroke as wide as its label. */
+  .airport-item-picker button { flex: auto; text-align: center; }
+  .airport-item-picker button span { position: relative; display: inline-block; }
+  .airport-item-picker button[aria-pressed=true] span::after { bottom: -9px; }
 }
 @media(max-height: 500px) {
   .mf-panel { width: min(470px, 66vw); font-size: 14px; }
@@ -107,6 +116,9 @@
   .airport-item-picker { margin-top: 9px; padding-top: 0; }
   .airport-item-picker button,.mf-experience .airport-item-picker button { min-height: 36px; font-size: 13px; }
   .mf-panel::before { top: -45px; background: linear-gradient(0deg, #060b1b 4%, #080e20e6 calc(100% - 47px), transparent); }
+}
+@media (max-height: 500px) and ((max-width: 720px) or (pointer: coarse)) {
+  .airport-item-picker button[aria-pressed=true] span::after { bottom: -6px; }
 }
 @media(max-height: 500px) and (max-width: 640px) {
   .mf-panel { width: auto; right: max(var(--tour-inset), env(safe-area-inset-right)); }

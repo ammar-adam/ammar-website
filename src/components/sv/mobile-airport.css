@@ -85,7 +85,7 @@
   background:var(--tour-ink);
   border-radius:50%;
 }
-.tour-stop[aria-current], .tour-stop:hover { color:var(--tour-yellow); }
+.tour-stop[aria-current], .tour-stop:active { color:var(--tour-yellow); }
 .tour-stop[aria-current] .tour-marker {
   border-color:var(--tour-yellow);
   background:var(--tour-yellow);
@@ -102,20 +102,33 @@
   background:var(--tour-yellow);
   font:600 21px/1 Arial,sans-serif;
 }
-.tour-next:hover > span { background:var(--tour-paper); }
+.tour-next:active > span { background:var(--tour-paper); }
+@media (hover:hover) {
+  .tour-stop:hover { color:var(--tour-yellow); }
+  .tour-next:hover > span { background:var(--tour-paper); }
+}
+@media (pointer:coarse) {
+  /* Reserve the same space for Next and Exit so the stops stay put. */
+  .mobile-tour .tour-next { min-width:84px; }
+  .tour-stops::before { top:calc(50% - 4.5px - .625em); }
+  .journey-header :is(a,button):hover:not(:active) { color:inherit; }
+}
+@media (pointer:coarse) and (min-height:581px) {
+  .mobile-tour button, .mobile-tour a { min-height:52px; }
+}
 @media(max-width:720px) {
   .tj { --route-clearance:calc(76px + env(safe-area-inset-bottom)); }
   .mobile-tour { bottom:calc(12px + env(safe-area-inset-bottom)); gap:16px; }
 }
 @media(max-width:520px) {
   .tj { --tour-inset: 18px; }
-  .mobile-tour { width:calc(100% - 28px); font-size:13px; }
-  .mobile-tour .tour-next { font-size:14px; gap:6px; }
+  .mobile-tour { width:calc(100% - 28px); font-size:13px; gap:10px; }
+  .mobile-tour .tour-next { min-width:68px; font-size:14px; gap:6px; }
   .tour-next > span { width:30px; height:30px; font-size:18px; }
 }
 @media(max-width:380px) {
   .mobile-tour { width:calc(100% - 20px); gap:9px; font-size:12px; }
-  .mobile-tour .tour-next { gap:4px; font-size:13px; }
+  .mobile-tour .tour-next { min-width:64px; gap:4px; font-size:13px; }
 }
 @media(max-height:580px) {
   .tj { --route-clearance:calc(60px + env(safe-area-inset-bottom)); --header-clearance:calc(47px + env(safe-area-inset-top)); }
@@ -125,6 +138,8 @@
 @media(prefers-reduced-motion:no-preference) {
   .tj-story-layer { animation:arrive-at-room .23s ease-out both; }
   .tour-next > span { transition: transform .2s; }
-  .tour-next:hover > span { transform:translateX(3px); }
   @keyframes arrive-at-room { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .tour-next:hover > span { transform:translateX(3px); }
 }
