@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { printCanvas } from "./film-textures";
 import type { FilmMaterialPalette } from "./film-materials";
 import { protectFilmRegistration } from "./terminal-post";
 import { ensurePaintUV } from "./film-paint-uv";
@@ -37,9 +38,9 @@ export function createReferenceAssembly(palette: FilmMaterialPalette, row: PropR
     draw: (context: CanvasRenderingContext2D, width: number, height: number) => void,
     words: readonly ReferencePrint[], position: SetVector, rotation: SetVector = [0, 0, 0], screen = false,
   ) => {
-    const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = Math.max(128, Math.min(1024, Math.round(1024 * height / width)));
-    const context = canvas.getContext("2d");
-    if (context) draw(context, canvas.width, canvas.height);
+    const printHeight = Math.max(128, Math.min(1024, Math.round(1024 * height / width)));
+    const { canvas, context } = printCanvas(1024, printHeight);
+    if (context) draw(context, 1024, printHeight);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
     textures.push(texture);
     const material = screen

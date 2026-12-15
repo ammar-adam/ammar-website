@@ -1,5 +1,22 @@
-.city-mural-background{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#080e14}
-.short-city-mural{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:.96}
-.short-city-mobile{display:none}
-@media(max-width:760px){.short-city-desktop{display:none}.short-city-mobile{display:block}}
-.city-mural-background::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.66),rgba(0,0,0,.72) 48%,rgba(0,0,0,.8));pointer-events:none}
+.city-mural-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #080e14;
+}
+.city-mural-background::before,
+.city-mural-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* The brushwork is baked by scripts/bake-mural.cjs. The gradient stays
+   viewport-relative so the profile stays readable at every aspect ratio. */
+.city-mural-background::before {
+  background: url("./city-mural-wide.webp") center / cover no-repeat;
+  opacity: .96;
+}
+@media (max-width: 760px) {
+  .city-mural-background::before { background-image: url("./city-mural-phone.webp"); }
+}

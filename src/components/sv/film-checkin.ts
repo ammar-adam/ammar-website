@@ -49,7 +49,7 @@ function frontRibbon() {
 }
 
 /** Customer front +Z; floor y=0. Geometry is owned here, shared materials are not. */
-export function createFilmCheckin(materials: FilmMaterialPalette): FilmCheckin {
+export function createFilmCheckin(materials: FilmMaterialPalette, mobile = false): FilmCheckin {
   const root = new THREE.Group();
   root.name = "sculpted-checkin-island";
   const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
@@ -64,12 +64,12 @@ export function createFilmCheckin(materials: FilmMaterialPalette): FilmCheckin {
     const bucket = batches.get(material) ?? [];
     bucket.push(geometry); batches.set(material, bucket);
   };
-  const roundBox = (w: number, h: number, d: number, radius = .04) => new RoundedBoxGeometry(w, h, d, 3, Math.min(radius, w / 3, h / 3, d / 3));
+  const roundBox = (w: number, h: number, d: number, radius = .04) => new RoundedBoxGeometry(w, h, d, mobile ? 1 : 3, Math.min(radius, w / 3, h / 3, d / 3));
   const box = (w: number, h: number, d: number, material: THREE.Material, x: number, y: number, z: number, radius = .04) => {
     const geometry = roundBox(w, h, d, radius); geometry.translate(x, y, z); add(geometry, material);
   };
   const plan = (shape: THREE.Shape, y: number, height: number, bevel: number, material: THREE.Material, scale = 1) => {
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, curveSegments: 32, steps: 1, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3 });
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, curveSegments: mobile ? 18 : 32, steps: 1, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: mobile ? 2 : 3 });
     geometry.rotateX(-Math.PI / 2); geometry.scale(scale, 1, scale); geometry.translate(0, y, 0); add(geometry, material);
   };
   const tube = (points: THREE.Vector3[], radius: number, material: THREE.Material, segments = 40) => {

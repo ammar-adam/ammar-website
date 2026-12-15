@@ -3,13 +3,14 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { FilmMaterialPalette } from "./film-materials";
 import { ensurePaintUV } from "./film-paint-uv";
 import type { FilmArtRoom } from "./film-room-art";
+import { filmTextureSource } from "./film-textures";
 
 type V3 = readonly [number, number, number];
 let atlas: Promise<THREE.Texture> | undefined;
 let leases = 0;
 function acquireAtlas() {
   leases++;
-  atlas ??= new THREE.TextureLoader().loadAsync("/art/terminal-graffiti-v1.webp").then(texture => {
+  atlas ??= new THREE.TextureLoader().loadAsync(filmTextureSource("/art/terminal-graffiti-v1.webp")).then(texture => {
     texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
     texture.name = "Original four-city graffiti atlas";
     return texture;

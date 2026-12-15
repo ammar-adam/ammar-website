@@ -32,7 +32,7 @@ export function createTerminalDressing(palette: FilmMaterialPalette, invalidate:
    const x=256+i*512;ctx.textAlign="center";printText(ctx,clock.label,44,x,66,"#c8cad2");
    printText(ctx,new Intl.DateTimeFormat("en-GB",{timeZone:clock.zone,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()),90,x,179,"#f4ecd8");
   });};
-  draw();const face=print(5.3,.98,c=>c.drawImage(canvas,0,0,c.canvas.width,c.canvas.height),[],[0,0,.015],undefined,true);
+  draw();const face=print(5.3,.98,(c,w,h)=>c.drawImage(canvas,0,0,w,h),[],[0,0,.015],undefined,true);
   const tx=(face.material as THREE.MeshBasicMaterial).map!;let minute=-1;
   animated.push(()=>{const next=Math.floor(Date.now()/60000);if(next===minute)return;minute=next;draw();tx.image=canvas;tx.needsUpdate=true;invalidate();});
  },[0,Math.PI,0]);

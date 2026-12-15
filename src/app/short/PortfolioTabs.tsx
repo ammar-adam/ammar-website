@@ -9,7 +9,9 @@ export function PortfolioTabs({ work, projects, writing }: { work: ReactNode; pr
   const pathname = usePathname();
   const [section, setSection] = useState(0);
   const active = pathname === "/writing" ? 2 : section;
-  const [horizontal, setHorizontal] = useState(false);
+  // Only render the active panel on first paint. Wide layouts keep all panels
+  // mounted after hydration so a pinned selection survives a tab switch.
+  const [horizontal, setHorizontal] = useState(true);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");

@@ -21,8 +21,13 @@ async function checkPhoneSections(page) {
   const tabs = page.getByRole('tab');
   const widths = await tabs.evaluateAll(nodes => nodes.map(node => node.clientWidth));
   assert.ok(Math.min(...widths) >= 100, 'Every tab should have a full touch target');
+  const portraits = page.locator('.job-reveal .experience-photo img');
+  assert.equal(await portraits.count(), 0, 'Collapsed phone roles must not mount six portraits');
+  assert.equal(await page.locator('.portfolio-photo img').count(), 0, 'Unvisited project covers should stay off the initial page');
   const company = page.locator('[data-short-role="openai"] button');
   await company.tap();
+  await portraits.first().evaluate(img => img.decode());
+  assert.equal(await portraits.count(), 1, 'Only the selected role needs a photo');
   await page.locator('[data-short-role="sagard"] button').tap();
   assert.equal(await company.getAttribute('aria-expanded'), 'false');
   assert.equal(await page.locator('.profile-job[aria-expanded=true]').count(), 1);

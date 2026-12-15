@@ -35,11 +35,16 @@ function JobLabel({ job }: { job: Job }) {
   </>;
 }
 
-function JobStory({ job }: { job: Job }) {
+function JobStory({ job, open = true }: { job: Job; open?: boolean }) {
+  // A collapsed accordion is still inside the browser's lazy-load distance.
+  // Keep each portrait mounted after its first reveal so it can animate closed.
+  const [visited, setVisited] = useState(open);
+  if (open && !visited) setVisited(true);
   return (
     <div className="job-body">
       <figure className="experience-photo">
-        <Image src={job.photo} alt={job.alt} width={560} height={747} sizes="(max-width: 520px) 40vw, 216px" />
+        {visited && <Image src={job.photo} alt={job.alt} width={560} height={747}
+          sizes="(max-width: 470px) calc(40vw - 26px), (max-width: 640px) 162px, 200px" />}
         <figcaption>{job.caption}</figcaption>
       </figure>
       <p className="experience-copy" id={"story-" + job.slug}>{job.desc}</p>
@@ -63,7 +68,7 @@ function CompactExperience() {
               </svg>
             </button>
             <div ref={ref} className="inline-reveal job-reveal" data-show={open} id={id} aria-hidden={!open}>
-              <div><JobStory job={job} /></div>
+              <div><JobStory job={job} open={open} /></div>
             </div>
           </li>
         );

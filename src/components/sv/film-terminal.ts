@@ -19,6 +19,7 @@ import { createFilmAircraft } from "./film-aircraft";
 import { createTerminalDressing } from "./terminal-dressing";
 import { paintSign, terminalFont } from "./film-signs";
 import { createFilmCheckin } from "./film-checkin";
+import { filmTextureSource, prefersSmallTextures, printCanvas } from "./film-textures";
 
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -107,7 +108,7 @@ export interface TerminalModel {
  update:(state:TerminalWorldState)=>void; takePendingProgramRoots:()=>THREE.Object3D[]; dispose:()=>void;
 }
 
-export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{shadowMapSize?:number}={}):TerminalModel {
+export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536,mobile=false}:{shadowMapSize?:number;mobile?:boolean}={}):TerminalModel {
  const scene=new THREE.Scene();scene.background=new THREE.Color("#2b3566");scene.fog=new THREE.Fog("#ffd9a0",65,180);
  const camera=new THREE.PerspectiveCamera(63,1,.08,650);
  const textures=new Set<THREE.Texture>(),materials=new Set<THREE.Material>(),geometries=new Set<THREE.BufferGeometry>();
@@ -115,13 +116,14 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  const keepGeometry=<T extends THREE.BufferGeometry>(g:T)=>{geometries.add(g);return g;};
  const keepMaterial=<T extends THREE.Material>(m:T)=>{materials.add(m);return m;};
  const imageLoader=new THREE.ImageLoader();
+ const smallTextures=prefersSmallTextures();
  const textureCache=new Map<string,THREE.Texture>();
  const deferredTextures=new Map<string,{texture:THREE.Texture;at:number;started:boolean}>();
  const placeholder=document.createElement("canvas");placeholder.width=placeholder.height=1;
  const placeholderContext=placeholder.getContext("2d");if(placeholderContext){placeholderContext.fillStyle="#172735";placeholderContext.fillRect(0,0,1,1);}
  const startTexture=(src:string,entry:{texture:THREE.Texture;at:number;started:boolean})=>{
   if(dead||entry.started)return;entry.started=true;entry.texture.userData.requested=true;
-  imageLoader.load(src,image=>{entry.texture.userData.settled=true;if(dead)return;entry.texture.dispose();entry.texture.image=image;entry.texture.needsUpdate=true;invalidate();},undefined,()=>{entry.texture.userData.settled=true;if(!dead)invalidate();});
+  imageLoader.load(filmTextureSource(src,smallTextures),image=>{entry.texture.userData.settled=true;if(dead)return;entry.texture.dispose();entry.texture.image=image;entry.texture.needsUpdate=true;invalidate();},undefined,()=>{entry.texture.userData.settled=true;if(!dead)invalidate();});
  };
  // A loaded image replaces 1px GPU storage, but keeps the material texture object.
  // Each material keeps one stable texture. Later rooms begin fetching one scene
@@ -133,7 +135,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   if(at===0)startTexture(src,entry);return tx;
  };
  const canvasTexture=(draw:(ctx:CanvasRenderingContext2D,w:number,h:number)=>void,w=1024,h=512)=>{
-  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d")!;draw(ctx,w,h);
+  const {canvas,context}=printCanvas(w,h);if(context)draw(context,w,h);
   const tx=new THREE.CanvasTexture(canvas);tx.colorSpace=THREE.SRGBColorSpace;textures.add(tx);return tx;
  };
  const palette=createFilmMaterials(invalidate);
@@ -151,7 +153,9 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  const screenSpill=new THREE.PointLight("#3a4f8a",3,5,2);
  const signSpill=new THREE.PointLight("#ffd9a0",6,6,2);
  scene.add(screenSpill,signSpill);
- const unitBox=keepGeometry(new RoundedBoxGeometry(1,1,1,2,.035));
+ const unitBox=keepGeometry(new RoundedBoxGeometry(1,1,1,mobile?1:2,.035));
+ // The static batches span several rooms. Save bevels for close-up props on phones.
+ const staticBoxGeometry=mobile?keepGeometry(new THREE.BoxGeometry(1,1,1)):unitBox;
  const staticBoxes=new Map<THREE.Material,THREE.Matrix4[]>(),edgePoints:number[]=[];
  const unitEdges=keepGeometry(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1))).getAttribute("position");
  const block=(w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material=steel,rotation:V3=[0,0,0],edges=false)=>{
@@ -160,7 +164,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
   if(edges){const p=new THREE.Vector3();for(let i=0;i<unitEdges.count;i++){p.fromBufferAttribute(unitEdges,i).applyMatrix4(matrix);edgePoints.push(p.x,p.y,p.z);}}
  };
  const meshBlock=(w:number,h:number,d:number,mat:THREE.Material,parent:THREE.Object3D,x=0,y=0,z=0)=>{const mesh=new THREE.Mesh(unitBox,mat);mesh.scale.set(w,h,d);mesh.position.set(x,y,z);parent.add(mesh);return mesh;};
- const cylinderGeometry=keepGeometry(new THREE.CylinderGeometry(1,1,1,24));
+ const cylinderGeometry=keepGeometry(new THREE.CylinderGeometry(1,1,1,mobile?12:24));
  const staticRods=new Map<THREE.Material,THREE.Matrix4[]>();
  const rod=(a:V3,b:V3,r:number,mat:THREE.Material=steel)=>{const from=new THREE.Vector3(...a),to=new THREE.Vector3(...b),center=from.clone().add(to).multiplyScalar(.5),length=from.distanceTo(to),rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),to.sub(from).normalize());const batch=staticRods.get(mat)??[];batch.push(new THREE.Matrix4().compose(center,rotation,new THREE.Vector3(r,length,r)));staticRods.set(mat,batch);};
  const planeGeometry=keepGeometry(new THREE.PlaneGeometry(1,1));
@@ -243,7 +247,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  });
  // A close service island makes the selected destination unmistakable. Its
  // large board and counter monitor change together with the directory choice.
- const checkinIsland=createFilmCheckin(palette.materials);checkinIsland.root.position.set(3.45,0,-26.1);scene.add(checkinIsland.root);
+ const checkinIsland=createFilmCheckin(palette.materials,mobile);checkinIsland.root.position.set(3.45,0,-26.1);scene.add(checkinIsland.root);
  suspend(checkinIsland.root.position.x,3.85,checkinIsland.root.position.z-1.14,1.32,.024);
  const activeCompanyBoards=careerArrivals.map((entry,i)=>{const image=plane(3.52,.94,label(3.52,.94,entry.from,entry.origin ?? "",1024,i+1),checkinIsland.boardAnchor);image.position.z=.01;return image;});
  const lightFace=keepMaterial(new THREE.MeshBasicMaterial({color:"#fff1d2"}));
@@ -398,7 +402,8 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
     if(slot<2)frame.position.set(slot===0?-1.85:1.85,0,0);
     else{frame.position.set(-3.985,0,slot===2?3.25:6.35);frame.rotation.y=Math.PI/2;}
     photoWall.add(frame);meshBlock(w+.15,h+.15,.12,ink,frame);meshBlock(w+.07,h+.07,.04,cream,frame,0,0,.065);
-    const picture=plane(w,h,texture(memory.src,.52),frame);picture.position.z=.095;picture.userData.photoIndex=memory.photoIndex;photos.push(picture);
+    const photoSrc=smallTextures?`/thumbs${memory.src}`:memory.src;
+    const picture=plane(w,h,texture(photoSrc,.52),frame);picture.position.z=.095;picture.userData.photoIndex=memory.photoIndex;photos.push(picture);
    });
   }
   // Gate seating lives opposite each shop, behind the open walking lane.
@@ -523,7 +528,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536}:{sha
  const tether=new THREE.Line(tetherGeometry,keepMaterial(new THREE.LineBasicMaterial({color:"#b7f8f3"})));scene.add(tether);
  const landingShadow=new THREE.Mesh(keepGeometry(new THREE.CircleGeometry(1.1,32)),keepMaterial(new THREE.MeshBasicMaterial({color:"#071728",transparent:true,opacity:.35,depthWrite:false})));landingShadow.name="traveler-contact-shadow";landingShadow.rotation.x=-Math.PI/2;landingShadow.position.y=.035;scene.add(landingShadow);
 
- for(const [mat,matrices] of staticBoxes){const instances=new THREE.InstancedMesh(unitBox,mat,matrices.length);matrices.forEach((matrix,i)=>instances.setMatrixAt(i,matrix));instances.instanceMatrix.needsUpdate=true;instances.computeBoundingSphere();scene.add(instances);}
+ for(const [mat,matrices] of staticBoxes){const instances=new THREE.InstancedMesh(staticBoxGeometry,mat,matrices.length);matrices.forEach((matrix,i)=>instances.setMatrixAt(i,matrix));instances.instanceMatrix.needsUpdate=true;instances.computeBoundingSphere();scene.add(instances);}
  for(const [mat,matrices] of staticRods){const instances=new THREE.InstancedMesh(cylinderGeometry,mat,matrices.length);matrices.forEach((matrix,i)=>instances.setMatrixAt(i,matrix));instances.instanceMatrix.needsUpdate=true;instances.computeBoundingSphere();scene.add(instances);}
  const edgeGeometry=keepGeometry(new THREE.BufferGeometry());edgeGeometry.setAttribute("position",new THREE.Float32BufferAttribute(edgePoints,3));scene.add(new THREE.LineSegments(edgeGeometry,outline));
  scene.traverse(object=>{if(object instanceof THREE.Mesh){for(const material of Array.isArray(object.material)?object.material:[object.material]){if(material instanceof THREE.MeshBasicMaterial&&material.map instanceof THREE.CanvasTexture)protectFilmRegistration(material);}const mat=Array.isArray(object.material)?object.material[0]:object.material;if(mat instanceof THREE.MeshStandardMaterial && !mat.transparent)object.receiveShadow=true;}});

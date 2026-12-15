@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { terminalFont } from "./film-signs";
+import { filmTextureSource, printCanvas } from "./film-textures";
 import { paintSportsPrint, type Sport } from "./film-sports-prints";
 import type { FilmMaterialPalette } from "./film-materials";
 import { createSetBuilder, type FilmSet, type SetMaterial, type SetVector } from "./film-set-builder";
@@ -79,10 +80,10 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     groups.push(root); return root;
   };
   function artwork(parent: THREE.Object3D, id: string, width: number, height: number, position: SetVector, draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, text: { text: string; pixels: number; y: number }[] = [], rotation: SetVector = [0, 0, 0], resolution: readonly [number, number] = [1024, 640]) {
-    const canvas = document.createElement("canvas"); canvas.width = resolution[0]; canvas.height = resolution[1];
-    const ctx = canvas.getContext("2d");
+    const [w, h] = resolution;
+    const { canvas, context: ctx } = printCanvas(w, h);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; textures.add(texture);
-    const paint = () => { if (disposed || !ctx) return; ctx.clearRect(0, 0, canvas.width, canvas.height); draw(ctx, canvas.width, canvas.height); texture.needsUpdate = true; };
+    const paint = () => { if (disposed || !ctx) return; ctx.clearRect(0, 0, w, h); ctx.save(); draw(ctx, w, h); ctx.restore(); texture.needsUpdate = true; };
     paint(); repaint.push(paint);
     const material = palette.ivory.clone(); material.name = "reference-paper"; material.color.set("#ffffff"); material.map = texture;
     // A translucent layer of ink on backlit paper keeps the dark tones of the
@@ -97,7 +98,7 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
     material.onBeforeCompile = palette.ivory.onBeforeCompile; material.customProgramCacheKey = () => `${palette.ivory.customProgramCacheKey()}-reference-map`;
     protectFilmRegistration(material); materials.add(material);
     const result = new THREE.Mesh(plane, material); result.position.set(...position); result.rotation.set(...rotation); result.scale.set(width, height, 1); result.receiveShadow = true;
-    result.userData = { referenceId: id, referenceText: text.map(item => ({ text: item.text, height: item.pixels / canvas.height * height, unitHeight: item.pixels / canvas.height, center: [0, .5 - item.y / canvas.height, 0] })), referenceSurface: "printed" };
+    result.userData = { referenceId: id, referenceText: text.map(item => ({ text: item.text, height: item.pixels / h * height, unitHeight: item.pixels / h, center: [0, .5 - item.y / h, 0] })), referenceSurface: "printed" };
     parent.add(result); return result;
   }
   function sign(builder: Builder, record: ConcourseReference, width: number, height: number, position: SetVector, options: { cream?: boolean; hand?: boolean; size?: number; pad?: number } = {}) {
@@ -612,7 +613,7 @@ export async function createConcourseReferences(palette: FilmMaterialPalette, re
       }, lines.map((text,i)=>({text,pixels:72,y:1228*.85+i*80})), [0,0,0], [864,1228]);
       const paint = repaint.at(-1)!;
       illustration.onload=()=>{if(!disposed){paint();invalidate();}};
-      illustration.src=r.art?.[index]??"";
+      illustration.src = filmTextureSource(r.art?.[index] ?? "");
       poster.name="painted-cinema-poster";
     });
   });

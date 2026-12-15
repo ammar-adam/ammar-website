@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { preload } from "react-dom";
+import sets from "@/data/terminalSets.generated.json";
+import { filmTextureSource } from "./film-textures";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, animate, useMotionValue, type AnimationPlaybackControls } from "framer-motion";
@@ -91,6 +94,13 @@ export function SpiderVerse() {
   const prepareWorld = useCallback(() => setWorldRequested(true), []);
   useEffect(() => {
     if (!worldRequested) return;
+    // Overlap first-room assets with the Three.js download. The film has
+    // already buffered at this point. Match ImageLoader and fetch credentials.
+    const { url, hash } = sets.atrium;
+    preload(url + "?v=" + hash, { as: "fetch", crossOrigin: "anonymous" });
+    for (const src of ["/art/terminal-city-v3.webp", "/art/traveler-v2.webp"]) {
+      preload(filmTextureSource(src), { as: "image", crossOrigin: "anonymous" });
+    }
     // Commit the playable film or the interactive gate before constructing a
     // cold WebGL context. The terminal then prepares a single frame underneath.
     let timer = 0;

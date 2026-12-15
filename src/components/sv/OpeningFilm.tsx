@@ -79,15 +79,14 @@ export function OpeningFilm({ onFinish, onPrepare, roomReady }: { onFinish: () =
     };
     // Prefer the smaller film only when the device reports smooth hardware
     // decoding. Older phones retain H.264 instead of expensive software AV1.
+    if (!navigator.mediaCapabilities?.decodingInfo) { choose(false); return; }
     const fallback = window.setTimeout(() => choose(false), 150);
-    if (navigator.mediaCapabilities?.decodingInfo) {
-      navigator.mediaCapabilities.decodingInfo({type:"file",video:{
-        contentType:`video/mp4; codecs="${capability.codec}"`,
-        width:capability.width,height:capability.height,
-        bitrate:capability.bitrate,framerate:capability.framerate,
-      }}).then(info => { clearTimeout(fallback); choose(info.supported && info.smooth && info.powerEfficient); })
-        .catch(() => { clearTimeout(fallback); choose(false); });
-    }
+    navigator.mediaCapabilities.decodingInfo({type:"file",video:{
+      contentType:`video/mp4; codecs="${capability.codec}"`,
+      width:capability.width,height:capability.height,
+      bitrate:capability.bitrate,framerate:capability.framerate,
+    }}).then(info => { clearTimeout(fallback); choose(info.supported && info.smooth && info.powerEfficient); })
+      .catch(() => { clearTimeout(fallback); choose(false); });
     return () => { stopped = true; clearTimeout(fallback); };
   }, []);
 

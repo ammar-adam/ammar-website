@@ -83,7 +83,6 @@ export function createTerminalProgramWarmup(renderer: THREE.WebGLRenderer, targe
       else {
         job.root.userData.programsReady = true;
         if (job.reveal) reveal(job.root);
-        invalidate();
       }
     }).catch(error => {
       if (disposed || token !== generation) return;
@@ -92,7 +91,11 @@ export function createTerminalProgramWarmup(renderer: THREE.WebGLRenderer, targe
       console.warn(`Terminal deferred shader preparation failed for ${job.root.name || "scene"}.`, error);
     }).finally(() => {
       if (disposed || token !== generation) return;
-      running = undefined; busy = false; invalidate(); schedule();
+      running = undefined; busy = false;
+      // A partial batch changes no visible meshes. Only redraw a completed
+      // wrapper, including the final update of the pending count.
+      if (job.cursor === job.meshes.length || job.root.userData.programsFailed) invalidate();
+      schedule();
     });
   }
   return {

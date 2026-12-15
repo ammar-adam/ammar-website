@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { printCanvas } from "./film-textures";
 import { paperPlane, terminalFont } from "./film-signs";
 import type { FilmArtRoom } from "./film-room-art";
 import type { SetVector } from "./film-set-builder";
@@ -180,9 +181,8 @@ function tileBorder(ctx: CanvasRenderingContext2D) {
 export function addTerminalLettering(root: THREE.Group, room: FilmArtRoom) {
   const prints: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
   function mount(name: string, shape: THREE.BufferGeometry, at: SetVector, yaw: number, width: number, height: number, draw: Draw) {
-    const canvas = document.createElement("canvas");
-    canvas.width = width; canvas.height = height;
-    draw(canvas.getContext("2d")!);
+    const { canvas, context } = printCanvas(width, height);
+    if (context) draw(context);
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
     const mesh = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ map, alphaTest: .3, toneMapped: false }));

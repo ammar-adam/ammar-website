@@ -33,25 +33,29 @@ export function TerminalWorld({active=true,preparing=false,t,sportsMix,sportsWal
   // Pointer capability survives rotation, unlike a portrait-only width check.
   const touchBudget=window.matchMedia("(pointer: coarse)").matches;
   const frameInterval=touchBudget?1000/30:0;
+  // Keep input and the walking camera at full cadence. Slow ambient props
+  // down only after the last step has had time to settle.
+  const ambientInterval=1000/(touchBudget?15:60);
   try{renderer=new THREE.WebGLRenderer({canvas:surface,antialias:false,alpha:false,powerPreference:"high-performance"});}
   catch{element.dataset.fallback="1";view.current.onReady?.();return;}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,touchBudget?1.25:1.35));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
   const needsFrame=()=>view.current.active||(view.current.preparing&&(!ready||motionValues.current.t.get()!==paintedProgress));
   const schedule=()=>{dirty=true;if(needsFrame()&&!dead&&!lost&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);};
   let world:ReturnType<typeof createFilmTerminal>;
-  try{world=createFilmTerminal(schedule,{shadowMapSize:touchBudget?1024:window.innerWidth<=720?1536:2048});}
+  try{world=createFilmTerminal(schedule,{mobile:touchBudget,shadowMapSize:touchBudget?768:window.innerWidth<=720?1536:2048});}
   catch(error){dead=true;cancelAnimationFrame(frame);renderer.dispose();view.current.onReady?.();console.warn("Terminal scene unavailable.",error);return;}
   scheduleRef.current=schedule;
   const roomVisibility=createRoomVisibility(world.scene);
   const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});target.depthTexture=new THREE.DepthTexture(1,1,THREE.UnsignedIntType);
-  target.samples=touchBudget?2:4;
+  // Skip the multisampled color and depth resolve on tile-based phone GPUs.
+  target.samples=touchBudget?0:4;
   const postScene=new THREE.Scene(),postCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const postMaterial=new THREE.ShaderMaterial({vertexShader:TERMINAL_POST_VERTEX,fragmentShader:TERMINAL_POST_FRAGMENT,uniforms:{uScene:{value:target.texture},uDepth:{value:target.depthTexture},uResolution:{value:new THREE.Vector2(1,1)},uProjectionInverse:{value:new THREE.Matrix4()},uIntensity:{value:.45},uMotion:{value:0},uTime:{value:0}},depthTest:false,depthWrite:false});
   const quadGeometry=new THREE.PlaneGeometry(2,2);postScene.add(new THREE.Mesh(quadGeometry,postMaterial));
   const programWarmup=createTerminalProgramWarmup(renderer,target,world.scene,world.camera,schedule);
   let backgroundQueued=false;
-  let width=0,height=0,lastAmbient=0,lastDraw=-Infinity,lastProgress=-1;const started=performance.now();
+  let width=0,height=0,lastInput=-Infinity,lastDraw=-Infinity,lastProgress=-1;const started=performance.now();
   const look={yaw:0,pitch:0,pointer:-1,x:0,y:0,startX:0,startY:0,dragged:false};
   const endLook=()=>{const pointer=look.pointer;look.pointer=-1;look.dragged=false;if(pointer!==-1&&surface.hasPointerCapture(pointer))surface.releasePointerCapture(pointer);surface.style.cursor=view.current.allowLook?"grab":"default";};
   const reset=()=>{endLook();look.yaw=0;look.pitch=0;element.dataset.looking="false";schedule();};
@@ -123,12 +127,19 @@ export function TerminalWorld({active=true,preparing=false,t,sportsMix,sportsWal
    if(now-lastDraw<frameInterval-.5){frame=requestAnimationFrame(draw);return;}
    dirty=false;lastDraw=now;
    const w=Math.max(1,element!.clientWidth),h=Math.max(1,element!.clientHeight);
-   if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);const size=renderer.getDrawingBufferSize(new THREE.Vector2());target.setSize(size.x,size.y);postMaterial.uniforms.uResolution.value.copy(size);}
+   if(w!==width||h!==height){
+    width=w;height=h;
+    const limit=touchBudget?Math.min(1.2,Math.sqrt(480000/(w*h))):1.35;
+    renderer.setDrawingBufferSize(w,h,Math.min(window.devicePixelRatio||1,limit));
+    const size=renderer.getDrawingBufferSize(new THREE.Vector2());
+    target.setSize(size.x,size.y);postMaterial.uniforms.uResolution.value.copy(size);
+   }
    roomVisibility.restore();
    const state=view.current;world.update({t:motionValues.current.t.get(),sportsMix:motionValues.current.sportsMix.get(),departure:motionValues.current.departure.get(),reduced:state.reduced,experienceIndex:state.experienceIndex,projectIndex:state.projectIndex,aspect:w/h,viewportHeight:h,time:(performance.now()-started)/1000,lookYaw:look.yaw,lookPitch:look.pitch});
 
    roomVisibility.apply(world.camera.position.z,Math.abs(look.yaw)>.12);
    const progress=motionValues.current.t.get(),moving=Math.abs(progress-lastProgress)>.000015;
+   if(moving)lastInput=now;
    const rush=Math.exp(-Math.pow((progress-.055)/.027,2))*.75+Math.exp(-Math.pow((progress-.145)/.026,2))*.9;
    postMaterial.uniforms.uMotion.value=state.reduced||!moving||progress>=.24?0:Math.min(1,rush);postMaterial.uniforms.uTime.value=state.reduced?0:(performance.now()-started)/1000;lastProgress=progress;
    postMaterial.uniforms.uProjectionInverse.value.copy(world.camera.projectionMatrixInverse);
@@ -142,7 +153,14 @@ export function TerminalWorld({active=true,preparing=false,t,sportsMix,sportsWal
    if(!ready&&world.scene.userData.ready){ready=true;state.onReady?.();}
    if(state.active&&!state.reduced)frame=requestAnimationFrame(ambient);
   }
-  function ambient(now:number){frame=0;if(dead||lost||document.hidden||!view.current.active)return;if(dirty){lastAmbient=now;draw(now);return;}if(view.current.reduced)return;if(now-lastAmbient>=1000/(touchBudget?30:60)-.5){lastAmbient=now;draw(now);}else frame=requestAnimationFrame(ambient);}
+  function ambient(now:number){
+   frame=0;
+   if(dead||lost||document.hidden||!view.current.active)return;
+   if(dirty){draw(now);return;}
+   if(view.current.reduced)return;
+   if((touchBudget&&now-lastInput<350)||now-lastDraw>=ambientInterval-.5)draw(now);
+   else frame=requestAnimationFrame(ambient);
+  }
   const lose=(event:Event)=>{event.preventDefault();lost=true;ready=false;compileGeneration++;compiled=false;compiling=false;compileFailed=false;backgroundQueued=false;programWarmup.pause();cancelAnimationFrame(frame);frame=0;element.dataset.fallback="1";surface.style.opacity="0";view.current.onReady?.();};
   const restore=()=>{lost=false;schedule();};
   const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else schedule();};
