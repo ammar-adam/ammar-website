@@ -158,7 +158,7 @@ async function checkProfile(page, mobile) {
   await page.getByRole('heading', { name: 'Ammar Adam', exact: true }).waitFor();
   await page.getByText('Coming soon', { exact: true }).waitFor();
   await writing.press('Home');
-  await page.waitForURL('**/short');
+  await page.waitForURL(url => url.pathname === '/');
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const atCheckIn = url => url.pathname === '/airport' && url.hash === '#experience';
@@ -171,7 +171,7 @@ async function checkProfile(page, mobile) {
   await firstRoom.waitFor();
   await page.locator('.opening-film').waitFor({ state: 'detached' });
   await page.getByRole('link', { name: /Back to Ammar’s profile/ }).click();
-  await page.waitForURL('**/short');
+  await page.waitForURL(url => url.pathname === '/');
 
   await airport.click();
   const firstView = await Promise.race([
@@ -195,7 +195,13 @@ async function checkShortPage(browser, origin) {
     fs.mkdirSync(screenshotDir, { recursive: true });
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
     const page = await context.newPage();
-    await page.goto(origin + '/short');
+    const home = await page.goto(origin + '/');
+    assert.equal(home.status(), 200);
+    assert.equal(home.request().redirectedFrom(), null, 'The profile must render directly at the root');
+    assert.equal(new URL(page.url()).pathname, '/');
+    const legacy = await context.request.get(origin + '/short?ref=bookmark', { maxRedirects: 0 });
+    assert.equal(legacy.status(), 308);
+    assert.equal(new URL(legacy.headers().location, origin).href, origin + '/?ref=bookmark');
     // CityClocks replaces its placeholders after the portfolio hydrates.
     await page.locator('.city-clocks time').filter({ hasText: /\d{2}:\d{2}/ }).first().waitFor();
     await page.evaluate(() => document.fonts.ready);

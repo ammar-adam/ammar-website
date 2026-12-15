@@ -119,7 +119,7 @@ async function checkRooms(page, origin, label, mobile) {
   await page.evaluate(() => { delete navigator.clipboard; });
   await hello.click();
   assert.ok(await socials.evaluateAll(links => links.every(a => a.querySelector('svg') && a.ariaLabel && !a.innerText.trim())));
-  assert.equal(await page.locator('a.tour-next').getAttribute('href'), '/short');
+  assert.equal(await page.locator('a.tour-next').getAttribute('href'), '/');
 
   // Visit optional content separately from the three-click route through the terminal.
   await stops.filter({ hasText: 'Work' }).click();
@@ -166,7 +166,7 @@ async function verify(browser, origin) {
     page.on('pageerror', error => errors.push(`${label}: ${error.message}`));
     results[label] = await checkRooms(page, origin, label, mobile);
     await page.goto(origin);
-    await page.waitForURL('**/short');
+    await page.waitForURL(url => url.pathname === '/');
     await page.evaluate(() => document.fonts.ready);
     results.short[label] = await page.evaluate(() => ({
       scrollHeight: document.documentElement.scrollHeight, viewport: innerHeight,

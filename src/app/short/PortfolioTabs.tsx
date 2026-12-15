@@ -20,7 +20,7 @@ export function PortfolioTabs({ work, projects, writing }: { work: ReactNode; pr
   }, []);
 
   function select(index: number) {
-    const path = index === 2 ? "/writing" : "/short";
+    const path = index === 2 ? "/writing" : "/";
     if (path !== pathname) window.history.replaceState(null, "", path);
     if (index !== 2) setSection(index);
   }

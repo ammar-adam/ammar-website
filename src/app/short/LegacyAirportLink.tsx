@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { airportChapter } from "@/data/airportLinks";
 
-// Browsers carry the fragment from old /#chapter bookmarks through the /short redirect.
+// Old /#chapter bookmarks still open the matching stop in the airport.
 export function LegacyAirportLink() {
   const router = useRouter();
   useEffect(() => {

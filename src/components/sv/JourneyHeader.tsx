@@ -7,7 +7,7 @@ import "./journey-navigation.css";
 export function JourneyHeader({ onPlay }: { onPlay?: () => void }) {
   return <header className="journey-header">
     <div className="journey-header-inner">
-      <Link href="/short" className="journey-brand" aria-label="Back to Ammar’s profile">
+      <Link href="/" className="journey-brand" aria-label="Back to Ammar’s profile">
         <PaperPlane />
         <span>Back to profile</span>
       </Link>

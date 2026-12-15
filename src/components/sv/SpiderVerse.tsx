@@ -302,7 +302,7 @@ export function SpiderVerse() {
 
   return <main className={`tj${reduced ? " tj-reduced" : ""}`} data-shared-stop={selected} data-chapter={chapter} data-world-ready={ready} data-intro-playing={view === "film"} data-airport-view={view} data-travelling={travelling}>
     {view === "room" && <h1 className="tj-sr-only">{CHAPTERS[chapter].short} at AFA International</h1>}
-    <Link className="tj-skip" href="/short">Return to the short profile</Link>
+    <Link className="tj-skip" href="/">Return to the short profile</Link>
     <div className="tj-track" ref={track} inert={view !== "room"}>
       <div className="tj-stage">
         <div className="tj-terminal-map" aria-hidden="true">

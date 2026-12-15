@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export { default, viewport } from "../short/page";
+export { default, viewport } from "../page";
 
 export const metadata: Metadata = {
   title: "Writing · Ammar Adam",

@@ -23,7 +23,7 @@ export function StopControls({ chapter, onNavigate }: RoomControls) {
         ))}
       </div>
       {chapter === stops.length
-        ? <Link className="tour-next" href="/short" aria-label="Back to short profile">Exit <span aria-hidden="true">↗</span></Link>
+        ? <Link className="tour-next" href="/" aria-label="Back to short profile">Exit <span aria-hidden="true">↗</span></Link>
         : <button className="tour-next" type="button" onClick={() => onNavigate(chapter + 1)}
             aria-label={`Next: ${stops[chapter]}`}>Next <span aria-hidden="true">→</span></button>}
     </nav>
