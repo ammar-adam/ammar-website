@@ -12,13 +12,15 @@ const stops = ["Work", "Projects", "About me", "Contact"];
 
 export function StopControls({ chapter, onNavigate }: RoomControls) {
   const lastAdvance = useRef(-Infinity);
-  const touch = useRef(false);
+  const touchStart = useRef<number | null>(null);
   const atGate = chapter === stops.length;
 
   function advance(event: MouseEvent) {
     // Next becomes Exit in the same spot. Ignore the second tap of a double tap.
-    if (touch.current && event.detail > 0) {
-      const now = performance.now();
+    // Rendering can delay a click, so compare the original touch timestamps.
+    const now = touchStart.current;
+    touchStart.current = null;
+    if (now !== null && event.detail > 0) {
       if (now - lastAdvance.current < 320) {
         event.preventDefault();
         return;
@@ -30,7 +32,7 @@ export function StopControls({ chapter, onNavigate }: RoomControls) {
 
   return (
     <nav className="mobile-tour" aria-label="Airport route"
-      onPointerDown={event => { touch.current = event.pointerType === "touch"; }}>
+      onPointerDown={event => { touchStart.current = event.pointerType === "touch" ? event.timeStamp : null; }}>
       <div className="tour-stops">
         {stops.map((name, i) => (
           <button className="tour-stop" type="button" key={name}

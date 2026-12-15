@@ -212,9 +212,21 @@ async function checkProfile(page, mobile) {
     await swipe(page, cell.x + 12, cell.y + 22, 0, -97);
     assert.equal(new URL(page.url()).hash, '#experience', 'Swiping on a control must not change rooms');
     const next = await page.locator('.tour-next').boundingBox();
-    const go = () => page.touchscreen.tap(next.x + 15, next.y + 22);
-    await go();
-    await go();
+    // Two independent round trips can take seconds during GPU setup.
+    // Supply the intended touch times to Chrome in a single sequence.
+    const client = await page.context().newCDPSession(page);
+    const base = Date.now() / 1000 - .25;
+    try {
+      await Promise.all([0, .045, .15, .195].map((dt, index) =>
+        client.send('Input.dispatchTouchEvent', {
+          type: index % 2 ? 'touchEnd' : 'touchStart',
+          timestamp: base + dt,
+          touchPoints: index % 2 ? [] : [{ x: next.x + 15, y: next.y + 22 }],
+        })));
+    } finally {
+      await client.detach();
+    }
+    await page.locator('[data-chapter="2"][data-travelling="false"]').waitFor();
     assert.equal(new URL(page.url()).hash, '#projects', 'A double tap must advance one room');
     await page.getByRole('button', { name: 'Work', exact: true }).tap();
     await page.waitForURL(atCheckIn);
