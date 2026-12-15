@@ -16,40 +16,40 @@ async function checkExperiences(page, mobile) {
   const sagard = page.locator('[data-short-role="sagard"]');
   const trigger = sagard.getByRole('button', { name: /Sagard/ });
   const following = page.locator('[data-short-role="datastealth"]');
-  const originalTop = await following.evaluate(row => row.offsetTop);
+  const story = mobile ? sagard.locator('.job-reveal') : page.locator('.story-page[aria-hidden=false]');
+  const originalTop = await following.evaluate(row => row.getBoundingClientRect().top + scrollY);
   if (mobile) {
     await trigger.tap();
+    await page.waitForFunction(top => document.querySelector('[data-short-role="datastealth"]').getBoundingClientRect().top + scrollY > top + 100, originalTop);
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
   } else {
     await trigger.hover();
-    await page.waitForFunction(top => document.querySelector('[data-short-role="datastealth"]').offsetTop > top + 100, originalTop);
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
-    assert.equal(await trigger.getAttribute('data-pinned'), 'false');
-    assert.match(await sagard.locator('.experience-copy').innerText(), /KYC/);
-    assert.equal(await sagard.locator('.job-role').innerText(), 'AI Engineer');
-    // Moving directly down to the next role must keep it under the pointer.
-    const next = following.locator('.profile-job');
-    await next.hover();
-    await following.locator('.job-reveal[data-show=true]').waitFor();
-    assert.ok(await next.evaluate(button => button.matches(':hover')));
-    await trigger.hover();
-    await trigger.press('Enter');
+    await page.locator('[data-story="sagard"]').waitFor();
+    assert.equal(await following.evaluate(row => row.getBoundingClientRect().top + scrollY), originalTop, 'Hover must not move the index');
+    await trigger.click();
+    assert.equal(await trigger.getAttribute('aria-pressed'), 'true');
+    await following.locator('.profile-job').hover();
+    await page.locator('[data-story="datastealth"]').waitFor();
+    await page.mouse.move(1, 1);
+    await page.locator('[data-story="sagard"]').waitFor();
+    await trigger.press('Tab');
+    await page.locator('[data-story="datastealth"]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('[data-story="sagard"]').waitFor();
   }
-
-  await sagard.locator('.experience-copy').waitFor();
-  assert.equal(await trigger.getAttribute('data-pinned'), 'true');
-  assert.match(await sagard.innerText(), /\bKYC\b/);
-  assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+  assert.match(await story.locator('.experience-copy').innerText(), /KYC/);
+  assert.equal(await sagard.locator('.job-role').innerText(), 'AI Engineer');
   assert.equal(await page.locator('dialog[open]').count(), 0);
-  const portrait = sagard.locator('.experience-photo img');
+  const portrait = story.locator('.experience-photo img');
   await portrait.evaluate(image => image.decode());
   assert.ok(await portrait.evaluate(image =>
     Math.abs(image.clientWidth / image.clientHeight - image.naturalWidth / image.naturalHeight) < .01));
   assert.equal(page.context().pages().length, 1, 'Opening an experience should stay in the same tab');
-  if (mobile) await trigger.tap();
-  else await page.keyboard.press('Escape');
-  await sagard.locator('.job-reveal[aria-hidden="true"]').waitFor({ state: 'attached' });
-  assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
-  if (!mobile) await sagard.locator('button.profile-job:focus').waitFor();
+  if (mobile) {
+    await trigger.tap();
+    await sagard.locator('.job-reveal[aria-hidden="true"]').waitFor({ state: 'attached' });
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+  }
 }
 
 async function checkProfile(page, mobile) {
@@ -65,11 +65,14 @@ async function checkProfile(page, mobile) {
   await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
   const covers = await images.evaluateAll(nodes => nodes.map(img => {
     const { top, bottom, width, height } = img.getBoundingClientRect();
-    return { top, bottom, width, height, ratio: img.naturalWidth / img.naturalHeight };
+    return { top, bottom, width, height, fit: getComputedStyle(img).objectFit };
   }));
   assert.equal(covers.length, 4);
   for (const cover of covers) {
-    assert.ok(Math.abs(cover.height - cover.width / cover.ratio) < 1, 'Project image lost its natural proportions');
+    assert.ok(Math.abs(cover.height - covers[0].height) < 1 && Math.abs(cover.width - covers[0].width) < 1,
+      'All four covers should be the same size');
+    assert.ok(Math.abs(cover.width / cover.height - 4 / 3) < .01);
+    assert.ok(['contain', 'cover'].includes(cover.fit), 'No image stretching');
   }
   for (const i of [0, 2]) {
     if (mobile) assert.ok(covers[i + 1].top > covers[i].bottom);
