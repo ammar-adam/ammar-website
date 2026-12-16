@@ -7,7 +7,6 @@ import rocketship from "../../../public/ROCKETSHIP-current.webp";
 import venture from "../../../public/WATERLOOVG.jpg";
 import techWeek from "../../../public/HTN_ORGANIZER.jpg";
 import { useCompactLayout, useInlineStory } from "./useInlineStory";
-import { ProjectSketch } from "./ProjectSketch";
 import "./projects.css";
 
 const covers: Record<string, StaticImageData> = {
@@ -40,7 +39,6 @@ export function ProjectGrid() {
               <span className="project-name">{name}</span>
             </button>
             <div ref={ref} className="project-more" id={id} hidden={!open}>
-              <ProjectSketch slug={slug} />
               <h2>{desc}</h2>
               <p>{shortDesc}</p>
               <div className="project-links">

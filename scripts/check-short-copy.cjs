@@ -38,6 +38,15 @@ async function checkPhoneSections(page) {
   await swipe(page, 82, nav.y + 21, 150, -2);
   await page.getByRole('tab', { name: 'Experience', selected: true }).waitFor();
   assert.equal(await page.locator('.profile-job[aria-expanded=true]').count(), 0);
+
+  // If the tab bar moved, the next swipe may start on a header link.
+  const airport = await page.locator('.short-airport').boundingBox();
+  await swipe(page, airport.x + airport.width * .7, airport.y + airport.height / 2, -140, 0);
+  await page.getByRole('tab', { name: 'Projects', selected: true }).waitFor();
+  const social = await page.locator('.short-socials a').nth(1).boundingBox();
+  await swipe(page, social.x + social.width / 2, social.y + social.height / 2, 150, 0);
+  await page.getByRole('tab', { name: 'Experience', selected: true }).waitFor();
+  assert.equal(page.context().pages().length, 1, 'A swipe should not follow a link');
 }
 
 async function checkExperiences(page, mobile) {
@@ -91,6 +100,9 @@ async function checkExperiences(page, mobile) {
 
 async function checkFlight(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const scene = page.locator('.toronto-flight img');
+  assert.equal(await scene.count(), 2);
+  await scene.evaluateAll(images => Promise.all(images.map(image => image.decode())));
   const planes = page.locator('.paper-flight, .flight-jet');
   const samples = await planes.evaluateAll(elements => elements.map(plane => {
     // Sample a complete lap, including the stretch that used to sit still.
@@ -114,6 +126,7 @@ async function checkFlight(page) {
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.ok(await planes.evaluateAll(elements => elements.every(el => getComputedStyle(el).animationName === 'none')));
+  assert.ok(await scene.evaluateAll(images => images.every(img => !img.getAnimations().length)));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 

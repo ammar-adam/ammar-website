@@ -37,7 +37,9 @@ export function PortfolioTabs({ work, projects, writing }: { work: ReactNode; pr
       cancel();
       if (event.touches.length !== 1 || event.defaultPrevented) return;
       const target = event.target;
-      if (!(target instanceof Element) || !target.closest(".short-page") || target.closest("a")) return;
+      // After collapse a link may now be under the same finger. The distance
+      // threshold below keeps taps native, including taps on the airport art.
+      if (!(target instanceof Element) || !target.closest(".short-page")) return;
       if (window.getSelection()?.isCollapsed === false) return;
       const { clientX: x, clientY: y } = event.touches[0];
       if (x > 24 && x < window.innerWidth - 24) start = { x, y };

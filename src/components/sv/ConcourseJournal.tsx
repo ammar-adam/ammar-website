@@ -24,7 +24,7 @@ const descriptions: Record<string, string> = {
   "/ABOUT15.jpg": "Three friends in tuxedos standing outdoors.",
   "/ABOUT16.jpg": "A group selfie from oversized red chairs in the sunshine.",
   "/ABOUT17.jpg": "Friends leaning in for a group photo from below.",
-  "/ABOUT18.jpg": "Someone wearing a bright orange apron in a doorway.",
+  "/ABOUT18.jpg": "Ammar holding a traffic cone.",
   "/ABOUT19.jpg": "A narrow band of orange light over a dark skyline.",
   "/ABOUT21.jpg": "Two people holding up event signs in front of a paper-covered wall.",
   "/ABOUT22.jpg": "A large group gathered on outdoor steps behind a black-and-white mascot.",
