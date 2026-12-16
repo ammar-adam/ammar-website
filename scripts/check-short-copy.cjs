@@ -39,9 +39,14 @@ async function checkPhoneSections(page) {
   await page.getByRole('tab', { name: 'Experience', selected: true }).waitFor();
   assert.equal(await page.locator('.profile-job[aria-expanded=true]').count(), 0);
 
-  // If the tab bar moved, the next swipe may start on a header link.
-  const airport = await page.locator('.short-airport').boundingBox();
-  await swipe(page, airport.x + airport.width * .7, airport.y + airport.height / 2, -140, 0);
+  // Swiping from the plane during its invitation should switch tabs, not open the airport.
+  const { x, y } = await holdPlaneForInput(page);
+  await swipe(page, x, y, -Math.min(140, x - 8), 0);
+  await page.locator('.toronto-flight').evaluate(scene => {
+    for (const animation of scene.getAnimations({ subtree: true })) {
+      if (animation.playState === 'paused') animation.play();
+    }
+  });
   await page.getByRole('tab', { name: 'Projects', selected: true }).waitFor();
   const social = await page.locator('.short-socials a').nth(1).boundingBox();
   await swipe(page, social.x + social.width / 2, social.y + social.height / 2, 150, 0);
@@ -98,32 +103,83 @@ async function checkExperiences(page, mobile) {
   }
 }
 
+// Playwright's visibility check alone also matches fully transparent text.
+function invitationVisible() {
+  const hint = document.querySelector('.toronto-flight .airport-invite');
+  return hint.innerText.trim().length > 0 && hint.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    && Number(getComputedStyle(hint).opacity) > .9;
+}
+
+async function seekFlight(page, fraction, pause = false) {
+  await page.locator('.toronto-flight').evaluate((scene, { fraction, pause }) => {
+    // Sample the second lap so a negative delay never seeks before time zero.
+    const animations = scene.getAnimations({ subtree: true });
+    const route = animations.find(animation => animation.animationName === 'plane-route');
+    const { delay, duration } = route.effect.getTiming();
+    for (const animation of animations) {
+      if (animation.effect.getTiming().iterations !== Infinity) continue;
+      if (pause) animation.pause();
+      animation.currentTime = delay + duration * (1 + fraction);
+    }
+  }, { fraction, pause });
+}
+
+async function holdPlaneForInput(page) {
+  await seekFlight(page, .85, true);
+  assert.ok(await page.evaluate(invitationVisible), 'The invitation should appear during the slow flyby');
+  const plane = await page.locator('a.short-airport svg.paper-plane').boundingBox();
+  assert.ok(plane && plane.width > 0 && plane.height > 0, 'The paper plane should be visible');
+  return { x: plane.x + plane.width / 2, y: plane.y + plane.height / 2 };
+}
+
 async function checkFlight(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const airport = page.locator('a.short-airport');
-  assert.equal(await airport.count(), 1);
-  assert.equal(await airport.locator('img, .flight-jet, .flight-city').count(), 0);
-  const plane = airport.locator('.toronto-flight .paper-flight');
-  assert.equal(await plane.locator('svg.paper-plane').count(), 1);
+  const scene = page.locator('.toronto-flight');
+  const airport = scene.locator('a.short-airport');
+  assert.equal(await page.locator('a.short-airport').count(), 1);
+  assert.equal(await scene.locator('img, .flight-jet, .flight-city').count(), 0);
+  assert.equal(await airport.locator('.paper-flight svg.paper-plane').count(), 1);
   assert.equal(await page.locator('.paper-plane').count(), 1);
-  const travel = await plane.evaluate(element => {
-    const flight = element.getAnimations().find(animation =>
-      animation.playState === 'running' && animation.effect.getTiming().iterations === Infinity);
-    if (!flight) throw Error('The paper plane should fly continuously');
-    const { duration } = flight.effect.getTiming();
-    flight.pause();
+  assert.equal(await scene.locator('.airport-invite').count(), 1);
+
+  const travel = await airport.evaluate(link => {
+    const route = link.getAnimations().find(animation => animation.animationName === 'plane-route');
+    if (route?.playState !== 'running' || route.effect.getTiming().iterations !== Infinity) {
+      throw Error('The airport link should follow a continuous flight path');
+    }
+    const { delay, duration } = route.effect.getTiming();
     const positions = Array.from({ length: 24 }, (_, index) => {
-      flight.currentTime = duration * index / 24;
-      const { y, height } = element.getBoundingClientRect();
-      return y + height / 2;
+      route.currentTime = delay + duration * (1 + index / 24);
+      const { x, width } = link.getBoundingClientRect();
+      return x + width / 2;
     });
-    flight.play();
     return Math.max(...positions) - Math.min(...positions);
   });
-  assert.ok(Math.round(travel) >= 6, 'The paper plane should bob up and down');
+  assert.ok(travel >= Math.min(240, page.viewportSize().width * .35), 'The plane should travel across the page');
+
+  await seekFlight(page, .25);
+  assert.equal(await page.evaluate(invitationVisible), false, 'The prompt should disappear between flybys');
+  await page.locator('.short-socials a').last().press('Tab');
+  assert.ok(await airport.evaluate(link => link.matches(':focus-visible')));
+  await page.waitForFunction(invitationVisible, undefined, { timeout: 3000 });
+  const pausedAt = await airport.evaluate(link => {
+    const route = link.getAnimations().find(animation => animation.animationName === 'plane-route');
+    if (route.playState !== 'paused') throw Error('Keyboard focus should pause the flight');
+    return getComputedStyle(link).offsetDistance;
+  });
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(distance =>
+    getComputedStyle(document.querySelector('a.short-airport')).offsetDistance !== distance, pausedAt, { timeout: 3000 });
+  await page.evaluate(() => document.activeElement.blur());
+
+  // Finish the focus scale transition before changing the OS preference.
+  await airport.evaluate(link => Promise.all(link.getAnimations({ subtree: true })
+    .filter(animation => animation instanceof CSSTransition)
+    .map(animation => animation.finished)));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  assert.equal(await plane.evaluate(el => el.getAnimations({ subtree: true }).length), 0,
+  assert.equal(await airport.evaluate(el => el.getAnimations({ subtree: true }).length), 0,
     'Reduced motion should keep the paper plane still');
+  assert.ok(await page.evaluate(invitationVisible), 'Reduced motion should keep the invitation visible');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 
@@ -211,11 +267,7 @@ async function checkProfile(page, mobile) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const atCheckIn = url => url.pathname === '/airport' && url.hash === '#experience';
   const firstRoom = page.locator('[data-airport-view="room"][data-chapter="1"]');
-  // Use the moving artwork's center, even when the anchor has a larger hit area.
-  const plane = await airport.locator('svg.paper-plane').boundingBox();
-  assert.ok(plane && plane.width > 0 && plane.height > 0, 'The paper plane should be visible');
-  const x = plane.x + plane.width / 2;
-  const y = plane.y + plane.height / 2;
+  const { x, y } = await holdPlaneForInput(page);
   if (mobile) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
   await page.locator('.opening-film').waitFor();

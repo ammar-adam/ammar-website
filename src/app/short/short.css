@@ -54,7 +54,8 @@ body:has(.short-page) { background: #090916; }
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  padding-block: clamp(47px, 50svh - 339px, 180px) max(18px, env(safe-area-inset-bottom));
+  --headroom: clamp(72px, 50svh - 339px, 180px);
+  padding-block: var(--headroom) max(18px, env(safe-area-inset-bottom));
 }
 .short-header {
   position: relative;
@@ -105,98 +106,198 @@ body:has(.short-page) { background: #090916; }
 
 
 .bio-brokerplus img { height: 1.44em; vertical-align: -.38em; }
-.short-airport {
-  display: block;
-  position: relative;
-  color: var(--accent);
-  -webkit-tap-highlight-color: transparent;
-}
+/* Only the plane is a hit target. Its route can extend above the profile. */
 .toronto-flight {
-  display: block;
-  position: relative;
-  aspect-ratio: 400 / 250;
-}
-.flight-print {
+  --dock-x: 91%;
+  --dock-y: 43.2%;
+  --lap: 12s;
+  --start: -5s;
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.flight-trail {
+  position: absolute;
   width: 100%;
   height: 100%;
   overflow: visible;
+  fill: none;
+  stroke: #f9ce7a;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 8;
+  stroke-linecap: round;
+  opacity: .34;
 }
-.flight-rift, .flight-burst { transform-origin: 225px 106px; }
-.paper-flight {
-  display: block;
+.flight-trail path { vector-effect: non-scaling-stroke; }
+.trail-narrow, .board-touch { display: none; }
+.short-airport {
+  --size: clamp(54px, 5.1vw, 70px);
   position: absolute;
-  width: 45%;
-  left: 43%;
-  top: 14%;
+  left: calc(var(--dock-x) - var(--size) / 2);
+  top: calc(var(--dock-y) - var(--size) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  color: var(--accent);
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
-.paper-flight .paper-plane {
+.paper-flight, .paper-flight .paper-plane {
   display: block;
   width: 100%;
   overflow: visible;
-  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.paper-flight .paper-ink { pointer-events: visiblePainted; }
+.paper-marks {
+  position: absolute;
+  width: 40%;
+  left: 89%;
+  top: -13%;
+  stroke: currentColor;
+  stroke-width: 3.3;
+  stroke-linecap: round;
+  fill: none;
+  pointer-events: none;
 }
 .airport-invite {
   position: absolute;
-  bottom: -3%;
-  left: 6%;
   display: flex;
   align-items: center;
-  gap: .36em;
-  font: 700 24px/1.15 FilmHand, cursive;
-  transform: rotate(-6deg);
+  gap: .4em;
+  right: 39%;
+  top: 81%;
+  padding: 0 .4em .2em;
+  color: var(--accent);
+  font: 700 clamp(19px, 1.8vw, 24px)/1.1 FilmHand, cursive;
+  transform: rotate(-5deg);
   white-space: nowrap;
 }
 .airport-invite svg {
   width: 2.7em;
+  margin-bottom: .6em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3.3;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+@media (pointer: coarse) {
+  .board-mouse { display: none; }
+  .board-touch { display: inline; }
+}
+
+@media (max-width: 640px) {
+  .toronto-flight {
+    --dock-x: 79.4%;
+    --dock-y: 50%;
+    --lap: 8s;
+    --start: -2.5s;
+    position: relative;
+    height: clamp(78px, 25svh - 110px, 119px);
+    margin-top: 12px;
+  }
+  .short-airport { --size: 54px; }
+  .trail-wide { display: none; }
+  .trail-narrow { display: block; }
+  .airport-invite {
+    font-size: 18px;
+    right: 92%;
+    top: 51%;
+  }
+  .airport-invite svg { width: 2em; }
+}
+@media (max-width: 640px) and (max-height: 799px) {
+  .toronto-flight { height: clamp(64px, 12svh - 12px, 82px); margin-top: 5px; }
+  .short-airport { --size: 48px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .paper-flight { animation: glide 4s ease-in-out infinite; }
-  @keyframes glide {
-    0%, 100% { transform: translate(-6%, 5%) rotate(-3deg); }
-    50% { transform: translate(3%, -4%) rotate(2deg); }
-  }
-  .flight-rift { animation: rift-pulse 4s ease-in-out infinite; }
-  @keyframes rift-pulse {
-    0%, 100% { transform: rotate(3deg) scale(.96); }
-    50% { transform: rotate(-5deg) scale(1.03); }
-  }
-  .flight-lines { animation: slipstream 1.2s steps(6) infinite; }
-  @keyframes slipstream {
-    50% { transform: translate(-10px, 4px); }
-  }
-  /* Briefly separate the red and cyan copies without moving the tap target. */
-  .paper-flight :is(.paper-red,.paper-cyan) { animation: ink-skip 5.6s 1.2s steps(1) infinite; }
+  .paper-flight :is(.paper-red,.paper-cyan) { animation: ink-skip 6s 1s steps(1) infinite; }
   .paper-flight .paper-red { --split: -1; }
-  .paper-flight .ink-break { animation: ink-slice 5.6s 1.2s steps(1) infinite; }
+  .paper-flight .ink-break { animation: ink-slice 6s 1s steps(1) infinite; }
   @keyframes ink-skip {
     0%, 4%, 7%, 9%, 61%, 65%, 100% { translate: none; }
-    1%, 8%, 62% { translate: calc(var(--split, 1) * 6px) -2px; }
-    2%, 5%, 63% { translate: calc(var(--split, 1) * -4px) 2px; }
+    1%, 8%, 62% { translate: calc(var(--split, 1) * 9px) -3px; }
+    2%, 5%, 63% { translate: calc(var(--split, 1) * -6px) 3px; }
   }
   @keyframes ink-slice {
     0%, 3%, 7%, 61%, 64%, 100% { opacity: 0; }
-    1%, 62% { opacity: 1; transform: translateX(-4px); }
-    2%, 6%, 63% { opacity: .9; transform: translate(5px, 1px); }
+    1%, 62% { opacity: 1; transform: translateX(-6px); }
+    2%, 6%, 63% { opacity: .9; transform: translate(7px, 1px); }
   }
-  .paper-flight .paper-plane, .flight-burst, .flight-sparks, .airport-invite svg {
-    transition: transform .4s cubic-bezier(.17,.9,.22,1.25);
-  }
-  .short-airport:is(:hover,:focus-visible) .paper-plane { transform: translate(7%,-6%) rotate(-9deg) scale(1.09); }
-  .short-airport:is(:hover,:focus-visible) .flight-burst { transform: rotate(5deg) scale(1.13); }
-  .short-airport:is(:hover,:focus-visible) .flight-sparks { transform: translate(22px,-12px); }
-  .short-airport:is(:hover,:focus-visible) .airport-invite svg { transform: translate(4px,-2px); }
-  .short-airport:is(:hover,:focus-visible) .ink-break { animation: ink-once .34s steps(1); }
-  @keyframes ink-once {
-    0%, 39%, 100% { opacity: 0; }
-    16%, 57% { opacity: 1; transform: translateX(-5px); }
-    30%, 73% { opacity: .9; transform: translateX(4px); }
+  .paper-flight { transition: scale .2s; }
+  .short-airport:is(:hover,:focus-visible) .paper-flight { scale: 1.13; }
+  .short-airport:active .paper-flight { scale: .93; }
+}
+
+/* The final bend is horizontal so the attached note stays upright.
+   The stationary layout above also serves reduced motion and older browsers. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: shape(from 0 0, line to 100% 0)) {
+    .short-airport {
+      --high: max(28px - var(--headroom), var(--headroom) * -.65);
+      --low: calc(var(--headroom) * -.32);
+      --flight: var(--lap) linear var(--start) infinite;
+      left: 0;
+      top: 0;
+      offset-path: shape(from var(--dock-x) var(--dock-y),
+        curve to 96% 9% with 98% var(--dock-y) / 101% 28%,
+        curve to 14% var(--high) with 84% var(--high) / 44% var(--high),
+        curve to 15% var(--low) with 0% var(--high) / 0% var(--low),
+        curve to 77% 13.2% with 37% var(--low) / 58% var(--high),
+        curve to 70.1% 55.2% with 90% 44.4% / 78.6% 78.4%,
+        curve to 74.2% 24.8% with 63.2% 36.4% / 67.5% 15.6%,
+        curve to var(--dock-x) var(--dock-y) with 80.9% 34% / 85.2% var(--dock-y));
+      animation: plane-route var(--flight);
+    }
+    .paper-flight .paper-plane { animation: plane-bank var(--flight); }
+    .paper-flight .paper-speed { animation: speed-lines var(--flight); }
+    .airport-invite, .paper-marks { animation: boarding-cue var(--flight); }
+    .flight-trail { animation: trail-fade var(--lap) linear var(--start) infinite; }
+    @keyframes plane-route {
+      0% { offset-distance: 0%; animation-timing-function: ease-in; }
+      6% { offset-distance: 5%; }
+      60% { offset-distance: 92%; animation-timing-function: ease-out; }
+      70%, 100% { offset-distance: 100%; }
+    }
+    @keyframes plane-bank {
+      0%, 100% { transform: rotate(0) scale(1); }
+      5%, 63% { transform: rotate(30deg) scale(.78); }
+      71%, 95% { transform: rotate(-5deg) scale(1.15); }
+      84% { transform: translate(2px,-4px) rotate(1deg) scale(1.11); }
+    }
+    @keyframes speed-lines {
+      0%, 5%, 65%, 100% { opacity: 0; }
+      10%, 57% { opacity: .8; }
+    }
+    @keyframes boarding-cue {
+      0%, 67%, 98%, 100% { visibility: hidden; opacity: 0; translate: 0 5px; }
+      71%, 95% { visibility: visible; opacity: 1; translate: 0; }
+    }
+    @keyframes trail-fade {
+      0%, 68%, 100% { opacity: .18; }
+      25%, 54% { opacity: .55; }
+    }
+    .short-airport:is(:focus-visible,:active) { animation-play-state: paused; }
+    .short-airport:focus-visible { offset-distance: 100% !important; }
+    .short-airport:focus-visible :is(.paper-plane,.paper-marks,.airport-invite,.paper-speed) { animation: none; }
+    @media (hover: hover) {
+      .short-airport:hover, .short-airport:hover :is(.airport-invite,.paper-marks,.paper-plane) { animation-play-state: paused; }
+    }
+    @media (max-width: 640px) {
+      .short-airport {
+        offset-path: shape(from var(--dock-x) var(--dock-y),
+          curve to 92% 74% with 95% var(--dock-y) / 96% 68%,
+          curve to 5.3% 57.6% with 83% 89% / 6.8% 82%,
+          curve to 33.2% 44.8% with 3.4% 25.2% / 14.7% 2.8%,
+          curve to 57.8% 39.2% with 51.7% 86.8% / 59.6% 84.4%,
+          curve to 53.1% 42.4% with 56.6% 10.4% / 47.2% 22.8%,
+          curve to var(--dock-x) var(--dock-y) with 59% 62% / 72% var(--dock-y));
+      }
+    }
   }
 }
 
@@ -282,12 +383,10 @@ body:has(.short-page) { background: #090916; }
 @media(max-width: 870px) {
   .short-content { width: calc(100% - 56px); }
   .short-introduction { font-size: 15.5px; }
-  .airport-invite { font-size: 20px; }
 }
 @media (min-width: 641px) and (max-width: 760px) {
   .short-header { grid-template-columns: minmax(0, 1fr) 36%; gap: 3%; }
   .short-introduction { font-size: 15px; line-height: 1.5; }
-  .airport-invite { font-size: 17px; }
 }
 @media(max-width: 640px) {
   .short-content {
@@ -300,18 +399,6 @@ body:has(.short-page) { background: #090916; }
   .short-introduction p + p { margin-top: 6px; }
   .short-socials { margin-top: 5px; }
   .short-socials .social-icons a { width: 43px; }
-  .short-airport {
-    width: min(100%, 355px);
-    margin: 12px auto 0;
-    height: clamp(115px, 35svh - 167px, 158px);
-  }
-  .toronto-flight { position: absolute; right: 0; height: 100%; }
-  .airport-invite { left: 2%; bottom: 0; font-size: clamp(16px, 5vw, 19px); }
-  .airport-invite svg { width: 2em; }
-}
-@media (max-width: 640px) and (min-height: 800px) {
-  /* Keep the end of the trail above the caption on tall, narrow phones. */
-  .toronto-flight { height: auto; width: min(64%, clamp(184px, 56svh - 267px, 252px)); top: 45%; translate: 0 -45%; }
 }
 @media(max-width: 760px) {
   .short-page { touch-action: pan-y pinch-zoom; }
@@ -363,22 +450,16 @@ body:has(.short-page) { background: #090916; }
 
 @media (max-width: 640px) and (max-height: 799px) {
   .short-content { padding-top: max(22px, env(safe-area-inset-top)); }
-  .short-airport { margin-top: 6px; height: clamp(81px, 20svh - 53px, 110px); }
-  .toronto-flight { right: 2%; }
-  .airport-invite { left: 4%; bottom: 12%; font-size: clamp(15px, 4.5vw, 17px); }
   .short-portfolio { margin-top: 9px; }
 }
 @media (max-width: 640px) and (max-height: 700px) {
   .short-content { padding-block: max(17px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom)); }
   .short-introduction { font-size: 14px; line-height: 1.4; margin-top: 10px; }
   .short-portfolio { margin-top: 8px; }
-  .short-airport { height: 76px; margin-top: 1px; }
-  .toronto-flight { right: 5%; }
   .profile-sections { margin-bottom: 5px; }
   .profile-footer { padding-top: 7px; }
 }
 @media (max-width: 350px) and (max-height: 740px) {
   .short-portfolio { margin-top: 10px; }
-  .toronto-flight { right: 0; }
   .short-introduction { font-size: 14px; line-height: 1.4; }
 }
