@@ -9,8 +9,11 @@ import techWeek from "../../../public/HTN_ORGANIZER.jpg";
 import { useCompactLayout, useInlineStory } from "./useInlineStory";
 import "./projects.css";
 
-const covers: Record<string, StaticImageData> = {
-  backseat, rocketship, "waterloo-venture": venture, "waterloo-tech-week": techWeek,
+const covers: Record<string, { src: StaticImageData; alt: string }> = {
+  backseat: { src: backseat, alt: "Backseat’s Waze voice packs with twelve illustrated characters" },
+  rocketship: { src: rocketship, alt: "RocketShip dashboard showing momentum settings and a bar chart of stock returns" },
+  "waterloo-venture": { src: venture, alt: "Waterloo Venture Group members laughing together in front of a whiteboard" },
+  "waterloo-tech-week": { src: techWeek, alt: "Two people wearing name tags hold up cookies beside a table of baked goods" },
 };
 
 const cards = PROJECT_COPY.map(({ slug, name, desc }) => {
@@ -32,9 +35,9 @@ export function ProjectGrid() {
         const { open, trigger, onKeyDown, ref } = stories.item(slug);
         return (
           <article key={slug} className="project-entry" data-short-project={slug} onKeyDown={onKeyDown}>
-            <button type="button" className="project-site" aria-controls={id} {...trigger}>
+            <button type="button" className="project-site" aria-label={name} aria-describedby={`cover-${slug}`} aria-controls={id} {...trigger}>
               <span className="portfolio-photo">
-                <Image src={cover} alt="" sizes="(max-width: 420px) 44vw, 190px" />
+                <Image id={`cover-${slug}`} src={cover.src} alt={cover.alt} sizes="(max-width: 420px) 44vw, 190px" />
               </span>
               <span className="project-name">{name}</span>
             </button>

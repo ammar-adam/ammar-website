@@ -18,8 +18,8 @@ function BioLine({ text }: { text: string }) {
     const link = SHORT_BIO_LINKS.find(item => item.word === word);
     if (!link) return word;
     return (
-      <a key={index} className={`bio-link bio-${link.kind}`} href={link.href} title={link.label} target="_blank" rel="noreferrer">
-        {word}<Image src={link.image} alt="" width={link.width} height={link.height} unoptimized loading="eager" />
+      <a key={index} className={`bio-link bio-${link.kind}`} href={link.href} aria-label={word} title={link.label} target="_blank" rel="noreferrer">
+        {word}<Image src={link.image} alt={link.alt} width={link.width} height={link.height} unoptimized loading="eager" />
       </a>
     );
   })}</p>;

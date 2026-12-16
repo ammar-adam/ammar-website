@@ -35,7 +35,7 @@ export function PersonalLife({ p, reduced, onGallery }: PersonalLifeProps) {
       <h2>{PAINTED_COPY.andOff}<br /><span>{PAINTED_COPY.theClock}</span></h2>
       <p className="cw-walk-note">{PAINTED_COPY.aFewMomentsWorthKeeping}</p>
     </div>
-    <div className="cw-frame-count" aria-live="off"><span>{String(frame + 1).padStart(2, "0")}{!reduced && frame < 24 ? `—${String(frame + 2).padStart(2, "0")}` : ""}</span><small> {PAINTED_COPY.label25Photos}</small></div>
+    <div className="cw-frame-count" aria-live="off"><span>{String(frame + 1).padStart(2, "0")}{!reduced && frame < 24 ? `–${String(frame + 2).padStart(2, "0")}` : ""}</span><small> {PAINTED_COPY.label25Photos}</small></div>
 
     {!reduced ? <>
       <div className="cw-walkway-bed" aria-hidden="true" />

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Anton } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionProvider } from "@/components/MotionProvider";
+import { defaultDescription } from "./pageMetadata";
 import "./tw.generated.css";
 import "./sv-base.css";
 
@@ -11,7 +12,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600", 
 
 export const metadata: Metadata = {
   title: "Ammar Adam",
-  description: "I'm Ammar Adam. I study CS + Finance at Waterloo, build AI tools, and bring student builders together.",
+  description: defaultDescription,
 };
 
 export const viewport: Viewport = {

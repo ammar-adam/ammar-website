@@ -38,6 +38,7 @@ export const arrivals: Arrival[] = [
     slug: "brokerplus",
     from: "BrokerPlus",
     fromUrl: "https://brokerplus.ca/",
+    origin: "Toronto",
     title: "Engineering Intern",
     details: "I’m joining BrokerPlus this winter.",
   },
@@ -503,7 +504,7 @@ export const terminalReferences:readonly TerminalReference[]=[
   { id: "concourse-record-picks", stop: "concourse", position: [-6.50, 3.50, -83.17], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "B", note: "Full staff-picks sleeve mounted on the souvenir back wall, clear of the plush shelf and cinema posters.", text: ["STAFF PICKS", "Drake · The Weeknd", "Dave · Atif Aslam"], wall: { position: [-6.50, 3.50, -83.17], rotation: [0, 0, 0], size: [2.65, 1.55] }, dwell: 0.818, done: true },
   { id: "concourse-cinema-posters", stop: "concourse", position: [-2.50, 3.10, -83.43], rotation: [0, 0, 0], scale: [1, 1, 1], priority: "B", note: "Original painted travel posters with readable movie titles; no copied poster or character designs.", text: ["Yeh Jawaani Hai Deewani", "Zindagi Na Milegi Dobara"], art: ["/art/references/himalayan-friends.webp", "/art/references/coastal-road.webp"], dwell: 0.805, done: true },
  {id:"concourse-cafe-photos",stop:"concourse",position:[-9.35,3.65,-71.85],rotation:[0,0,0],scale:[1,1,1],priority:"A",note:"Four large uncropped personal photos on the café back and return walls, without captions.",dwell:.735,done:true},
- {id:"gate-departures",stop:"gate",position:[11.5,4.85,-97.0],rotation:[0,-1.12,0],scale:[.46,.46,.46],priority:"A",note:"Eleven split-flap routes, cycling a row every three seconds in twelve animation steps per second.",dwell:.94,done:true,text:["DXB → YYZ|Toronto|BOARDING","DXB → KHI|Karachi|ON TIME","YYZ → DXB|Dubai|ON TIME","LHR|London|BOARDING","CDG|Paris|ON TIME","IST|Istanbul|ON TIME","JFK|New York|ON TIME","ICN|Seoul — departed without permission|DEPARTED","YUL|MUN — delegate unaccounted for|DEPARTED","DOH|Qsuite|ON TIME","SIN|The Residence / Changi|ON TIME"]},
+ {id:"gate-departures",stop:"gate",position:[11.5,4.85,-97.0],rotation:[0,-1.12,0],scale:[.46,.46,.46],priority:"A",note:"Eleven split-flap routes, cycling a row every three seconds in twelve animation steps per second.",dwell:.94,done:true,text:["DXB → YYZ|Toronto|BOARDING","DXB → KHI|Karachi|ON TIME","YYZ → DXB|Dubai|ON TIME","LHR|London|BOARDING","CDG|Paris|ON TIME","IST|Istanbul|ON TIME","JFK|New York|ON TIME","ICN|Seoul, departed without permission|DEPARTED","YUL|MUN, delegate unaccounted for|DEPARTED","DOH|Qsuite|ON TIME","SIN|The Residence / Changi|ON TIME"]},
  {id:"gate-nine-three-quarters",stop:"gate",position:[12.75,2.25,-101.8],rotation:[0,0,0],scale:[.105,.105,.105],priority:"B",note:"A tiny Gate 9¾ plaque tucked onto the right window mullion.",dwell:.94,done:true},
 ];
 
@@ -557,9 +558,9 @@ export const PAINTED_COPY = {
   "terminalA": "Terminal A",
   "security": "Security  →",
   "allGates": "All gates",
-  "a1A12": "←  A1—A12",
+  "a1A12": "←  A1–A12",
   "departuresLabel": "Departures",
-  "gates0406": "Gates 04—06",
+  "gates0406": "Gates 04–06",
   "entry": "Entry",
   "securityLabel": "Security",
   "airsideScreening": "Airside screening",
@@ -613,7 +614,7 @@ export const PAINTED_COPY = {
   "aFewMomentsWorthKeeping": "A few moments worth keeping.",
   "label25Photos": "/ 25 Photos",
   "gates": "Gates",
-  "label0405": "04—05",
+  "label0405": "04–05",
   "arrowLabelLabelLabelLabel": "↑",
   "keepRight": "Keep right",
   "label25": "/ 25",
@@ -638,15 +639,15 @@ export const PAINTED_COPY = {
   "bigBrandLink": "Big-brand link.",
   "localAlternative": "Local alternative.",
   "pasteMatchShopLocal": "Paste → match → shop local",
-  "ammarAdamIStudyCsFinanceAtWaterloo": "Ammar Adam — I study CS + Finance at Waterloo",
+  "ammarAdamIStudyCsFinanceAtWaterloo": "Ammar Adam, I study CS + Finance at Waterloo",
   "skipToAboutMe": "Skip to About me",
   "scroll": "Scroll",
   "arrowLabelLabelLabelLabelLabel": "↓",
   "dragToLookAround": "Drag to look around",
-  "departuresA01A09": "Departures  /  A01—A09",
+  "departuresA01A09": "Departures  /  A01–A09",
   "label01ExperienceLabel": "01  /  Experience",
   "gate05Label": "Gate 05  →",
-  "gates0406Label": "Gates 04—06  →",
+  "gates0406Label": "Gates 04–06  →",
   "nihari": "Nihari",
   "khiSlowCooked": "KHI  /  slow cooked",
   "postcards": "Postcards",
@@ -717,7 +718,7 @@ export const loungeRoomContent = {
   photos: {
     title: "Moments",
     items: [
-      { src: "/ABOUT1.jpg", caption: "core memory — playing soccer on jeju island" },
+      { src: "/ABOUT1.jpg", caption: "core memory, playing soccer on jeju island" },
       { src: "/ABOUT2.jpg", caption: "first mun conference in montreal" },
       { src: "/ABOUT3.jpg", caption: "last time running the culture show" },
       { src: "/ABOUT4.jpg", caption: "harry potter ride at universal" },
@@ -727,7 +728,7 @@ export const loungeRoomContent = {
       { src: "/ABOUT8.jpg", caption: "disneyland was awesome" },
       { src: "/ABOUT9.jpg", caption: "last dinner before uni started" },
       { src: "/ABOUT10.jpg", caption: "roommates" },
-      { src: "/ABOUT11.jpg", caption: "matcha is so good — especially mango matcha" },
+      { src: "/ABOUT11.jpg", caption: "matcha is so good, especially mango matcha" },
       { src: "/ABOUT12.jpg", caption: "valedictorian speech and grad" },
       { src: "/ABOUT13.jpg", caption: "first engineering contest (paramount after was delicious)" },
       { src: "/ABOUT14.jpg", caption: "scoops on the last day of classes" },
@@ -787,7 +788,7 @@ export const loungeContent = {
 } as const;
 
 export const cafeContent = {
-  intro: "You don't have to. But if you want to talk — work, ideas, or nothing in particular — the table's open.",
+  intro: "You don't have to. But if you want to talk, work, ideas, or nothing in particular, the table's open.",
   cta: "Take a seat",
   sayHelloEmail: "mailto:ammar.adam@uwaterloo.ca?subject=Hello",
   askQuestionEmail: "mailto:ammar.adam@uwaterloo.ca?subject=A question",
@@ -903,4 +904,9 @@ export const SHOP_COPY = [{code:"A02",city:"Karachi / Ridgeway",name:"Kitchen"},
 export const FLAP_COLUMNS = ["Route", "Destination", "Status"] as const;
 export const SCAN_CLEARANCE = ["Reading barcode", "Pass accepted", "Cleared for departure", "Two seconds to departure"] as const;
 
-export const SHORT_BIO_LINKS = [{word:"Waterloo",href:"https://uwaterloo.ca/computing-financial-management/",label:"Computing and Financial Management at Waterloo",image:"/art/waterloo-official.png",kind:"waterloo",width:164,height:189},{word:"BrokerPlus",href:"https://brokerplus.ca/",label:"BrokerPlus",image:"/art/employers/brokerplus.png",kind:"brokerplus",width:192,height:192},{word:"new food",href:"https://beliapp.com/app/ammaradam",label:"Ammar on Beli",image:"/art/beli-official.png",kind:"beli",width:300,height:300},{word:"Liverpool",href:"https://www.fotmob.com/teams/8650/overview/liverpool",label:"Liverpool on FotMob",image:"/art/liverpool-official.png",kind:"liverpool",width:136,height:244}] as const;
+export const SHORT_BIO_LINKS = [
+  { word: "Waterloo", href: "https://uwaterloo.ca/computing-financial-management/", label: "Computing and Financial Management at Waterloo", image: "/art/waterloo-official.png", alt: "Waterloo logo", kind: "waterloo", width: 164, height: 189 },
+  { word: "BrokerPlus", href: "https://brokerplus.ca/", label: "BrokerPlus", image: "/art/employers/brokerplus.png", alt: "BrokerPlus logo", kind: "brokerplus", width: 192, height: 192 },
+  { word: "new food", href: "https://beliapp.com/app/ammaradam", label: "Ammar on Beli", image: "/art/beli-official.png", alt: "Beli logo", kind: "beli", width: 300, height: 300 },
+  { word: "Liverpool", href: "https://www.fotmob.com/teams/8650/overview/liverpool", label: "Liverpool on FotMob", image: "/art/liverpool-official.png", alt: "Liverpool logo", kind: "liverpool", width: 136, height: 244 },
+] as const;

@@ -29,9 +29,9 @@ export function IntroSequence({ p, reduced, onEnter }: { p: MotionValue<number>;
     <h1 className="ix-sr-only">{PAINTED_COPY.ammarAdam}. {PAINTED_COPY.iStudyCsAmpFinanceAtWaterloo} {PAINTED_COPY.currentRole}</h1>
     <motion.div className="ix-floor-streak" style={{ x: floorX }} aria-hidden="true" />
     <div className="ix-architecture" aria-hidden="true">
-      <TerminalFlyby p={p} start={.025} end={.29} side={1} label="GATES 01—03" />
+      <TerminalFlyby p={p} start={.025} end={.29} side={1} label="GATES 01–03" />
       <TerminalFlyby p={p} start={.17} end={.38} side={-1} label="DEPARTURES" />
-      <TerminalFlyby p={p} start={.78} end={1} side={1} label="GATES 04—05" />
+      <TerminalFlyby p={p} start={.78} end={1} side={1} label="GATES 04–05" />
     </div>
     <SwingTraveler p={p} />
     <motion.div className="ix-speed-lines" style={{ opacity: speed }} aria-hidden="true"><i /><i /><i /><i /><i /></motion.div>

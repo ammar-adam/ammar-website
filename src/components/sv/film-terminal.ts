@@ -196,7 +196,7 @@ export function createFilmTerminal(invalidate:()=>void,{shadowMapSize=1536,mobil
  block(280,.20,175,20,-.55,-191,concrete);
  for(let z=-115;z>-220;z-=12){block(.16,.015,6,-12,-.435,z,gold);block(.13,.015,6,-11.4,-.434,z,cream);}
  sign(PAINTED_COPY.departures,PAINTED_COPY.terminalA,-7,7.7,5,7.2,1.1);
- sign(PAINTED_COPY.checkIn,`01—${String(careerArrivals.length).padStart(2,"0")}`,-4,6.4,-24,10,1.35);
+ sign(PAINTED_COPY.checkIn,`01–${String(careerArrivals.length).padStart(2,"0")}`,-4,6.4,-24,10,1.35);
  sign(PAINTED_COPY.security,PAINTED_COPY.allGates,10.4,5.55,-30.5,3.8,1);
  sign(PAINTED_COPY.a1A12,PAINTED_COPY.departuresLabel,-8.7,5.35,-48.55,6,1);
  sign(PAINTED_COPY.gates0406,PAINTED_COPY.departures,9.4,5.6,-83.4,4.7,.95);

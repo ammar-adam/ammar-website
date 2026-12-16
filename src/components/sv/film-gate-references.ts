@@ -7,7 +7,7 @@ import { ensurePaintUV } from "./film-paint-uv";
 import type { TerminalReference } from "@/data/references";
 import { protectFilmRegistration } from "./terminal-post";
 
-const GLYPHS = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789→—-/·¾…";
+const GLYPHS = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789→,-/·¾…";
 const ATLAS_COLUMNS = 16, ATLAS_ROWS = Math.ceil(GLYPHS.length / ATLAS_COLUMNS);
 const TILE_WIDTH = .164, TILE_HEIGHT = .42, HALF_HEIGHT = .206, HALF_CENTER = .107;
 const COLUMNS = [

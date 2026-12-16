@@ -44,8 +44,8 @@ type JournalProps = {
 function Interest({ kind, children }: { kind: "liverpool" | "beli"; children: string }) {
   const link = SHORT_BIO_LINKS.find(item => item.kind === kind)!;
   return (
-    <a className={`cj-${kind}`} href={link.href} title={link.label} target="_blank" rel="noreferrer">
-      {children}<img src={link.image} alt="" width={16} height={18} />
+    <a className={`cj-${kind}`} href={link.href} aria-label={children} title={link.label} target="_blank" rel="noreferrer">
+      {children}<img src={link.image} alt={link.alt} width={16} height={18} />
     </a>
   );
 }
@@ -83,7 +83,6 @@ export function ConcourseJournal({ selected, onOpenChange, sportsWall, onTurn }:
     </div>
     {open && <Album
       id={dialogId}
-      initialPhoto={cover}
       onOpenChange={onOpenChange}
       onClose={() => {
         setOpen(false);
@@ -93,13 +92,12 @@ export function ConcourseJournal({ selected, onOpenChange, sportsWall, onTurn }:
   </>;
 }
 
-function Album({ id, initialPhoto, onOpenChange, onClose }: {
+function Album({ id, onOpenChange, onClose }: {
   id: string;
-  initialPhoto: number;
   onOpenChange?: (open: boolean) => void;
   onClose: () => void;
 }) {
-  const [index, setIndex] = useState(initialPhoto);
+  const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const startTouch = useRef<{ x: number; y: number } | null>(null);

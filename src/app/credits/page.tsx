@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { defaultDescription, pageMetadata } from "../pageMetadata";
 import Link from "next/link";
 import { PLATE_CREDITS } from "@/components/sv/plateCredits";
 
-export const metadata: Metadata = { title: "Credits · Ammar Adam" };
+export const metadata = pageMetadata("/credits", "Credits · Ammar Adam", defaultDescription);
 
 export default function CreditsPage() {
   return (

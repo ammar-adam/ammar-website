@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../pageMetadata";
 
 export { default, viewport } from "../page";
 
-export const metadata: Metadata = {
-  title: "Writing · Ammar Adam",
-  description: "Writing by Ammar Adam. Coming soon.",
-};
+export const metadata = pageMetadata("/writing", "Writing · Ammar Adam", "Writing by Ammar Adam. Coming soon.");

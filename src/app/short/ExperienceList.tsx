@@ -26,8 +26,8 @@ type Job = (typeof jobs)[number];
 function JobLabel({ job }: { job: Job }) {
   const file = job.slug === "openai" ? "openai-mark" : job.slug;
   return <>
-    <Image className="job-icon" src={`/art/employers/${file}.png`} alt="" width={36} height={36} loading="eager" unoptimized />
-    <span>
+    <Image className="job-icon" src={`/art/employers/${file}.png`} alt={`${job.name} logo`} width={36} height={36} loading="eager" unoptimized />
+    <span id={`job-label-${job.slug}`}>
       <span className="job-company">{job.name}</span>
       {job.slug === "brokerplus" && <span className="job-incoming">This winter</span>}
       <span className="job-role">{job.role}</span>
@@ -61,7 +61,7 @@ function CompactExperience() {
         const id = "job-" + job.slug;
         return (
           <li key={job.slug} data-company={job.slug} data-short-role={job.slug} onKeyDown={onKeyDown}>
-            <button type="button" className="profile-job" aria-controls={id} {...trigger}>
+            <button type="button" className="profile-job" aria-labelledby={`job-label-${job.slug}`} aria-controls={id} {...trigger}>
               <JobLabel job={job} />
               <svg className="job-toggle" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -95,7 +95,7 @@ function ExperienceGallery() {
       <ul className="experience-list">
         {jobs.map(job => (
           <li key={job.slug} data-company={job.slug} data-short-role={job.slug}>
-            <button type="button" className="profile-job" aria-controls="experience-story"
+            <button type="button" className="profile-job" aria-labelledby={`job-label-${job.slug}`} aria-controls="experience-story"
               aria-pressed={selected === job} data-active={current === job}
               aria-describedby={current === job ? "story-" + job.slug : undefined}
               onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(job); }}
