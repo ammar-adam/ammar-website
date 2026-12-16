@@ -2,7 +2,7 @@
 
 [ammaradam.com](https://ammaradam.com) — my personal site, told through a 3D airport inspired by *Spider-Man: Into the Spider-Verse*.
 
-The homepage opens on my short profile against the Toronto skyline. Hover over an experience or focus it with the keyboard for a photo preview. Select a role to see the photo and what I did there. Projects have their own two-column grid. Follow the plane to walk through the airport. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.”
+The homepage opens on my short profile against the Toronto skyline. Hover over an experience or focus it with the keyboard for a photo preview. Select a role to see the photo and what I did there. Projects have their own two-column grid. Select the folded paper plane or “To the airport” to enter the 3D terminal. The clocks show local time in Toronto, Dubai and Karachi. Writing has its own page, currently marked “Coming soon.”
 
 ## The experience
 

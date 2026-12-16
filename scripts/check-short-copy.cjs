@@ -100,39 +100,36 @@ async function checkExperiences(page, mobile) {
 
 async function checkFlight(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const scene = page.locator('.toronto-flight img');
-  assert.equal(await scene.count(), 2);
-  await scene.evaluateAll(images => Promise.all(images.map(image => image.decode())));
-  const planes = page.locator('.paper-flight, .flight-jet');
-  const samples = await planes.evaluateAll(elements => elements.map(plane => {
-    // Sample a complete lap, including the stretch that used to sit still.
-    const [flight] = plane.getAnimations();
-    flight.pause();
+  const airport = page.locator('a.short-airport');
+  assert.equal(await airport.count(), 1);
+  assert.equal(await airport.locator('img, .flight-jet, .flight-city').count(), 0);
+  const plane = airport.locator('.toronto-flight .paper-flight');
+  assert.equal(await plane.locator('svg.paper-plane').count(), 1);
+  assert.equal(await page.locator('.paper-plane').count(), 1);
+  const travel = await plane.evaluate(element => {
+    const flight = element.getAnimations().find(animation =>
+      animation.playState === 'running' && animation.effect.getTiming().iterations === Infinity);
+    if (!flight) throw Error('The paper plane should fly continuously');
     const { duration } = flight.effect.getTiming();
-    const positions = Array.from({ length: 12 }, (_, index) => {
-      flight.currentTime = duration * index / 12;
-      const { x, y } = plane.getBoundingClientRect();
-      return [x, y];
+    flight.pause();
+    const positions = Array.from({ length: 24 }, (_, index) => {
+      flight.currentTime = duration * index / 24;
+      const { y, height } = element.getBoundingClientRect();
+      return y + height / 2;
     });
     flight.play();
-    return positions;
-  }));
-  assert.equal(samples.length, 2);
-  for (const positions of samples) {
-    for (const [index, [x, y]] of positions.entries()) {
-      const next = positions[(index + 1) % positions.length];
-      assert.ok(Math.hypot(x - next[0], y - next[1]) > .2, 'A plane stopped mid-flight');
-    }
-  }
+    return Math.max(...positions) - Math.min(...positions);
+  });
+  assert.ok(Math.round(travel) >= 6, 'The paper plane should bob up and down');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  assert.ok(await planes.evaluateAll(elements => elements.every(el => getComputedStyle(el).animationName === 'none')));
-  assert.ok(await scene.evaluateAll(images => images.every(img => !img.getAnimations().length)));
+  assert.equal(await plane.evaluate(el => el.getAnimations({ subtree: true }).length), 0,
+    'Reduced motion should keep the paper plane still');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 
 async function checkProfile(page, mobile) {
   assert.match(await page.locator('.short-introduction').innerText(), /I’m a 19-year-old studying CS and Finance at Waterloo/);
-  const airport = page.getByRole('link', { name: /Take the scenic route/ });
+  const airport = page.getByRole('link', { name: /airport/i });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
   const writing = page.getByRole('tab', { name: 'Writing' });
   if (mobile) await checkPhoneSections(page);
@@ -214,7 +211,13 @@ async function checkProfile(page, mobile) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const atCheckIn = url => url.pathname === '/airport' && url.hash === '#experience';
   const firstRoom = page.locator('[data-airport-view="room"][data-chapter="1"]');
-  await airport.click();
+  // Use the moving artwork's center, even when the anchor has a larger hit area.
+  const plane = await airport.locator('svg.paper-plane').boundingBox();
+  assert.ok(plane && plane.width > 0 && plane.height > 0, 'The paper plane should be visible');
+  const x = plane.x + plane.width / 2;
+  const y = plane.y + plane.height / 2;
+  if (mobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
   await page.locator('.opening-film').waitFor();
   assert.equal(new URL(page.url()).hash, '#top');
   await page.locator('.of-skip').click();
@@ -252,7 +255,7 @@ async function checkProfile(page, mobile) {
   await page.getByRole('link', { name: /Back to Ammar’s profile/ }).click();
   await page.waitForURL(url => url.pathname === '/');
 
-  await airport.click();
+  await airport.press('Enter');
   const firstView = await Promise.race([
     page.waitForURL(atCheckIn).then(() => 'room'),
     page.locator('.opening-film').waitFor().then(() => 'film'),
@@ -274,6 +277,11 @@ async function checkShortPage(browser, origin) {
     fs.mkdirSync(screenshotDir, { recursive: true });
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
     const page = await context.newPage();
+    const oldArtwork = [];
+    function trackArtwork(request) {
+      if (/aircraft-departure|terminal-city/.test(request.url())) oldArtwork.push(request.url());
+    }
+    page.on('request', trackArtwork);
     const home = await page.goto(origin + '/');
     assert.equal(home.status(), 200);
     assert.equal(home.request().redirectedFrom(), null, 'The profile must render directly at the root');
@@ -301,6 +309,8 @@ async function checkShortPage(browser, origin) {
     assert.ok(result.scrollHeight <= result.viewport, 'Experience should fit the viewport');
     await checkFlight(page);
     await screenshot(page, label + '/short.webp', { fullPage: true });
+    page.off('request', trackArtwork);
+    assert.deepEqual(oldArtwork, [], 'The profile should not download airport photos');
     await checkProfile(page, mobile);
     results.short[label] = result;
     console.log(label, result.scrollHeight, result.bioLinks);

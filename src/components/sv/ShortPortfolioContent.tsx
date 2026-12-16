@@ -5,25 +5,7 @@ import { ExperienceList } from "@/app/short/ExperienceList";
 import { SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
 import { CityClocks } from "@/app/short/CityClocks";
 import { ProjectGrid } from "@/app/short/ProjectGrid";
-import { PaperPlane } from "./PaperPlane";
 import { SocialLinks } from "./SocialLinks";
-
-function AirportInvitation() {
-  return (
-    <a className="short-airport" href="/airport?from=short#top" aria-label="Take the scenic route through my 3D airport" title="Explore my 3D airport">
-      <span className="airport-art">
-        <TorontoFlight />
-        <span className="airport-invite">
-          Take the scenic route
-          <svg viewBox="0 0 32 18" aria-hidden="true">
-            <path d="M2 11Q16 8 30 8M20 2l10 6-10 8" />
-          </svg>
-        </span>
-      </span>
-      <span className="paper-flight"><PaperPlane /></span>
-    </a>
-  );
-}
 
 function Writing() {
   return <div className="writing-note"><p>Coming soon</p></div>;
@@ -58,7 +40,7 @@ export function ShortPortfolioContent() {
             <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></a>
           </nav>
         </div>
-        <AirportInvitation />
+        <TorontoFlight />
       </header>
       <PortfolioTabs work={<ExperienceList />} projects={<ProjectGrid />} writing={<Writing />} />
       <footer className="profile-footer"><CityClocks /></footer>
