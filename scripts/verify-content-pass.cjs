@@ -127,7 +127,7 @@ async function checkRooms(page, origin, label, mobile) {
   await page.getByRole('button', { name: 'Sagard', exact: true }).click();
   await page.locator('[data-experience-detail="sagard"]').waitFor();
   assert.equal(await page.locator('.mf-role').innerText(), 'AI Engineer · Toronto');
-  assert.match(await page.locator('.mf-result').innerText(), /KYC/);
+  assert.match(await page.locator('.mf-result').innerText(), /Legal AI Hub/);
   assert.equal(await page.getByRole('link', { name: /Company website/ }).count(), 0);
   await checkGesture(page, mobile);
   const details = page.locator('[data-project-detail="backseat"] .mf-caption');
@@ -148,6 +148,8 @@ async function checkRooms(page, origin, label, mobile) {
     await page.getByRole('button', { name: 'Back to café' }).click();
   }
   await page.getByText(/since I was 12/).waitFor();
+  await page.locator('.cj-postcard a[href*="beliapp.com"]').waitFor();
+  await page.locator('.cj-postcard a[href*="liverpool"]').waitFor();
   await page.getByRole('button', { name: 'Photo album' }).click();
   const album = page.getByRole('dialog', { name: 'Photo album' });
   await album.locator('.cj-photo').evaluate(img => img.decode());

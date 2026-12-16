@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { aboutPhotos } from "@/data/about";
-import { SHORT_BIO_LINKS } from "@/data/copy";
+import { CAFE_LINKS } from "@/data/copy";
 import { memorySequence } from "./memorySequence";
 import "./concourse-journal.css";
 
@@ -42,7 +42,7 @@ type JournalProps = {
 };
 
 function Interest({ kind, children }: { kind: "liverpool" | "beli"; children: string }) {
-  const link = SHORT_BIO_LINKS.find(item => item.kind === kind)!;
+  const link = CAFE_LINKS[kind];
   return (
     <a className={`cj-${kind}`} href={link.href} aria-label={children} title={link.label} target="_blank" rel="noreferrer">
       {children}<img src={link.image} alt={link.alt} width={16} height={18} />
@@ -61,7 +61,7 @@ export function ConcourseJournal({ selected, onOpenChange, sportsWall, onTurn }:
       {sportsWall ? <p>
         Four bounces, a bat flip, and a keeper scoring in stoppage time. I could watch these on repeat.
       </p> : <p>
-        I’ve supported <Interest kind="liverpool">Liverpool</Interest> since I was 12. Send me your favourite <Interest kind="beli">shawarma</Interest> spot in the GTA.
+        I’ve supported <Interest kind="liverpool">Liverpool</Interest> since I was 12. I love <Interest kind="beli">trying new food</Interest> and I’m on the hunt for the best shawarma in the GTA! Look around for a few of my other favourites.
       </p>}
       <div className="cj-actions"><button
         ref={button}

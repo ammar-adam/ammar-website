@@ -88,11 +88,12 @@ async function checkExperiences(page, mobile) {
     await page.keyboard.press('Escape');
     await page.locator('[data-story="sagard"]').waitFor();
   }
-  assert.match(await story.locator('.experience-copy').innerText(), /KYC/);
+  assert.match(await story.locator('.experience-copy').innerText(), /Legal AI Hub/);
   assert.equal(await sagard.locator('.job-role').innerText(), 'AI Engineer');
   assert.equal(await page.locator('dialog[open]').count(), 0);
   const portrait = story.locator('.experience-photo img');
   await portrait.evaluate(image => image.decode());
+  assert.match(await portrait.evaluate(img => getComputedStyle(img.parentElement, '::after').backgroundImage), /paper-edge\.svg/);
   assert.ok(await portrait.evaluate(image =>
     Math.abs(image.clientWidth / image.clientHeight - image.naturalWidth / image.naturalHeight) < .01));
   assert.equal(page.context().pages().length, 1, 'Opening an experience should stay in the same tab');
@@ -184,7 +185,7 @@ async function checkFlight(page) {
 }
 
 async function checkProfile(page, mobile) {
-  assert.match(await page.locator('.short-introduction').innerText(), /I’m a 19-year-old studying CS and Finance at Waterloo/);
+  assert.match(await page.locator('.short-introduction').textContent(), /CS and Finance student at the University of Waterloo/);
   const airport = page.getByRole('link', { name: /airport/i });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
   const writing = page.getByRole('tab', { name: 'Writing' });
@@ -196,7 +197,7 @@ async function checkProfile(page, mobile) {
   const images = page.locator('[data-short-project] .portfolio-photo img');
   await images.evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
   const covers = await images.evaluateAll(nodes => nodes.map(img => {
-    const { top, bottom, width, height } = img.getBoundingClientRect();
+    const { top, bottom, width, height } = img.parentElement.getBoundingClientRect();
     return { top, bottom, width, height, fit: getComputedStyle(img).objectFit };
   }));
   assert.equal(covers.length, 4);
@@ -354,8 +355,11 @@ async function checkShortPage(browser, origin) {
       text: document.body.innerText,
     }));
     assert.equal(result.bioLinks, 4);
-    await page.locator('a[href*="beliapp.com"]').waitFor();
-    await page.locator('a[href*="liverpool"]').waitFor();
+    for (const [name, href] of [['Waterloo Tech Week', 'https://waterlootechweek.ca/'], ['Waterloo Venture Group', 'https://www.waterloovg.com/']]) {
+      const link = page.locator('.short-introduction').getByRole('link', { name, exact: true });
+      assert.equal(await link.getAttribute('href'), href);
+      await link.getByAltText(name + ' logo').evaluate(img => img.decode());
+    }
     assert.equal(await page.locator('[data-short-role]').count(), 6);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Unexpected horizontal overflow');
     assert.ok(result.scrollHeight <= result.viewport, 'Experience should fit the viewport');

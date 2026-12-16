@@ -41,16 +41,22 @@
   color: var(--muted);
 }
 .profile-job:is([data-active=true],[aria-expanded=true]) .job-company { color: var(--accent); }
-.experience-photo { margin: 0; }
+.experience-photo {
+  --photo-angle: 1.8deg;
+  --paper-width: 120%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
 .experience-photo img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 2px;
   box-shadow: 1px 4px 10px #0003;
-  transform: rotate(1.8deg);
+  transform: rotate(var(--photo-angle));
 }
 .experience-photo figcaption {
+  grid-area: 2 / 1;
   font-size: 13px;
   line-height: 1.4;
   color: var(--muted);
@@ -87,8 +93,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .job-company, .job-toggle { transition: color .15s, transform .2s; }
   .job-pointer { transition: transform .2s ease-out, opacity .14s; }
-  .story-page[aria-hidden=false] .job-body { animation: show-memory .19s ease-out; }
-  @keyframes show-memory { from { opacity: .35; transform: translateY(4px); } }
 }
 @media (min-width: 641px) and (max-height: 930px) {
   .experience-gallery .profile-job { min-height: clamp(54px, 8svh - 5px, 65px); padding-block: 4px; }
@@ -121,7 +125,11 @@
     gap: 18px;
     padding-block: 10px 21px;
   }
-  .experience-photo { margin-inline: 5px; }
+  .experience-photo {
+    --photo-angle: .6deg;
+    --paper-width: 116%;
+    margin-inline: 5px;
+  }
   .experience-photo figcaption { margin-top: 10px; font-size: 12px; }
   .experience-copy { font-size: 14.5px; line-height: 1.52; }
 }

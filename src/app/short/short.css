@@ -95,7 +95,8 @@ body:has(.short-page) { background: #090916; }
 .bio-link, .short-introduction strong { font-weight: 540; color: var(--cream); }
 .bio-link { white-space: nowrap; }
 .bio-link img { display: inline-block; height: 1.2em; width: auto; vertical-align: -.22em; margin-left: 5px; }
-.bio-liverpool img { height: 1.45em; vertical-align: -.32em; }
+.bio-wtw img { height: 1em; vertical-align: -.12em; }
+.bio-wvg img { width: 2.1em; object-fit: cover; mix-blend-mode: screen; }
 .short-socials, .short-socials > a { display:flex; align-items:center; }
 .short-socials { gap:13px; margin:13px 0 -9px -11px; }
 .short-socials .social-icons a { width:40px; }
@@ -341,6 +342,41 @@ body:has(.short-page) { background: #090916; }
   clip-path: polygon(0 44%, 22% 10%, 96% 0, 100% 55%, 81% 53%, 13% 99%, 2% 85%);
 }
 .short-portfolio [role="tabpanel"] { grid-area: 1 / 2; min-width: 0; }
+
+/* The paper shares the image cell, so its overhang never moves the caption. */
+.experience-photo, .portfolio-photo { isolation: isolate; }
+:is(.experience-photo, .portfolio-photo) img { grid-area: 1 / 1; }
+.experience-photo::after,
+.project-site[aria-expanded=true] .portfolio-photo::after {
+  content: "";
+  pointer-events: none;
+  grid-area: 1 / 1;
+  place-self: center;
+  width: var(--paper-width, 116%);
+  height: 120%;
+  z-index: 1;
+  transform: rotate(var(--photo-angle, 0deg));
+  background: url("/art/paper-edge.svg") center / 100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.story-page[aria-hidden=false], .job-reveal[data-show=true], .project-site[aria-expanded=true]) :is(.experience-photo, .portfolio-photo) {
+    & img { animation: press-set .29s cubic-bezier(.21,.75,.25,1); }
+    &::after { animation: press-ink .32s steps(1, end); }
+  }
+  @keyframes press-set {
+    0% { scale: .925; rotate: -3deg; translate: -3px 5px; }
+    57% { scale: 1.016; rotate: .75deg; translate: 0 -1px; }
+    100% { scale: 1; rotate: 0deg; translate: 0; }
+  }
+  @keyframes press-ink {
+    0% { clip-path: polygon(0 0, 38% 0, 0 46%, 0 46%); translate: -3px 3px; }
+    23% { clip-path: polygon(0 0, 100% 0, 100% 20%, 0 92%); translate: 2px -1px; }
+    43% { clip-path: polygon(0 0, 100% 0, 100% 64%, 0 136%); translate: 1px 0; }
+    62% { clip-path: inset(0); translate: 0; }
+    100% { clip-path: none; translate: 0; }
+  }
+}
+
 .inline-reveal {
   display: grid;
   grid-template-rows: 0fr;

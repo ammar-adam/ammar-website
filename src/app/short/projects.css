@@ -13,11 +13,14 @@
   text-align: left;
 }
 .portfolio-photo {
-  display: block;
+  display: grid;
+  grid-template: 100% / 100%;
   position: relative;
   aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 3px;
+}
+.project-site:not([aria-expanded=true]) .portfolio-photo {
+  outline: 1px solid #ffe2ba66;
+  outline-offset: 1px;
 }
 .portfolio-photo img {
   display: block;

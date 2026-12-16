@@ -182,7 +182,7 @@ const softwareProjects: Project[] = [
     routeName: "I built an AI equity research tool, then put its results to the test.",
     gate: "A",
     status: "Boarding",
-    shortDesc: "I gave five agents live news and market data, let them argue over a portfolio, then tested their picks. A simple momentum strategy beat them.",
+    shortDesc: "I gave five AI agents live news and market data, let them argue over a portfolio, then built simulations to test their picks.",
     screenshot: "/ROCKETSHIP-current.webp",
     seats: [
       {
@@ -254,7 +254,7 @@ const softwareProjects: Project[] = [
     routeName: "I made character voices you can install in one tap.",
     gate: "E",
     status: "Boarding",
-    shortDesc: "I figured out how Waze stores voice packs and built an open-source SDK to generate all 43 prompts. Pick a character and install their voice in one tap.",
+    shortDesc: "I built a tool that adds your favourite character’s voice to Waze in one click.",
     screenshot: "/plates/backseat-landing.webp",
     seats: [
       {
@@ -276,14 +276,14 @@ export const projects: Project[] = [
   {
     slug: "waterloo-venture", name: "Waterloo Venture Group", year: "", destination: "Student founders",
     flightCode: "WVG01", routeName: "I bring student founders together.", gate: "C", status: "Boarding",
-    shortDesc: "I run Waterloo Venture Group and introduce founders to potential partners. We’ve helped 30+ students join startups and founders raise $13.9M.",
+    shortDesc: "We help founders take their next step and teach students how to break into venture capital.",
     screenshot: "/WATERLOOVG.jpg", stackTag: "Community / venture",
     seats: [{ id: "main", label: "Links", content: "", links: [{ label: "Visit WVG", url: "https://www.waterloovg.com/" }] }],
   },
   {
     slug: "waterloo-tech-week", name: "Waterloo Tech Week / Hack the North", year: "", destination: "A week of builders",
     flightCode: "WTW70", routeName: "I helped get a whole city building.", gate: "D", status: "Boarding",
-    shortDesc: "I reached out to 60+ companies for Waterloo Tech Week, raised over $6,000 in sponsorships and moderated a founder panel.",
+    shortDesc: "I ran Waterloo Tech Week’s first Speaker Series with guests from Citadel, Shopify, and Meta.",
     screenshot: "/HTN_ORGANIZER.jpg", stackTag: "Community / events",
     seats: [{ id: "main", label: "Links", content: "", links: [{ label: "Tech Week", url: "https://waterlootechweek.ca/" }, { label: "Hack the North", url: "https://hackthenorth.com/" }, { label: "Techyon", url: "https://techyon.org/" }] }],
   },
@@ -322,18 +322,18 @@ export const INTRO_COPY: readonly IntroCopy[] = [
       "THINGS",
       "HAPPEN."
     ],
-    "aside": "Sometimes I write code. Sometimes I bring people together."
+    "aside": "Sometimes that’s through code. Other times, it’s through building community."
   }
 ];
 export const INTRO_BEATS = [0, 1.85, 4.15] as const;
 export function introBeatAt(seconds: number) { return Math.max(0, INTRO_BEATS.filter(at => seconds >= at).length - 1); }
 export const EXPERIENCE_COPY: readonly (FilmCardCopy & { alt: string })[] = [
   { slug: "brokerplus", name: "BrokerPlus", role: "Engineering Intern", desc: "I’m joining the engineering team at BrokerPlus this winter.", alt: "A Toronto sunset" },
-  { slug: "openai", name: "OpenAI", role: "Founding Builder Lead", desc: "I help Waterloo students build their first projects with OpenAI’s tools. I’m one of five Founding Builder Leads in North America.", alt: "Our group at OpenAI DevDay" },
-  { slug: "sagard", name: "Sagard", role: "AI Engineer", desc: "I was the first engineer on Sagard’s legal team. I rolled out six AI tools and cut KYC prep from weeks to hours.", alt: "Looking up at the office towers in downtown Toronto" },
-  { slug: "datastealth", name: "DataStealth", role: "Product Engineering Intern", desc: "I built a single demo for eight product features. The sales team could set it up in hours instead of months.", alt: "Inside the DataStealth office" },
+  { slug: "openai", name: "OpenAI", role: "Founding Builder Lead", desc: "I help back some of the coolest projects at Waterloo. I’m one of five Founding Builder Leads in North America.", alt: "Our group at OpenAI DevDay" },
+  { slug: "sagard", name: "Sagard", role: "AI Engineer", desc: "I was the first and only engineer on Sagard’s legal team, where I built the Legal AI Hub.", alt: "Looking up at the office towers in downtown Toronto" },
+  { slug: "datastealth", name: "DataStealth", role: "Product Engineering Intern", desc: "I worked on client dashboards and built a new sales demo to show how the product works.", alt: "Inside the DataStealth office" },
   { slug: "alpen-capital", name: "Alpen Capital", role: "M&A Summer Analyst", desc: "At 16, I spent a summer in Dubai as Alpen’s youngest intern. I researched companies and built financial models for over $50M in deals.", alt: "At Alpen Capital in Dubai" },
-  { slug: "pear-vc", name: "Pear VC", role: "Fellow", desc: "I scout early-stage startups for Pear. I look at what the founders are building and why they’re the right team to build it.", alt: "A group photo at Pear VC" },
+  { slug: "pear-vc", name: "Pear VC", role: "Fellow", desc: "I scout early-stage startups and host events for Pear. Reach out if you’re building something cool!", alt: "A group photo at Pear VC" },
 ];
 /** The profile, picker and physical counters use this same display order. */
 export const careerArrivals = EXPERIENCE_COPY.map(row => getArrivalBySlug(row.slug)!);
@@ -341,12 +341,12 @@ export const careerArrivals = EXPERIENCE_COPY.map(row => getArrivalBySlug(row.sl
 export const PROJECT_COPY: readonly FilmCardCopy[] = [
   { slug: "backseat", name: "Backseat", role: "Creator", desc: "Who’s giving directions?" },
   { slug: "rocketship", name: "RocketShip", role: "Creator", desc: "Can five AI agents pick stocks?" },
-  { slug: "waterloo-venture", name: "Waterloo Venture Group", role: "Managing Director", desc: "A startup club for 1,300+ students" },
+  { slug: "waterloo-venture", name: "Waterloo Venture Group", role: "Managing Director", desc: "$13.9M raised by our portfolio companies" },
   { slug: "waterloo-tech-week", name: "Waterloo Tech Week", role: "Organizer", desc: "70 events in seven days" },
 ];
 export const SHORT_COPY = {
- bio: "I’m a 19-year-old studying CS and Finance at Waterloo. This\u00a0winter, I’m joining BrokerPlus as an Engineering Intern.",
- personal: "I love trying new food and playing soccer. I’ve supported Liverpool since I was 12.",
+ bio: "I’m a CS and Finance student at the University of Waterloo. This\u00a0winter, I’m joining BrokerPlus as an Engineering Intern.",
+ personal: "I co-organized Waterloo Tech Week this September, work with early-stage founders at Waterloo Venture Group, and play soccer.",
  name: "Ammar Adam", experience:"Experience", resume:"Résumé",
 };
 export const UI_COPY = {
@@ -905,8 +905,13 @@ export const FLAP_COLUMNS = ["Route", "Destination", "Status"] as const;
 export const SCAN_CLEARANCE = ["Reading barcode", "Pass accepted", "Cleared for departure", "Two seconds to departure"] as const;
 
 export const SHORT_BIO_LINKS = [
-  { word: "Waterloo", href: "https://uwaterloo.ca/computing-financial-management/", label: "Computing and Financial Management at Waterloo", image: "/art/waterloo-official.png", alt: "Waterloo logo", kind: "waterloo", width: 164, height: 189 },
+  { word: "University of Waterloo", href: "https://uwaterloo.ca/computing-financial-management/", label: "Computing and Financial Management at Waterloo", image: "/art/waterloo-official.png", alt: "Waterloo logo", kind: "waterloo", width: 164, height: 189 },
   { word: "BrokerPlus", href: "https://brokerplus.ca/", label: "BrokerPlus", image: "/art/employers/brokerplus.png", alt: "BrokerPlus logo", kind: "brokerplus", width: 192, height: 192 },
-  { word: "new food", href: "https://beliapp.com/app/ammaradam", label: "Ammar on Beli", image: "/art/beli-official.png", alt: "Beli logo", kind: "beli", width: 300, height: 300 },
-  { word: "Liverpool", href: "https://www.fotmob.com/teams/8650/overview/liverpool", label: "Liverpool on FotMob", image: "/art/liverpool-official.png", alt: "Liverpool logo", kind: "liverpool", width: 136, height: 244 },
+  { word: "Waterloo Tech Week", href: "https://waterlootechweek.ca/", label: "Waterloo Tech Week", image: "/art/waterloo-tech-week.png", alt: "Waterloo Tech Week logo", kind: "wtw", width: 96, height: 83 },
+  { word: "Waterloo Venture Group", href: "https://www.waterloovg.com/", label: "Waterloo Venture Group", image: "/art/waterloo-venture.png", alt: "Waterloo Venture Group logo", kind: "wvg", width: 128, height: 128 },
 ] as const;
+
+export const CAFE_LINKS = {
+  beli: { href: "https://beliapp.com/app/ammaradam", label: "Ammar on Beli", image: "/art/beli-official.png", alt: "Beli logo" },
+  liverpool: { href: "https://www.fotmob.com/teams/8650/overview/liverpool", label: "Liverpool on FotMob", image: "/art/liverpool-official.png", alt: "Liverpool logo" },
+} as const;

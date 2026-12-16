@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -24 216 288" preserveAspectRatio="none">
+ <defs>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(27)"><circle cx="2" cy="2" r="1.05" fill="#fffae9"/></pattern>
+ </defs>
+ <!-- A cut edge, with two offset colour plates left showing. -->
+ <path fill="#070816" fill-rule="evenodd" d="M-7 -4L4 -7 46 -6 90 -6 185 -7 187 74 185 139 187 248 57 246 -7 247 -6 191 -8 47Z M0 0V240H180V0Z"/>
+ <path fill="#54e4ee" d="M-6 137L-9 26 -8 12 -10 13 -9 -7 8 -6 7 -8 80 -7 47 -4 -5 -3Z"/>
+ <path fill="#ff3658" d="M57 245L184 243 184 133 188 188 187 198 189 215 188 235 190 234 188 247 161 247 165 248 108 247 91 249Z"/>
+ <path fill="#fff1cb" fill-rule="evenodd" d="M-4 -4L44 -4 61 -3 99 -4 184 -4 183 51 184 79 183 97 185 244 123 243 96 244 66 243 -4 244 -3 202 -5 177 -4 135 -3 100 -4 64Z M0 0L0 240 180 240 180 0Z"/>
+ <path fill="#090b19" d="M-3 17L-2 -2 49 -1 109 -1 181 -2 181 35 180 36 181 125 180 100 179 1 139 1 135 0 68 1 5 0 1 1 0 49 -1 135 -2 98 -1 13Z M181 130L183 222 182 241 134 241 120 240 27 242 -2 241 -1 164 1 235 5 239 83 239 122 240 179 238Z"/>
+ <path fill="url(#dots)" opacity=".8" d="M-17 147L-7 120 -8 182 -16 208Z M94 -7L152 -16 175 -7Z"/>
+ <path stroke="#101224" stroke-linecap="round" fill="none" stroke-width="1.15" d="M-5 -5L30 -5M-6 -1L-5 20M127 245L172 244M183 187L186 248M-6 220L-6 235"/>
+ <g fill="#ffd064" stroke="#080a18" stroke-width="1.35" stroke-linejoin="round">
+  <path d="M-8 13L-17 6 -14 4 -7 11Z M-6 7L-14 -6 -10 -8 -4 5Z M-1 3L-4 -14 0 -15 1 2Z" transform="translate(-2 -6) rotate(-9) scale(.84)"/>
+ </g>
+ <path stroke="#ffe9bb" stroke-width="1.45" fill="none" stroke-linecap="round" d="M176 246L184 236M181 248L190 237M188 247L192 242"/>
+</svg>
