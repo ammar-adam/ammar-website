@@ -198,7 +198,7 @@ The terminal now contains modeled set layers in `film-atrium-set.ts`, `film-conc
 
 ## Profile and gallery artwork
 
-The bio links use the official [Waterloo Tech Week mark](https://waterlootechweek.ca/hero-wtw-logo.svg) and [Waterloo Venture Group logo](https://www.waterloovg.com/photos/WVG-Logo-Dark-PFP.png), exported at small sizes for the profile.
+The profile assets include the official [Waterloo Tech Week mark](https://waterlootechweek.ca/hero-wtw-logo.svg) and [Waterloo Venture Group logo](https://www.waterloovg.com/photos/WVG-Logo-Dark-PFP.png), exported at small sizes.
 
 The profile uses transparent PNGs from `employers/` for all six roles. The BrokerPlus export uses the foreground paths of its favicon. The white OpenAI blossom comes from the official brand kit. The source artwork is from [BrokerPlus](https://brokerplus.ca/favicon.svg), [OpenAI](https://cdn.openai.com/brand/openai-logos.zip), [Sagard’s identity designer](https://ovedesign.com/case-study/sagard/), [DataStealth](https://datastealth.io/favicon.svg), [Alpen Capital](https://alpencapital.com/wp-content/themes/alpencapital/assets/img/logo/logo.svg) and the [Pear VC brand kit](https://pear.vc/contact/). Sagard and Alpen Capital use the symbols from the full lockups so they remain legible at small sizes.
 

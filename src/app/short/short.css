@@ -86,17 +86,19 @@ body:has(.short-page) { background: #090916; }
 }
 .short-introduction {
   margin-top: 20px;
+  max-width: 30em;
   font-size: 16px;
   line-height: 1.65;
   color: #dfdfe3;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .short-introduction p + p { margin-top: 10px; }
 .bio-link, .short-introduction strong { font-weight: 540; color: var(--cream); }
 .bio-link { white-space: nowrap; }
 .bio-link img { display: inline-block; height: 1.2em; width: auto; vertical-align: -.22em; margin-left: 5px; }
 .bio-wtw img { height: 1em; vertical-align: -.12em; }
-.bio-wvg img { width: 2.1em; object-fit: cover; mix-blend-mode: screen; }
+.bio-liverpool img { height: 1.4em; vertical-align: -.32em; }
+.bio-beli img { height: 1.15em; vertical-align: -.2em; }
 .short-socials, .short-socials > a { display:flex; align-items:center; }
 .short-socials { gap:13px; margin:13px 0 -9px -11px; }
 .short-socials .social-icons a { width:40px; }
@@ -410,7 +412,8 @@ body:has(.short-page) { background: #090916; }
   @keyframes pencil-caret { 50% { opacity: 0; } }
 }
 
-@media (min-width: 761px) and (max-height: 780px) {
+@media (min-width: 641px) and (max-height: 810px) {
+  .short-content { --headroom: clamp(50px, 100svh - 628px, 72px); padding-bottom: 12px; }
   .short-header h1 { width: min(100%, 250px); }
   .short-introduction { line-height: 1.5; margin-top: 15px; }
   .short-introduction p + p { margin-top: 7px; }
@@ -423,6 +426,14 @@ body:has(.short-page) { background: #090916; }
 @media (min-width: 641px) and (max-width: 760px) {
   .short-header { grid-template-columns: minmax(0, 1fr) 36%; gap: 3%; }
   .short-introduction { font-size: 15px; line-height: 1.5; }
+}
+@media (min-width: 641px) and (max-height: 710px) {
+  .short-content { padding-bottom: 9px; }
+  .short-header h1 { width: 220px; }
+  .short-introduction { font-size: 15px; line-height: 1.45; margin-top: 10px; }
+  .short-introduction p + p { margin-top: 5px; }
+  .short-portfolio { margin-top: 15px; padding-top: 17px; }
+  .profile-footer { padding-top: 8px; }
 }
 @media(max-width: 640px) {
   .short-content {
@@ -484,18 +495,61 @@ body:has(.short-page) { background: #090916; }
   .profile-sections :is(a, button) { font-size: 14px; }
 }
 
+@media (min-width: 641px) and (max-width: 760px) and (max-height: 810px) {
+  .short-content { --headroom: 50px; }
+  .short-portfolio { margin-top: 10px; padding-top: 2px; }
+}
+@media (min-width: 641px) and (max-height: 710px), (min-width: 641px) and (max-width: 760px) and (max-height: 810px) {
+  .toronto-flight .short-airport {
+    --size: 48px;
+    --high: max(24px - var(--headroom), var(--headroom) * -.61);
+    --low: calc(var(--headroom) * -.46);
+  }
+}
+@media (min-width: 641px) and (max-height: 610px), (min-width: 641px) and (max-width: 760px) and (max-height: 710px) {
+  .short-header h1 { width: 188px; }
+  .short-introduction { margin-top: 7px; }
+  .short-portfolio { margin-top: 9px; }
+  .profile-footer { padding-top: 4px; }
+  .short-socials { margin-top: 3px; }
+}
 @media (max-width: 640px) and (max-height: 799px) {
   .short-content { padding-top: max(22px, env(safe-area-inset-top)); }
   .short-portfolio { margin-top: 9px; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 770px) {
   .short-content { padding-block: max(17px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom)); }
   .short-introduction { font-size: 14px; line-height: 1.4; margin-top: 10px; }
   .short-portfolio { margin-top: 8px; }
   .profile-sections { margin-bottom: 5px; }
   .profile-footer { padding-top: 7px; }
 }
-@media (max-width: 350px) and (max-height: 740px) {
-  .short-portfolio { margin-top: 10px; }
+@media (max-width: 370px) {
+  .short-content { width: calc(100% - 28px); }
   .short-introduction { font-size: 14px; line-height: 1.4; }
+}
+/* On short phones, give the plane the space beside the name. */
+@media (max-width: 640px) and (max-height: 690px), (max-width: 350px) and (max-height: 740px) {
+  .short-content {
+    padding-block: max(clamp(12px, 17svh - 85px, 30px), env(safe-area-inset-top)) max(7px, env(safe-area-inset-bottom));
+  }
+  .short-header h1 { width: min(49%, 189px); }
+  .toronto-flight {
+    position: absolute;
+    inset: 2px 5px auto auto;
+    width: 40%;
+    height: 25px;
+    margin-top: 0;
+    --dock-x: 85%;
+  }
+  .short-airport { --size: 44px; }
+  .paper-flight { width: 76%; }
+  .airport-invite { font-size: 13px; right: 76%; top: 37%; padding: 0; gap: .08em; }
+  .airport-invite svg { width: 1.4em; }
+  .short-introduction { margin-top: clamp(10px, 9svh - 42px, 18px); line-height: 1.35; }
+  .short-introduction p + p { margin-top: 4px; }
+  .short-socials { margin-top: clamp(1px, 6svh - 33px, 7px); }
+  .short-portfolio { margin-top: clamp(4px, 10svh - 53px, 15px); padding-top: 0; }
+  .profile-sections { margin-bottom: 4px; }
+  .profile-footer { padding-top: 5px; }
 }

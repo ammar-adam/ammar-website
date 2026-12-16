@@ -10,9 +10,9 @@ const captions: Record<string, string> = {
   brokerplus: "Toronto at dusk",
   openai: "OpenAI DevDay",
   sagard: "Downtown Toronto",
-  datastealth: "Mississauga",
-  "alpen-capital": "Dubai at 16",
-  "pear-vc": "Palo Alto",
+  datastealth: "coolest kitchen",
+  "alpen-capital": "Dubai",
+  "pear-vc": "Pear Poker Night",
 };
 
 const jobs = EXPERIENCE_COPY.map((entry, index) => ({

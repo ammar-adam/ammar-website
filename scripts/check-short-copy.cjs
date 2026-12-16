@@ -185,6 +185,11 @@ async function checkFlight(page) {
 }
 
 async function checkProfile(page, mobile) {
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  assert.match(description, /\S+\s+\S+/, 'Homepage description should be a readable phrase');
+  assert.doesNotMatch(description, /\bTODO\b/i);
+  assert.equal(await page.locator('meta[property="og:description"]').getAttribute('content'), description);
+  assert.equal(await page.locator('meta[name="twitter:description"]').getAttribute('content'), description);
   assert.match(await page.locator('.short-introduction').textContent(), /CS and Finance student at the University of Waterloo/);
   const airport = page.getByRole('link', { name: /airport/i });
   assert.equal(await airport.getAttribute('href'), '/airport?from=short#top');
@@ -213,6 +218,7 @@ async function checkProfile(page, mobile) {
   }
   assert.ok(covers[2].top > covers[0].bottom);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'Projects should fit the viewport');
+  assert.match(await page.locator('#project-more-waterloo-venture h2').textContent(), /^Founders we[’']ve worked with raised \$13\.9M\.?$/i);
   const project = page.locator('[data-short-project="backseat"]');
   const projectButton = project.getByRole('button', { name: /Backseat/ });
   const rocket = page.locator('[data-short-project="rocketship"] button');
@@ -249,6 +255,7 @@ async function checkProfile(page, mobile) {
   }
   assert.equal(await projectButton.getAttribute('data-pinned'), 'true');
   assert.equal(await projectButton.getAttribute('aria-expanded'), 'true');
+  assert.match(await project.locator('.project-more p').innerText(), /reverse[- ]engineered/i);
   assert.equal(await project.getByRole('link', { name: /Try Backseat/ }).getAttribute('href'), 'https://backseatnav.com/');
   await project.getByRole('link', { name: /GitHub/ }).waitFor();
   await page.getByRole('tab', {name: 'Projects'}).press('ArrowUp');
@@ -354,11 +361,18 @@ async function checkShortPage(browser, origin) {
       lowercaseStyles: [...document.querySelectorAll('*')].filter(el => getComputedStyle(el).textTransform === 'lowercase').length,
       text: document.body.innerText,
     }));
-    assert.equal(result.bioLinks, 4);
-    for (const [name, href] of [['Waterloo Tech Week', 'https://waterlootechweek.ca/'], ['Waterloo Venture Group', 'https://www.waterloovg.com/']]) {
-      const link = page.locator('.short-introduction').getByRole('link', { name, exact: true });
+    const expectedLinks = [
+      [/University of Waterloo/, 'https://uwaterloo.ca/computing-financial-management/', 'Waterloo logo'],
+      [/BrokerPlus/, 'https://brokerplus.ca/', 'BrokerPlus logo'],
+      [/Waterloo Tech Week/, 'https://waterlootechweek.ca/', 'Waterloo Tech Week logo'],
+      [/soccer/i, 'https://www.fotmob.com/teams/8650/overview/liverpool', 'Liverpool logo'],
+      [/new food/i, 'https://beliapp.com/app/ammaradam', 'Beli logo'],
+    ];
+    assert.equal(result.bioLinks, expectedLinks.length);
+    for (const [name, href, alt] of expectedLinks) {
+      const link = page.locator('.short-introduction').getByRole('link', { name });
       assert.equal(await link.getAttribute('href'), href);
-      await link.getByAltText(name + ' logo').evaluate(img => img.decode());
+      await link.getByAltText(alt, { exact: true }).evaluate(img => img.decode());
     }
     assert.equal(await page.locator('[data-short-role]').count(), 6);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Unexpected horizontal overflow');
