@@ -1,7 +1,9 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
+import { ProjectSiteLink } from "@/components/sv/ProfileLinks";
 import { PROJECT_COPY, getProjectBySlug } from "@/data/copy";
+import { trackSiteEvent } from "@/lib/siteAnalytics";
 import backseat from "../../../public/BACKSEAT.png";
 import rocketship from "../../../public/ROCKETSHIP-current.webp";
 import venture from "../../../public/WATERLOOVG.jpg";
@@ -32,7 +34,9 @@ export function ProjectGrid() {
     <div className="short-entries" {...stories.container}>
       {cards.map(({ slug, name, desc, cover, shortDesc, links }) => {
         const id = "project-more-" + slug;
-        const { open, trigger, onKeyDown, ref } = stories.item(slug);
+        const { open, trigger, onKeyDown, ref } = stories.item(slug, () => {
+          trackSiteEvent("project_opened", { project: name, surface: "homepage" });
+        });
         return (
           <article key={slug} className="project-entry" data-short-project={slug} onKeyDown={onKeyDown}>
             <button type="button" className="project-site" aria-label={name} aria-describedby={`cover-${slug}`} aria-controls={id} {...trigger}>
@@ -45,7 +49,7 @@ export function ProjectGrid() {
               <h2>{desc}</h2>
               <p>{shortDesc}</p>
               <div className="project-links">
-                {links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+                {links.map(link => <ProjectSiteLink key={link.url} surface="homepage" project={name} link={link} />)}
               </div>
             </div>
           </article>

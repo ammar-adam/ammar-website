@@ -1,6 +1,7 @@
 "use client";
 
 import { PAINTED_COPY } from "@/data/copy";
+import { trackSiteEvent } from "@/lib/siteAnalytics";
 
 import { FilmTitle } from "./FilmTitle";
 import { INTRO_COPY, introBeatAt, UI_COPY } from "@/data/copy";
@@ -51,6 +52,7 @@ export function OpeningFilm({ onFinish, onPrepare, roomReady }: { onFinish: () =
   const leave = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
+    trackSiteEvent("airport_intro_finished", { outcome: video.current?.ended ? "completed" : "skipped" });
     video.current?.pause();
     finish.current();
   }, []);

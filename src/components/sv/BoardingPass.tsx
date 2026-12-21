@@ -5,6 +5,7 @@ import { motion, useTransform, type MotionValue } from "framer-motion";
 import { PAINTED_COPY, SCAN_CLEARANCE, UI_COPY } from "@/data/copy";
 import { SocialLinks } from "./SocialLinks";
 import { siteConfig } from "@/data/site";
+import { trackSiteEvent } from "@/lib/siteAnalytics";
 import "./boarding-pass.css";
 
 type ScanStatus = "ready" | "scanning" | "tearing" | "departing" | "opening";
@@ -13,6 +14,10 @@ const SCAN_MS = 750;
 const DEPARTURE_MS = 1100;
 const OPEN_MS = 2000;
 const RESUME = "/Ammar_Adam.pdf";
+
+function recordResume() {
+  trackSiteEvent("resume_clicked", { surface: "airport" });
+}
 
 const address = siteConfig.socialLinks.email.replace(/^mailto:/, "").split("?")[0];
 
@@ -101,11 +106,15 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
 
   function scan(event: MouseEvent<HTMLAnchorElement>) {
     // Keep the browser's normal new-tab/window behavior for modified activation.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button > 1) return;
+    if (event.button === 1 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      recordResume();
+      return;
+    }
     if (busy.current) { event.preventDefault(); return; }
     // Reduced motion uses the native same-tab PDF link immediately. Otherwise
     // finish the visible sequence here before navigation; no popup is required.
-    if (reduced) { onReset?.(); return; }
+    if (reduced) { onReset?.(); recordResume(); return; }
     event.preventDefault();
     timers.current.forEach(clearTimeout);
     onReset?.();
@@ -120,6 +129,7 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
       }, DEPARTURE_MS),
       setTimeout(() => {
         setStatus("opening");
+        recordResume();
         window.location.assign(RESUME);
       }, OPEN_MS),
     ];
@@ -164,7 +174,7 @@ export function BoardingPass({ p, reduced, onDeparture, onReset }: BoardingPassP
         </div>
         <div className="bp-stub">
           <div className="bp-stub-header"><span>Résumé</span><strong>PDF</strong></div>
-          <a className="bp-scanner" data-scan-trigger="true" data-scan-status={status} href={RESUME} aria-label={reduced ? "Open Ammar Adam’s résumé PDF" : "Scan boarding pass and open Ammar Adam’s résumé PDF after a two-second departure"} aria-busy={status !== "ready"} onClick={scan}>
+          <a className="bp-scanner" data-scan-trigger="true" data-scan-status={status} href={RESUME} aria-label={reduced ? "Open Ammar Adam’s résumé PDF" : "Scan boarding pass and open Ammar Adam’s résumé PDF after a two-second departure"} aria-busy={status !== "ready"} onClick={scan} onAuxClick={scan}>
             <span className="bp-barcode" aria-hidden="true"><span className="bp-code-bars">{status === "scanning" && <span key={scanNumber} className="bp-scan-line" style={{ animationDuration: `${SCAN_MS}ms` }} />}</span><span className="bp-code-number">AMM01 · YKF YYZ · 01A</span></span>
             <span className="bp-scan-label">{label}<b aria-hidden="true">{PAINTED_COPY.arrow}</b></span>
           </a>

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { AnimatePresence, animate, useMotionValue, type AnimationPlaybackControls } from "framer-motion";
 import { airportChapter } from "@/data/airportLinks";
 import { JOURNEY_STOPS } from "@/data/journeyState";
+import { trackSiteEvent } from "@/lib/siteAnalytics";
 import { BoardingPass } from "./BoardingPass";
 import { ConcourseJournal } from "./ConcourseJournal";
 import { JourneyHeader } from "./JourneyHeader";
@@ -28,6 +29,13 @@ const TerminalWorld = dynamic(() => import("./TerminalWorld").then(module => mod
 const firstExperience = JOURNEY_STOPS.findIndex(stop => stop.chapter === 1);
 const defaultStops = [0, firstExperience, JOURNEY_STOPS.findIndex(stop => stop.chapter === 2),
   JOURNEY_STOPS.findIndex(stop => stop.chapter === 3 && stop.item === 1), JOURNEY_STOPS.length - 1];
+const roomMilestones = [
+  null,
+  { stop: "experience", position: 1 },
+  { stop: "projects", position: 2 },
+  { stop: "about", position: 3 },
+  { stop: "contact", position: 4 },
+] as const;
 // Each value is the instant the camera passes beneath an arch. On a longer
 // jump, match the departing arch to the arriving one and skip the middle
 // stretch. Reverse trips and clicks during a walk start from the live camera.
@@ -133,6 +141,8 @@ export function SpiderVerse() {
   const flight = useRef<AnimationPlaybackControls | null>(null);
   const selection = JOURNEY_STOPS[selected];
   const chapter = selection.chapter;
+  const trackedEntry = useRef(false);
+  const lastRoom = useRef<number | null>(null);
   const boardingProgress = useSceneProgress(t, 4);
   const departure = useMotionValue(0);
   const departureAnimation = useRef<AnimationPlaybackControls | null>(null);
@@ -234,6 +244,10 @@ export function SpiderVerse() {
       frame = requestAnimationFrame(() => {
         const url = new URL(window.location.href);
         const fromProfile = url.searchParams.get("from") === "short";
+        if (!trackedEntry.current) {
+          trackedEntry.current = true;
+          trackSiteEvent("airport_entered", { entry: fromProfile ? "paper_plane" : "direct" });
+        }
         const chapterId = airportChapter(url.hash);
         let room = Math.max(0, CHAPTERS.findIndex(item => item.id === chapterId));
         if (!chapterId) room = 1;
@@ -252,6 +266,15 @@ export function SpiderVerse() {
     window.addEventListener("hashchange", followHash);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", followHash); };
   }, [enter]);
+
+  useEffect(() => {
+    // Match the interactive story layer. It can be used before WebGL is ready.
+    if (view !== "room" || travelling || lastRoom.current === chapter) return;
+    const milestone = roomMilestones[chapter];
+    if (!milestone) return;
+    lastRoom.current = chapter;
+    trackSiteEvent("airport_stop_reached", milestone);
+  }, [view, travelling, chapter]);
 
   useEffect(() => {
     if (view !== "room" || detailsOpen) return;

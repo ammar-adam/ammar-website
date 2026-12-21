@@ -3,9 +3,11 @@
 import { useCallback, useId, useSyncExternalStore } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import { FilmTitle } from "./FilmTitle";
+import { ProjectSiteLink } from "./ProfileLinks";
 import { careerArrivals } from "@/data/arrivals";
 import { projects } from "@/data/departures";
 import { INTRO_COPY, EXPERIENCE_COPY, PROJECT_COPY } from "@/data/copy";
+import { trackSiteEvent } from "@/lib/siteAnalytics";
 import "./manifest.css";
 
 const BEATS = [0, .055, .175, .24];
@@ -47,7 +49,7 @@ function SceneReadout({ kind, selected, onSelect }: StorySelection & { kind: "ex
         <p className="mf-role">{[entry.role, meta].filter(Boolean).join(" · ")}</p>
         <p className="mf-result">{project?.shortDesc ?? entry.desc}</p>
         {links.length > 0 && <div className="mf-links">
-          {links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+          {links.map(link => <ProjectSiteLink key={link.url} surface="airport" project={entry.name} link={link} />)}
         </div>}
       </div>
       <nav className="airport-item-picker" aria-label={isWork ? "Choose an experience" : "Choose a project"}>
@@ -65,6 +67,11 @@ export function ExperienceStory(props: StorySelection) {
   return <SceneReadout {...props} kind="experience" />;
 }
 
-export function ProjectStory(props: StorySelection) {
-  return <SceneReadout {...props} kind="projects" />;
+export function ProjectStory({ selected, onSelect }: StorySelection) {
+  function selectProject(index: number) {
+    if (selected === index) return;
+    onSelect(index);
+    trackSiteEvent("project_opened", { project: PROJECT_COPY[index].name, surface: "airport" });
+  }
+  return <SceneReadout kind="projects" selected={selected} onSelect={selectProject} />;
 }

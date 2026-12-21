@@ -1,6 +1,7 @@
 import { defaultDescription, pageMetadata } from "../pageMetadata";
 import Link from "next/link";
 import { PLATE_CREDITS } from "@/components/sv/plateCredits";
+import { ResumeLink } from "@/components/sv/ProfileLinks";
 
 export const metadata = pageMetadata("/credits", "Credits · Ammar Adam", defaultDescription);
 
@@ -40,7 +41,7 @@ export default function CreditsPage() {
           </p>
         </section>
         <p style={{ marginTop: 32, fontSize: 14, color: "#aeb8c1" }}>
-          Resume: <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer" style={{ color: "#efb550", textUnderlineOffset: 4 }}>Ammar_Adam.pdf</a>
+          Resume: <ResumeLink surface="credits" style={{ color: "#efb550", textUnderlineOffset: 4 }}>Ammar_Adam.pdf</ResumeLink>
         </p>
       </div>
     </main>

@@ -74,6 +74,48 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 
 Images and other static assets live in `public/`. Replace [public/Ammar_Adam.pdf](public/Ammar_Adam.pdf) to update the résumé. The About me summaries are curated separately from the film captions; update both when changing biography or role descriptions.
 
+## Analytics
+
+Vercel Web Analytics measures page views. [PostHog Capture](https://posthog.com/docs/api/capture) records selected interactions without loading a replay or autocapture script. Set `NEXT_PUBLIC_POSTHOG_KEY` to the **public project token** (`phc_…`) in Vercel's Production environment before building. US Cloud is the default. For EU Cloud also set `NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`. Never use a personal API key. With no token, PostHog is off.
+
+PostHog gets a random browser ID that rotates after 30 days. Private browsers with storage blocked use an in-memory ID. Distinct visitors are estimates. The site skips PostHog when Global Privacy Control or Do Not Track is enabled. It sends no profile details, full URLs or referrers.
+
+### Interaction counts
+
+Run this in PostHog’s SQL editor. Project opens are explicit selections. Hover previews and automatic selections are excluded. Outbound project links count separately. A résumé click measures opening the PDF, including a completed boarding pass scan. The browser does not report saving a copy.
+
+```sql
+SELECT event AS action, properties.project AS project, properties.surface AS source,
+       properties.link AS destination, count(DISTINCT distinct_id) AS visitors, count() AS clicks
+FROM events
+WHERE timestamp >= now() - INTERVAL 30 DAY
+  AND event IN ('paper_plane_clicked', 'project_opened', 'project_link_clicked', 'resume_clicked')
+GROUP BY event, properties.project, properties.surface, properties.link
+ORDER BY action, visitors DESC
+```
+
+### Airport drop-off
+
+Each entry starts a visit, including direct links. This report groups visits by their last interactive stop after 30 minutes of inactivity. Anyone reaching Contact counts as a completion, even if they skipped a room or went back. It infers exits from the last event, so it also covers mobile tabs that close without a page exit event. For intro skips, break down `airport_intro_finished` by `outcome`.
+
+```sql
+SELECT result, count() AS visits
+FROM (
+    SELECT properties.airport_visit_id AS visit,
+           if(countIf(properties.stop = 'contact') > 0, 'Reached Contact',
+              argMaxIf(if(event = 'airport_entered', 'Before first stop', properties.stop),
+                       timestamp, event IN ('airport_entered', 'airport_stop_reached'))) AS result
+    FROM events
+    WHERE timestamp >= now() - INTERVAL 30 DAY AND properties.airport_visit_id IS NOT NULL
+    GROUP BY visit
+    HAVING countIf(event = 'airport_entered') > 0 AND max(timestamp) < now() - INTERVAL 30 MINUTE
+)
+GROUP BY result
+ORDER BY visits DESC
+```
+
+To test with no real events, build locally with `NEXT_PUBLIC_POSTHOG_KEY=phc_local_intercept_only`, then run `node scripts/check-analytics.cjs` with Playwright and Chrome available. The test intercepts requests in the browser.
+
 ## Scene and layout code
 
 Most active airport code lives in [src/components/sv/](src/components/sv/):

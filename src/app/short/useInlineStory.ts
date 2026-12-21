@@ -67,7 +67,7 @@ export function useInlineStory(compact: boolean, initial?: string) {
         if (!event.currentTarget.contains(event.relatedTarget)) clearPreview();
       },
     },
-    item(slug: string) {
+    item(slug: string, onPin?: () => void) {
       const open = active === slug;
       return {
         open,
@@ -94,6 +94,7 @@ export function useInlineStory(compact: boolean, initial?: string) {
           onClick() {
             clearPreview();
             setPinned(compact && pinned === slug ? undefined : slug);
+            if (pinned !== slug) onPin?.();
           },
         },
       };

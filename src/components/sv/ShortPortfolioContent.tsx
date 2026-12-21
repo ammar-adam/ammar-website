@@ -5,6 +5,7 @@ import { ExperienceList } from "@/app/short/ExperienceList";
 import { SHORT_BIO_LINKS, SHORT_COPY } from "@/data/copy";
 import { CityClocks } from "@/app/short/CityClocks";
 import { ProjectGrid } from "@/app/short/ProjectGrid";
+import { ResumeLink } from "./ProfileLinks";
 import { SocialLinks } from "./SocialLinks";
 
 function Writing() {
@@ -37,7 +38,7 @@ export function ShortPortfolioContent() {
           </div>
           <nav className="short-socials" aria-label="Profile links">
             <SocialLinks />
-            <a href="/Ammar_Adam.pdf" target="_blank" rel="noreferrer">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></a>
+            <ResumeLink surface="homepage">{SHORT_COPY.resume}<span aria-hidden="true">↗</span></ResumeLink>
           </nav>
         </div>
         <TorontoFlight />
