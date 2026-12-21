@@ -99,19 +99,20 @@ ORDER BY action, visitors DESC
 Each entry starts a visit, including direct links. This report groups visits by their last interactive stop after 30 minutes of inactivity. Anyone reaching Contact counts as a completion, even if they skipped a room or went back. It infers exits from the last event, so it also covers mobile tabs that close without a page exit event. For intro skips, break down `airport_intro_finished` by `outcome`.
 
 ```sql
-SELECT result, count() AS visits
+SELECT source, result, count() AS visits
 FROM (
     SELECT properties.airport_visit_id AS visit,
-           if(countIf(properties.stop = 'contact') > 0, 'Reached Contact',
-              argMaxIf(if(event = 'airport_entered', 'Before first stop', properties.stop),
-                       timestamp, event IN ('airport_entered', 'airport_stop_reached'))) AS result
+           if(countIf(properties.entry = 'paper_plane') > 0, 'Paper plane', 'Direct') AS source,
+           multiIf(countIf(properties.stop = 'contact') > 0, 'Reached Contact',
+                   countIf(event = 'airport_stop_reached') = 0, 'Before first stop',
+                   argMaxIf(properties.stop, timestamp, event = 'airport_stop_reached')) AS result
     FROM events
     WHERE timestamp >= now() - INTERVAL 30 DAY AND properties.airport_visit_id IS NOT NULL
     GROUP BY visit
     HAVING countIf(event = 'airport_entered') > 0 AND max(timestamp) < now() - INTERVAL 30 MINUTE
 )
-GROUP BY result
-ORDER BY visits DESC
+GROUP BY source, result
+ORDER BY source, visits DESC
 ```
 
 To test with no real events, build locally with `NEXT_PUBLIC_POSTHOG_KEY=phc_local_intercept_only`, then run `node scripts/check-analytics.cjs` with Playwright and Chrome available. The test intercepts requests in the browser.
