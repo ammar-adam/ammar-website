@@ -1,7 +1,7 @@
 /* Archived photographic plate credits, retained at /credits and in
    public/plates/PLATES.md. The current environment uses generated paintings. */
 
-import type { PlateCredit } from "./plates";
+export interface PlateCredit { id: string; title: string; author: string; source: string; licence: string }
 
 export const PLATE_CREDITS: PlateCredit[] = [
   { id: "hero", title: "Modern plane parking on stand near its gate at night", author: "Arthouse Studio", source: "https://www.pexels.com/photo/4530192/", licence: "Pexels License" },
