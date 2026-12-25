@@ -35,6 +35,7 @@ const descriptions: Record<string, string> = {
 };
 
 // The strip draws photos at about 46x36, so it has its own small copies (cover 162x132).
+// A new album photo needs one in public/thumbs/strip, or its thumbnail will be broken.
 // The larger /thumbs/*.jpg files are phone textures for the 3D café.
 const stripThumb = (src: string) => `/thumbs/strip${src.replace(/\.jpg$/, ".webp")}`;
 
