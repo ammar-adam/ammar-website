@@ -58,19 +58,15 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 
 | File | Controls |
 | --- | --- |
-| [src/data/arrivals.ts](src/data/arrivals.ts) | Experience records, detail text, images, and company links |
-| [src/data/departures.ts](src/data/departures.ts) | Projects and community work, screenshots, descriptions, and links |
-| [src/data/filmCopy.ts](src/data/filmCopy.ts) | First-person intro captions and experience/project readouts |
-| [src/data/site.ts](src/data/site.ts) | Shared social links and site configuration |
-| [src/data/references.ts](src/data/references.ts) | Easter eggs, wall-art placement, labels, and exploration references |
-| [src/data/loungeRoom.ts](src/data/loungeRoom.ts) | Personal photograph sources and captions |
+| [src/data/copy.ts](src/data/copy.ts) | All site text and content records: experience, projects and community work, intro captions, profile bio, airport clocks, social links, photo captions, and wall-art and easter-egg placement |
 | [src/components/sv/memorySequence.ts](src/components/sv/memorySequence.ts) | Concourse photograph selection and framing |
-| [src/data/copy.ts](src/data/copy.ts) | Profile bio, airport clocks, roles, projects and film captions |
 | [src/components/sv/ShortPortfolioContent.tsx](src/components/sv/ShortPortfolioContent.tsx) | Profile sections, airport entry link and featured work and projects |
 | [src/app/short/ExperienceList.tsx](src/app/short/ExperienceList.tsx) | Experience previews, photos and personal accounts of each role |
 | [src/app/short/CityClocks.tsx](src/app/short/CityClocks.tsx) | Local clock display for Toronto, Dubai and Karachi |
 | [src/app/writing/page.tsx](src/app/writing/page.tsx) | Writing index, currently marked “Coming soon” |
 | [src/components/sv/BoardingPass.tsx](src/components/sv/BoardingPass.tsx) | Boarding-pass content, scan timing, and résumé destination |
+
+The other small files in `src/data/` mostly re-export sections of `copy.ts`.
 
 Images and other static assets live in `public/`. Replace [public/Ammar_Adam.pdf](public/Ammar_Adam.pdf) to update the résumé. The About me summaries are curated separately from the film captions; update both when changing biography or role descriptions.
 
