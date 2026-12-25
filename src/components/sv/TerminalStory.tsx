@@ -1,35 +1,12 @@
 "use client";
 
-import { useCallback, useId, useSyncExternalStore } from "react";
-import { motion, useTransform, type MotionValue } from "framer-motion";
-import { FilmTitle } from "./FilmTitle";
+import { useId } from "react";
 import { ProjectSiteLink } from "./ProfileLinks";
 import { careerArrivals } from "@/data/arrivals";
 import { projects } from "@/data/departures";
-import { INTRO_COPY, EXPERIENCE_COPY, PROJECT_COPY } from "@/data/copy";
+import { EXPERIENCE_COPY, PROJECT_COPY } from "@/data/copy";
 import { trackSiteEvent } from "@/lib/siteAnalytics";
 import "./manifest.css";
-
-const BEATS = [0, .055, .175, .24];
-
-export function SpokenIntro({ t, reduced }: { t: MotionValue<number>; reduced: boolean }) {
-  const subscribe = useCallback((update: () => void) => t.on("change", update), [t]);
-  const read = useCallback(() => Math.min(INTRO_COPY.length - 1, BEATS.slice(1, -1).filter(cut => t.get() >= cut).length), [t]);
-  const beat = useSyncExternalStore(subscribe, read, () => 0);
-  return <IntroBeat key={beat} t={t} beat={beat} reduced={reduced} />;
-}
-
-function IntroBeat({ t, beat, reduced }: { t: MotionValue<number>; beat: number; reduced: boolean }) {
-  const voice = INTRO_COPY[beat];
-  const local = useTransform(t, [BEATS[beat], BEATS[beat + 1]], [0, 1]);
-  const opacity = useTransform(local, [0, .07, .85, 1], [beat === 0 || reduced ? 1 : .15, 1, 1, reduced ? 1 : .1]);
-  const y = useTransform(local, [0, 1], [0, 0]);
-  return <motion.section className={`tj-intro tj-intro-${beat === 2 ? 3 : beat}`} data-intro-beat={beat} style={{ opacity, y }} aria-label="Introduction">
-    {voice.pre && <p className="tj-voice-lead">{voice.pre}</p>}
-    {voice.lines.length > 0 && <h2><FilmTitle words={voice.lines} /></h2>}
-    <p className="tj-voice-aside">{voice.aside}</p>
-  </motion.section>;
-}
 
 type StorySelection = { selected: number; onSelect: (item: number) => void };
 
