@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  async headers() {
+    // These URLs change with their content: geometry carries a hash, and the
+    // film carries FILM_VERSION, which must be bumped whenever a film file changes.
+    return ["/film/:file*", "/geometry/:file*"].map(source => ({
+      source,
+      has: [{ type: "query" as const, key: "v" }],
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }));
+  },
   async redirects() {
     return [
       { source: "/short", destination: "/", permanent: true },
