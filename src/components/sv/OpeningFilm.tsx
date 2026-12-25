@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useIsPresent } from "framer-motion";
 import "./opening-film.css";
 
+// Browsers cache /film/*?v= for a year, so bump this when replacing any film file.
 const FILM_VERSION = "mobile-v9";
 const PORTRAIT_MEDIA = "(orientation: portrait) and (max-width: 720px), (orientation: portrait) and (pointer: coarse) and (max-width: 1100px)";
 const MOBILE_LANDSCAPE_MEDIA = "(orientation: landscape) and (max-width: 720px), (orientation: landscape) and (pointer: coarse) and (max-width: 1100px), (orientation: landscape) and (pointer: coarse) and (max-height: 720px)";

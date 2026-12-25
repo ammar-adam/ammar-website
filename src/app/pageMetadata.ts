@@ -4,7 +4,7 @@ import { siteUrl } from "@/data/site";
 export const defaultDescription = "I'm Ammar Adam. I study CS + Finance at Waterloo, build AI tools, and bring student builders together.";
 
 const image = {
-  url: new URL("/homepage.png", siteUrl),
+  url: new URL("/homepage.jpg", siteUrl),
   width: 1200,
   height: 630,
   alt: "Ammar Adam’s homepage with a paper plane flying over the Toronto skyline.",

@@ -7,6 +7,7 @@ import { filmTextureSource } from "./film-textures";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, animate, useMotionValue, type AnimationPlaybackControls } from "framer-motion";
+import { anton } from "@/app/anton";
 import { airportChapter } from "@/data/airportLinks";
 import { JOURNEY_STOPS } from "@/data/journeyState";
 import { trackSiteEvent } from "@/lib/siteAnalytics";
@@ -342,7 +343,7 @@ export function SpiderVerse() {
   }, [chapter, hasCanvas, travelling, view]);
   useEffect(() => () => { flight.current?.stop(); wallAnimation.current?.stop(); departureAnimation.current?.stop(); }, []);
 
-  return <main className={`tj${reduced ? " tj-reduced" : ""}`} data-shared-stop={selected} data-chapter={chapter} data-world-ready={ready} data-intro-playing={view === "film"} data-airport-view={view} data-travelling={travelling}>
+  return <main className={`tj ${anton.variable}${reduced ? " tj-reduced" : ""}`} data-shared-stop={selected} data-chapter={chapter} data-world-ready={ready} data-intro-playing={view === "film"} data-airport-view={view} data-travelling={travelling}>
     {view === "room" && <h1 className="tj-sr-only">{CHAPTERS[chapter].short} at AFA International</h1>}
     <Link className="tj-skip" href="/">Return to the short profile</Link>
     <div className="tj-track" ref={track} inert={view !== "room"}>
