@@ -34,6 +34,10 @@ const descriptions: Record<string, string> = {
   "/ABOUT27.jpg": "Two people working side by side with clay.",
 };
 
+// The strip draws photos at about 46x36, so it has its own small copies (cover 162x132).
+// The larger /thumbs/*.jpg files are phone textures for the 3D café.
+const stripThumb = (src: string) => `/thumbs/strip${src.replace(/\.jpg$/, ".webp")}`;
+
 type JournalProps = {
   selected: number;
   sportsWall?: boolean;
@@ -72,7 +76,7 @@ export function ConcourseJournal({ selected, onOpenChange, sportsWall, onTurn }:
         aria-controls={open ? dialogId : undefined}
         onClick={() => setOpen(true)}
       >
-        <img src={`/thumbs${aboutPhotos[cover].src}`} width={48} height={38} alt="" />
+        <img src={stripThumb(aboutPhotos[cover].src)} width={48} height={38} alt="" />
         <span>Photo album</span>
         <span className="cj-count" aria-hidden="true">{aboutPhotos.length} photos</span>
         <span className="cj-launch-arrow" aria-hidden="true">↗</span>
@@ -194,7 +198,7 @@ function Album({ id, onOpenChange, onClose }: {
           tabIndex={position === index ? 0 : -1}
           onClick={() => setIndex(position)}
         >
-          <img src={`/thumbs${item.src}`} alt="" loading="lazy" width={48} height={38} />
+          <img src={stripThumb(item.src)} alt="" loading="lazy" width={48} height={38} />
         </button>)}
       </div>
       <button type="button" className="cj-turn" aria-label="Next photo" onClick={() => step(1)}>→</button>
