@@ -2,15 +2,14 @@
 
 Photographic environment plates from earlier versions of the terminal, retained
 with their source attribution. The current terminal uses original generated
-environment paintings on shallow depth meshes (`painted-stages.ts`), composed
-with an illustrated traveler (`painted-terminal.ts`). See `/art/README.md` and
-its linked provenance records for those assets.
+environment paintings. See `/art/README.md` and its linked provenance records
+for those assets.
 
 Each archived photographic plate ships as a paint-baked colour
 texture (`<id>-paint-2000.webp`, `<id>-paint-1600.webp`: sharp median(5) +
 blur(0.6), WebP q80) and a hand-authored feathered depth matte
-(`<id>-depth.webp`, 1024px wide, 0 = sky/far, 1 = near). The earlier renderer
-(`src/components/sv/Film.tsx`) colour-graded, posterised, halftoned and
+(`<id>-depth.webp`, 1024px wide, 0 = sky/far, 1 = near). The earlier renderer,
+since removed, colour-graded, posterised, halftoned and
 chromatic-split these plates in real time; the originals are untouched. No airline
 livery or name is visible in any plate.
 

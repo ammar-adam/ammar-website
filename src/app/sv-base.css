@@ -1,5 +1,4 @@
-/* Minimal base for the Spider-Verse issue. The old terminal tokens live in
-   globals.css and are no longer imported. */
+/* Minimal base for the Spider-Verse issue. */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 

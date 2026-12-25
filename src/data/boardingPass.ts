@@ -1,1 +1,0 @@
-export { boardingPassConfig } from "./copy";

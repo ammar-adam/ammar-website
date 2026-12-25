@@ -22,5 +22,3 @@
 .journey-header :is(a,button):hover { color:#ffe16a; }
 .journey-header :is(a,button):focus-visible { outline:2px solid #5de7eb; outline-offset:2px; }
 .tj .tj-look-hint { position:absolute; z-index:5; left:50%; top:max(68px,env(safe-area-inset-top)); transform:translateX(-50%); margin:0; padding:4px 9px; color:#fff5db; text-shadow: 0 1px 4px #02091c, 0 0 14px #000; font:13px/1.4 var(--font-inter),sans-serif; pointer-events:none; }
-.tj .tj-progress { height:2px; background:#0d182c; }
-.tj-progress > i { position:absolute; bottom:0; width:1px; height:4px; background:#fff0c7a6; }
