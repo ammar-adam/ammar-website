@@ -58,7 +58,7 @@ Legacy routes redirect to the current experience; the complete mapping is in [ne
 
 | File | Controls |
 | --- | --- |
-| [src/data/copy.ts](src/data/copy.ts) | All site text and content records: experience, projects and community work, intro captions, profile bio, airport clocks, social links, photo captions, and wall-art and easter-egg placement |
+| [src/data/copy.ts](src/data/copy.ts) | Most site text and content records: experience, projects and community work, intro captions, profile bio, airport clocks, social links, photo captions, and wall-art and easter-egg placement |
 | [src/components/sv/memorySequence.ts](src/components/sv/memorySequence.ts) | Concourse photograph selection and framing |
 | [src/components/sv/ShortPortfolioContent.tsx](src/components/sv/ShortPortfolioContent.tsx) | Profile sections, airport entry link and featured work and projects |
 | [src/app/short/ExperienceList.tsx](src/app/short/ExperienceList.tsx) | Experience previews, photos and personal accounts of each role |
