@@ -1,3 +1,4 @@
+import { anton } from "../anton";
 import { defaultDescription, pageMetadata } from "../pageMetadata";
 import Link from "next/link";
 import { PLATE_CREDITS } from "@/components/sv/plateCredits";
@@ -7,7 +8,7 @@ export const metadata = pageMetadata("/credits", "Credits · Ammar Adam", defaul
 
 export default function CreditsPage() {
   return (
-    <main className="halftone-page" style={{ minHeight: "100svh", padding: "48px 20px 80px", background: "#0b1421", fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", color: "#f1eee4", lineHeight: 1.6 }}>
+    <main className={`halftone-page ${anton.variable}`} style={{ minHeight: "100svh", padding: "48px 20px 80px", background: "#0b1421", fontFamily: "var(--font-inter), Inter, system-ui, sans-serif", color: "#f1eee4", lineHeight: 1.6 }}>
       <div style={{ maxWidth: 760, margin: "0 auto" }}>
         <p style={{ fontFamily: "var(--font-jb), monospace", fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "#efb550", margin: 0 }}>
           <Link href="/airport" prefetch={false} style={{ color: "inherit", display: "inline-block", padding: "10px 0" }}>← Back to the terminal</Link>
